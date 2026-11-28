@@ -1,124 +1,207 @@
 {
- "when": "2026-11-28 15:13 UTC",
+ "when": "2026-11-28 20:25 UTC",
  "base": "https://pricecheckng.com.ng",
  "rows": [
   {
+   "dbg": {
+    "contrast": [
+     "<b> :: Fix any of the following: Element has insufficient color contrast of 3.61 (foreground color: #9be3bd, background color: #0b7a4b, font size: 12.0pt (16px), font ",
+     "<b> :: Fix any of the following: Element has insufficient color contrast of 4.04 (foreground color: #308e66, background color: #ffffff, font size: 9.4pt (12.5px), font",
+     "<b> :: Fix any of the following: Element has insufficient color contrast of 4.04 (foreground color: #308e66, background color: #ffffff, font size: 9.4pt (12.5px), font",
+     "<span class=\"ch mkt-dn\"> :: Fix any of the following: Element has insufficient color contrast of 4.35 (foreground color: #dc2626, background color: #f3f3f3, font size: 8.6pt (11.5px), font",
+     "<span class=\"ch mkt-dn\"> :: Fix any of the following: Element has insufficient color contrast of 4.35 (foreground color: #dc2626, background color: #f3f3f3, font size: 8.6pt (11.5px), font",
+     "<span class=\"ch mkt-dn\"> :: Fix any of the following: Element has insufficient color contrast of 4.35 (foreground color: #dc2626, background color: #f3f3f3, font size: 8.6pt (11.5px), font"
+    ],
+    "shifts": [
+     "<div id=\"lwrap\">",
+     "<div id=\"lwrap\">",
+     "<div id=\"list\" class=\"list\" aria-label=\"Coins\">",
+     "<div class=\"topr\">",
+     "<b>"
+    ],
+    "label": [
+     "<a class=\"mkt-c\" href=\"fear-greed\" aria-label=\"Fear and Greed index 10\"> :: Fix any of the following: Text inside the element is not included in the accessible name"
+    ]
+   },
    "page": "/",
-   "perf": 76,
+   "perf": 79,
    "seo": 100,
    "a11y": 96,
    "bp": 89,
-   "lcp": "4.4 s",
-   "cls": "0.128",
-   "tbt": "0 ms",
+   "lcp": "4.6 s",
+   "cls": "0.089",
+   "tbt": "10 ms",
    "issues": [
     "Browser errors were logged to the console",
     "Displays images with incorrect aspect ratio",
     "Largest Contentful Paint element",
-    "Avoid large layout shifts",
-    "Background and foreground colors do not have a sufficient contrast ratio."
+    "Background and foreground colors do not have a sufficient contrast ratio.",
+    "Elements with visible text labels do not have matching accessible names."
    ]
   },
   {
+   "dbg": {
+    "contrast": [
+     "<b> :: Fix any of the following: Element has insufficient color contrast of 3.48 (foreground color: #9be3bd, background color: #0b7d4d, font size: 12.6pt (16.8px), fon",
+     "<a class=\"wa\" id=\"wa\" href=\"https://wa.me/?text=Bitcoin%20(BTC)%20price%20now%3A%20%2459%2C341.%20See%…\" target=\"_blank\" rel=\"noopener\"> :: Fix any of the following: Element has insufficient color contrast of 1.98 (foreground color: #ffffff, background color: #25d366, font size: 10.8pt (14.4px), fon"
+    ],
+    "shifts": [
+     "<table id=\"tbl\">"
+    ],
+    "label": []
+   },
    "page": "/bitcoin-price",
-   "perf": 72,
+   "perf": 99,
    "seo": 100,
    "a11y": 96,
    "bp": 100,
-   "lcp": "2.6 s",
-   "cls": "0.488",
+   "lcp": "1.7 s",
+   "cls": "0.01",
    "tbt": "0 ms",
    "issues": [
-    "Largest Contentful Paint element",
-    "Avoid large layout shifts",
     "Background and foreground colors do not have a sufficient contrast ratio.",
     "Eliminate render-blocking resources",
-    "Use efficient cache lifetimes"
+    "Use efficient cache lifetimes",
+    "Network dependency tree",
+    "Render blocking requests"
    ]
   },
   {
+   "dbg": {
+    "contrast": [
+     "<b> :: Fix any of the following: Element has insufficient color contrast of 3.48 (foreground color: #9be3bd, background color: #0b7d4d, font size: 12.0pt (16px), font "
+    ],
+    "shifts": [
+     "<ul>",
+     "<a class=\"btn\" href=\"/ai-agent-chart?s=BTC\">"
+    ],
+    "label": []
+   },
    "page": "/bitcoin-ai-chart",
-   "perf": 95,
+   "perf": 99,
    "seo": 100,
    "a11y": 92,
    "bp": 100,
-   "lcp": "2.4 s",
+   "lcp": "1.7 s",
    "cls": "0.016",
    "tbt": "0 ms",
    "issues": [
     "Background and foreground colors do not have a sufficient contrast ratio.",
     "Eliminate render-blocking resources",
+    "Use efficient cache lifetimes",
     "Network dependency tree",
-    "Render blocking requests",
-    "Serve static assets with an efficient cache policy"
+    "Render blocking requests"
    ]
   },
   {
+   "dbg": {
+    "contrast": [
+     "<b> :: Fix any of the following: Element has insufficient color contrast of 3.48 (foreground color: #9be3bd, background color: #0b7d4d, font size: 12.6pt (16.8px), fon",
+     "<em> :: Fix any of the following: Element has insufficient color contrast of 3.89 (foreground color: #0b7d4d, background color: #d0e4dc, font size: 7.2pt (9.6px), font ",
+     "<em> :: Fix any of the following: Element has insufficient color contrast of 3.89 (foreground color: #0b7d4d, background color: #d0e4dc, font size: 7.2pt (9.6px), font "
+    ],
+    "shifts": [
+     "<div class=\"pick\">"
+    ],
+    "label": [
+     "<button type=\"button\" class=\"cb\" id=\"cb\" aria-haspopup=\"dialog\" aria-label=\"Currency\"> :: Fix any of the following: Text inside the element is not included in the accessible name"
+    ]
+   },
    "page": "/p2p",
-   "perf": 70,
+   "perf": 99,
    "seo": 100,
    "a11y": 95,
    "bp": 100,
-   "lcp": "2.4 s",
-   "cls": "0.912",
+   "lcp": "1.7 s",
+   "cls": "0.003",
    "tbt": "0 ms",
    "issues": [
-    "Avoid large layout shifts",
     "Background and foreground colors do not have a sufficient contrast ratio.",
     "Elements with visible text labels do not have matching accessible names.",
     "Eliminate render-blocking resources",
-    "Layout shift culprits"
+    "Use efficient cache lifetimes",
+    "Network dependency tree"
    ]
   },
   {
+   "dbg": {
+    "contrast": [
+     "<b> :: Fix any of the following: Element has insufficient color contrast of 3.48 (foreground color: #9be3bd, background color: #0b7d4d, font size: 12.6pt (16.8px), fon",
+     "<a class=\"wa\" id=\"wa\" href=\"https://wa.me/?text=50%2C000%20NGN%20%3D%200.00061899%20BTC.%20Live%20cryp…\" target=\"_blank\" rel=\"noopener\"> :: Fix any of the following: Element has insufficient color contrast of 1.98 (foreground color: #ffffff, background color: #25d366, font size: 10.8pt (14.4px), fon"
+    ],
+    "shifts": [
+     "<a class=\"btn\" id=\"alertbtn\" href=\"./#coin/bitcoin?alert=1\">",
+     "<a class=\"btn\" id=\"alertbtn\" href=\"./#coin/bitcoin?alert=1\">"
+    ],
+    "label": []
+   },
    "page": "/converter",
-   "perf": 95,
+   "perf": 99,
    "seo": 100,
    "a11y": 95,
    "bp": 100,
-   "lcp": "2.4 s",
+   "lcp": "1.7 s",
    "cls": "0.029",
    "tbt": "0 ms",
    "issues": [
     "Background and foreground colors do not have a sufficient contrast ratio.",
     "Eliminate render-blocking resources",
+    "Use efficient cache lifetimes",
     "Network dependency tree",
-    "Render blocking requests",
-    "Serve static assets with an efficient cache policy"
+    "Render blocking requests"
    ]
   },
   {
+   "dbg": {
+    "contrast": [
+     "<b> :: Fix any of the following: Element has insufficient color contrast of 3.48 (foreground color: #9be3bd, background color: #0b7d4d, font size: 12.6pt (16.8px), fon"
+    ],
+    "shifts": [
+     "<a href=\"near-price\">"
+    ],
+    "label": []
+   },
    "page": "/coins",
-   "perf": 92,
+   "perf": 96,
    "seo": 100,
    "a11y": 91,
    "bp": 100,
-   "lcp": "2.4 s",
+   "lcp": "1.7 s",
    "cls": "0.099",
    "tbt": "0 ms",
    "issues": [
     "Background and foreground colors do not have a sufficient contrast ratio.",
     "Eliminate render-blocking resources",
+    "Use efficient cache lifetimes",
     "Network dependency tree",
-    "Render blocking requests",
-    "Serve static assets with an efficient cache policy"
+    "Render blocking requests"
    ]
   },
   {
+   "dbg": {
+    "contrast": [
+     "<b> :: Fix any of the following: Element has insufficient color contrast of 3.48 (foreground color: #9be3bd, background color: #0b7d4d, font size: 12.6pt (16.8px), fon",
+     "<a class=\"wa\" id=\"wa\" href=\"https://wa.me/?text=Ethereum%20(ETH)%20price%20now%3A%20%241%2C647.%20See%…\" target=\"_blank\" rel=\"noopener\"> :: Fix any of the following: Element has insufficient color contrast of 1.98 (foreground color: #ffffff, background color: #25d366, font size: 10.8pt (14.4px), fon"
+    ],
+    "shifts": [
+     "<table id=\"tbl\">"
+    ],
+    "label": []
+   },
    "page": "/ethereum-price",
-   "perf": 72,
+   "perf": 99,
    "seo": 100,
    "a11y": 93,
    "bp": 100,
-   "lcp": "2.6 s",
-   "cls": "0.488",
+   "lcp": "1.7 s",
+   "cls": "0.01",
    "tbt": "0 ms",
    "issues": [
-    "Largest Contentful Paint element",
-    "Avoid large layout shifts",
     "Background and foreground colors do not have a sufficient contrast ratio.",
     "Eliminate render-blocking resources",
-    "Use efficient cache lifetimes"
+    "Use efficient cache lifetimes",
+    "Network dependency tree",
+    "Render blocking requests"
    ]
   }
  ]
