@@ -187,7 +187,6 @@ async function listUrls() {
       await record('Signed in', 'App recognises the signed-in user', async () => { const t = await openTab('account'); if (!/log out/i.test(t) && !/mand47910/i.test(t)) throw new Error('app does not look signed in (no Log out button)'); }, page);
       await record('Signed in', 'Price alert saves and shows in Alerts', async () => {
         if (!coinId) throw new Error('could not find Bitcoin in the coin list');
-        await rest('POST', 'push_subscriptions', { user_id: uid, endpoint: 'https://example.invalid/pcn-site-test', p256dh: 'test', auth: 'test' });
         const ins = await rest('POST', 'price_alerts', { user_id: uid, coin_id: coinId, target_price: 123456.78, currency: 'USD', direction: 'above' });
         if (!ins.ok) throw new Error('could not save the alert (HTTP ' + ins.status + ')');
         const t = await openTab('alerts'); if (!/123,456|123456/.test(t)) throw new Error('saved alert does not appear in the Alerts tab');
