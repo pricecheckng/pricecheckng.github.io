@@ -82,6 +82,7 @@
       return r[3] ? '<a class="mkt-ti" href="' + r[3] + '">' + inner + '</a>' : '<div class="mkt-ti">' + inner + '</div>';
     }).join('') + '</div></div>';
   }
+  function dropPh() { var a = document.getElementById('mktPh1'), b = document.getElementById('mktPh2'); if (a && document.getElementById('mktTick')) a.remove(); if (b && document.getElementById('mkt')) b.remove(); }
   function reTick() { var o = document.getElementById('mktTick'); if (o) o.remove(); injectTick(); }
   function injectTick() {
     var view = document.getElementById('view'); if (!view || !view.querySelector('#mkTabs')) return;
@@ -228,7 +229,7 @@
       var old = document.getElementById('mkt'); if (old) old.remove();
       var ot = document.getElementById('mktTick'); if (ot) ot.remove();
       var oc = document.getElementById('mktChips'); if (oc) oc.remove();
-      inject(); injectChips(); injectTick();
+      inject(); injectChips(); injectTick(); dropPh();
     }).catch(function () {});
     });
   }
@@ -248,6 +249,6 @@
     fetch(cfg.SUPABASE_URL + '/rest/v1/rpc/eth_status', { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, H), body: '{}' }).then(function (r) { return r.json(); }).then(function (g) {
       if (g && Number(g.gas_wei) > 0) { counts.gas = Number(g.gas_wei) / 1e9; reTick(); }
     }).catch(function () {});
-    new MutationObserver(function () { inject(); injectChips(); injectTick(); }).observe(document.body, { childList: true, subtree: true });
+    new MutationObserver(function () { inject(); injectChips(); injectTick(); dropPh(); }).observe(document.body, { childList: true, subtree: true });
   }).catch(function () {});
 })();

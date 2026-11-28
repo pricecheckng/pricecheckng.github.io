@@ -423,6 +423,7 @@ async function renderMarket() {
   await state.fxReady;
   acctCss();
   view.innerHTML = `
+    <div id="mktPh1" style="height:32px" aria-hidden="true"></div>
     <section class="hero">
       <label class="search">
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
@@ -434,6 +435,7 @@ async function renderMarket() {
     <div id="tgHome"></div>
     <div class="mk-ts"><button type="button" class="mk-tsn mk-tsp" id="tabPrev" aria-label="Previous tabs" hidden>‹</button><div class="mk-tsc" id="mkTabs" role="tablist">${MK_TABS.map((t) => `<button type="button" role="tab" class="${state.tab === t[0] ? "on" : ""}" data-tab="${t[0]}">${t[1]}</button>`).join("")}</div><button type="button" class="mk-tsn" id="tabNext" aria-label="More tabs">›</button></div>
     <p class="mk-tnote" id="tabNote" hidden></p>
+    <div id="mktPh2" style="height:119px" aria-hidden="true"></div>
     <p class="note" id="staleNote" hidden style="background:#fff7e6;border-radius:12px;padding:10px 12px"></p>
     <div id="toolBox"></div>
     <div class="mk-bar"><div class="mk-net" id="mkNet"></div>
@@ -446,6 +448,7 @@ async function renderMarket() {
     <div class="more"><button id="moreBtn" class="ac-btn" type="button" hidden>Show more coins</button></div>
     <div id="pager" aria-label="Pages"></div>
     ${footer()}`;
+  setTimeout(() => { const a = document.getElementById("mktPh1"), b2 = document.getElementById("mktPh2"); if (a) a.remove(); if (b2) b2.remove(); }, 5000); // market bar did not load: give the space back
   tgHomeTip();
   mkTools();
   $("#q").addEventListener(
