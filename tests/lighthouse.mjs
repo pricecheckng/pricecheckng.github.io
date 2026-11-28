@@ -15,7 +15,9 @@ for (const p of PAGES) {
     const r = await lighthouse(BASE + p, { port: chrome.port, output: 'json', logLevel: 'error', onlyCategories: ['performance', 'seo', 'accessibility', 'best-practices'] });
     const L = r.lhr, sc = k => Math.round(((L.categories[k] || {}).score || 0) * 100), a = L.audits;
     const issues = Object.values(a).filter(x => x.score !== null && x.score < 0.9 && x.scoreDisplayMode !== 'informative' && x.scoreDisplayMode !== 'notApplicable' && x.scoreDisplayMode !== 'manual').sort((x, y) => x.score - y.score).slice(0, 5).map(x => x.title);
-    rows.push({ page: p, perf: sc('performance'), seo: sc('seo'), a11y: sc('accessibility'), bp: sc('best-practices'), lcp: (a['largest-contentful-paint'] || {}).displayValue || '', cls: (a['cumulative-layout-shift'] || {}).displayValue || '', tbt: (a['total-blocking-time'] || {}).displayValue || '', issues });
+    const det = id => ((a[id] && a[id].details && a[id].details.items) || []).slice(0, 6).map(i => ((i.node && (i.node.snippet || i.node.selector)) || '').slice(0, 140) + ((i.node && i.node.explanation) ? ' :: ' + i.node.explanation.replace(/\s+/g, ' ').slice(0, 160) : ''));
+    const dbg = { contrast: det('color-contrast'), shifts: det('layout-shifts').concat(det('layout-shift-elements')), label: det('label-content-name-mismatch') };
+    rows.push({ dbg, page: p, perf: sc('performance'), seo: sc('seo'), a11y: sc('accessibility'), bp: sc('best-practices'), lcp: (a['largest-contentful-paint'] || {}).displayValue || '', cls: (a['cumulative-layout-shift'] || {}).displayValue || '', tbt: (a['total-blocking-time'] || {}).displayValue || '', issues });
     console.log('OK', p, rows.at(-1).perf, rows.at(-1).seo);
   } catch (e) { rows.push({ page: p, error: String(e.message || e).slice(0, 160) }); console.log('ERR', p, e.message); }
 }
