@@ -4138,7 +4138,12 @@ function showInstallBanner() {
   const html = installBannerHtml();
   if (!html) return;
   const bar = document.querySelector("#tgHome");
-  if (bar) bar.insertAdjacentHTML("beforebegin", html);
+  if (bar) {
+    // Float above the tab bar so the coin list below does not jump down when the banner appears late.
+    bar.insertAdjacentHTML("beforebegin", html);
+    const b = document.querySelector("#instBanner");
+    if (b) b.style.cssText = "position:fixed;left:12px;right:12px;bottom:calc(72px + env(safe-area-inset-bottom,0px));z-index:40;margin:0;box-shadow:0 6px 24px rgba(0,0,0,.25);max-width:520px;margin-left:auto;margin-right:auto";
+  }
 }
 document.addEventListener("click", async (e) => {
   if (e.target.closest("[data-install-close]")) {
