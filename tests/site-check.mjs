@@ -175,7 +175,7 @@ async function listUrls() {
     });
     if (sess) {
       const rest = (m, p, b) => fetch(SB + '/rest/v1/' + p, { method: m, headers: H, body: b ? JSON.stringify(b) : undefined }).then(async r => ({ ok: r.ok, status: r.status, j: await r.json().catch(() => null) }));
-      const wipe = async () => { for (const t of ['price_alerts', 'portfolio_holdings', 'watchlist']) await rest('DELETE', `${t}?user_id=eq.${uid}`); };
+      const wipe = async () => { for (const t of ['price_alerts', 'portfolio_holdings', 'watchlist', 'push_subscriptions']) await rest('DELETE', `${t}?user_id=eq.${uid}`); };
       await wipe();
       const coin = (await rest('GET', 'coins?select=id&symbol=ilike.btc&order=market_cap_rank.asc.nullslast&limit=1')).j;
       const coinId = coin && coin[0] && coin[0].id;
@@ -187,6 +187,7 @@ async function listUrls() {
       await record('Signed in', 'App recognises the signed-in user', async () => { const t = await openTab('account'); if (!/log out/i.test(t) && !/mand47910/i.test(t)) throw new Error('app does not look signed in (no Log out button)'); }, page);
       await record('Signed in', 'Price alert saves and shows in Alerts', async () => {
         if (!coinId) throw new Error('could not find Bitcoin in the coin list');
+        await rest('POST', 'push_subscriptions', { user_id: uid, endpoint: 'https://example.invalid/pcn-site-test', p256dh: 'test', auth: 'test' });
         const ins = await rest('POST', 'price_alerts', { user_id: uid, coin_id: coinId, target_price: 123456.78, currency: 'USD', direction: 'above' });
         if (!ins.ok) throw new Error('could not save the alert (HTTP ' + ins.status + ')');
         const t = await openTab('alerts'); if (!/123,456|123456/.test(t)) throw new Error('saved alert does not appear in the Alerts tab');
