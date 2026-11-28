@@ -20,3 +20,5 @@ SQLEOF
 )
 R=$(curl -s -X POST "https://api.supabase.com/v1/projects/lbkpdepqymfjgmoouafv/database/query" -H "Authorization: Bearer $T" -H "Content-Type: application/json" --data "$(jq -n --arg q "$SQL" '{query:$q}')")
 echo "test user setup: $(echo "$R" | sed -E 's/[A-Za-z0-9_.:-]{40,}/<hidden>/g' | cut -c1-300)"
+Q="select policyname,cmd,with_check from pg_policies where tablename='price_alerts'"
+curl -s -X POST "https://api.supabase.com/v1/projects/lbkpdepqymfjgmoouafv/database/query" -H "Authorization: Bearer $T" -H "Content-Type: application/json" --data "$(jq -n --arg q "$Q" '{query:$q}')" | sed -E 's/[A-Za-z0-9_.:-]{60,}/<hidden>/g' | cut -c1-900 | sed 's/^/policies: /'

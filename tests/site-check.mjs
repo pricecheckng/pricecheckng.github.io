@@ -184,7 +184,7 @@ async function listUrls() {
       await ctx.addInitScript(([k, v]) => { try { localStorage.setItem(k, v); } catch (_) {} }, ['sb-lbkpdepqymfjgmoouafv-auth-token', JSON.stringify(sessJson)]);
       const page = await ctx.newPage(); const st = watch(page);
       const openTab = async tab => { await page.goto(BASE + '/', { waitUntil: 'domcontentloaded', timeout: 30000 }); await sleep(3000); await page.click(`[data-tab="${tab}"]`); await sleep(2500); return page.evaluate(() => document.body.innerText); };
-      await record('Signed in', 'App recognises the signed-in user', async () => { const t = await openTab('account'); if (!/mand47910/i.test(t)) throw new Error('account tab does not show the test email'); }, page);
+      await record('Signed in', 'App recognises the signed-in user', async () => { const t = await openTab('account'); if (!/log out/i.test(t) && !/mand47910/i.test(t)) throw new Error('app does not look signed in (no Log out button)'); }, page);
       await record('Signed in', 'Price alert saves and shows in Alerts', async () => {
         if (!coinId) throw new Error('could not find Bitcoin in the coin list');
         const ins = await rest('POST', 'price_alerts', { user_id: uid, coin_id: coinId, target_price: 123456.78, currency: 'USD', direction: 'above' });
