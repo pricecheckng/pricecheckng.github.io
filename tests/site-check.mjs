@@ -167,12 +167,12 @@ async function listUrls() {
   // ---------- Layout shift diagnostics (home, phone) ----------
   await record('Features', 'Home page does not jump while loading', async () => {
     const ctx = await newCtx(browser, true);
-    await ctx.addInitScript(() => { window.__s = []; try { new PerformanceObserver(l => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__s.push({ v: +e.value.toFixed(3), t: Math.round(e.startTime), n: (e.sources || []).slice(0, 3).map(s => { const n = s.node; const d = n ? ((n.tagName || '') + (n.id ? '#' + n.id : '') + (n.className && n.className.slice ? '.' + n.className.slice(0, 30) : '')) : '?'; return d + ' ' + Math.round(s.previousRect.y) + '>' + Math.round(s.currentRect.y) + ' h' + Math.round(s.previousRect.height) + '>' + Math.round(s.currentRect.height); }) }); }).observe({ type: 'layout-shift', buffered: true }); } catch (_) {} });
+    await ctx.addInitScript(() => { window.__s = []; try { new PerformanceObserver(l => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__s.push({ k: (function () { try { return [].slice.call(document.getElementById('view').children).map(function (c) { return (c.id || String(c.className).slice(0, 10) || c.tagName) + ':' + Math.round(c.getBoundingClientRect().height); }).join(','); } catch (_) { return ''; } })(), v: +e.value.toFixed(3), t: Math.round(e.startTime), n: (e.sources || []).slice(0, 3).map(s => { const n = s.node; const d = n ? ((n.tagName || '') + (n.id ? '#' + n.id : '') + (n.className && n.className.slice ? '.' + n.className.slice(0, 30) : '')) : '?'; return d + ' ' + Math.round(s.previousRect.y) + '>' + Math.round(s.currentRect.y) + ' h' + Math.round(s.previousRect.height) + '>' + Math.round(s.currentRect.height); }) }); }).observe({ type: 'layout-shift', buffered: true }); } catch (_) {} });
     const pg = await ctx.newPage(); await pg.goto(BASE + '/', { waitUntil: 'load', timeout: 30000 }); await sleep(6000);
     const sh = await pg.evaluate(() => window.__s || []); await ctx.close();
     const tot = sh.reduce((a, x) => a + x.v, 0);
     console.log('SHIFTS ' + JSON.stringify(sh));
-    if (tot > 0.1) return { status: 'warn', detail: 'layout shift ' + tot.toFixed(3) + ': ' + sh.filter(x => x.v > 0.005).map(x => x.v + '@' + x.t + 'ms ' + x.n.join(' | ')).join(' ;; ') };
+    if (tot > 0.1) return { status: 'warn', detail: 'layout shift ' + tot.toFixed(3) + ': ' + sh.filter(x => x.v > 0.005).map(x => x.v + '@' + x.t + 'ms ' + x.n.join(' | ') + ' [' + x.k + ']').join(' ;; ') };
   });
 
   // ---------- 3. Signed-in checks (test account) ----------
