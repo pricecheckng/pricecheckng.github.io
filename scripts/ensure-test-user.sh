@@ -20,5 +20,5 @@ SQLEOF
 )
 R=$(curl -s -X POST "https://api.supabase.com/v1/projects/lbkpdepqymfjgmoouafv/database/query" -H "Authorization: Bearer $T" -H "Content-Type: application/json" --data "$(jq -n --arg q "$SQL" '{query:$q}')")
 echo "test user setup: $(echo "$R" | sed -E 's/[A-Za-z0-9_.:-]{40,}/<hidden>/g' | cut -c1-300)"
-Q="select policyname,cmd,with_check from pg_policies where tablename='price_alerts'"
-curl -s -X POST "https://api.supabase.com/v1/projects/lbkpdepqymfjgmoouafv/database/query" -H "Authorization: Bearer $T" -H "Content-Type: application/json" --data "$(jq -n --arg q "$Q" '{query:$q}')" | sed -E 's/[A-Za-z0-9_.:-]{60,}/<hidden>/g' | cut -c1-900 | sed 's/^/policies: /'
+Q="insert into telegram_links (user_id, chat_id) select id, 1 from auth.users where email='${TEST_EMAIL}' and not exists (select 1 from telegram_links t where t.user_id = auth.users.id)"
+curl -s -X POST "https://api.supabase.com/v1/projects/lbkpdepqymfjgmoouafv/database/query" -H "Authorization: Bearer $T" -H "Content-Type: application/json" --data "$(jq -n --arg q "$Q" '{query:$q}')" | sed -E 's/[A-Za-z0-9_.:-]{60,}/<hidden>/g' | cut -c1-400 | sed 's/^/telegram link: /'
