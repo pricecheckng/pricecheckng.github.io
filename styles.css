@@ -45,7 +45,7 @@ img { display: block; }
 }
 .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; letter-spacing: -.02em; font-size: 16px; }
 .brand img { width: 26px; height: 26px; }
-.brand b { color: #9be3bd; }
+.brand b { color: #e4fbee; }
 .topr { display: flex; align-items: center; gap: 8px; }
 .bellbtn svg { width: 21px; height: 21px; }
 .bellbtn { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; color: #fff; }
