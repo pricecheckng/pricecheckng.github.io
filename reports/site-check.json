@@ -1,5 +1,5 @@
 {
- "when": "2026-11-28 20:30 UTC",
+ "when": "2026-11-28 20:36 UTC",
  "base": "https://pricecheckng.com.ng",
  "scope": "features",
  "pass": 27,
@@ -11,7 +11,7 @@
    "name": "Home shows live prices",
    "status": "pass",
    "detail": "",
-   "ms": 1793,
+   "ms": 2644,
    "shot": ""
   },
   {
@@ -19,7 +19,7 @@
    "name": "Bitcoin page shows a price and chart",
    "status": "pass",
    "detail": "",
-   "ms": 165,
+   "ms": 309,
    "shot": ""
   },
   {
@@ -27,7 +27,7 @@
    "name": "Converter works",
    "status": "pass",
    "detail": "",
-   "ms": 4383,
+   "ms": 6942,
    "shot": ""
   },
   {
@@ -35,7 +35,7 @@
    "name": "P2P rates load",
    "status": "pass",
    "detail": "",
-   "ms": 824,
+   "ms": 4394,
    "shot": ""
   },
   {
@@ -43,7 +43,7 @@
    "name": "Alerts tab opens",
    "status": "pass",
    "detail": "",
-   "ms": 4676,
+   "ms": 4680,
    "shot": ""
   },
   {
@@ -51,7 +51,7 @@
    "name": "Portfolio tab opens",
    "status": "pass",
    "detail": "",
-   "ms": 4666,
+   "ms": 4663,
    "shot": ""
   },
   {
@@ -59,7 +59,7 @@
    "name": "AI tab opens",
    "status": "pass",
    "detail": "",
-   "ms": 4671,
+   "ms": 4673,
    "shot": ""
   },
   {
@@ -67,7 +67,7 @@
    "name": "Account tab opens",
    "status": "pass",
    "detail": "",
-   "ms": 4667,
+   "ms": 4673,
    "shot": ""
   },
   {
@@ -75,7 +75,7 @@
    "name": "AI chart draws candles (phone)",
    "status": "pass",
    "detail": "",
-   "ms": 7221,
+   "ms": 7788,
    "shot": ""
   },
   {
@@ -83,7 +83,7 @@
    "name": "AI chart draws candles (desktop)",
    "status": "pass",
    "detail": "",
-   "ms": 7188,
+   "ms": 7146,
    "shot": ""
   },
   {
@@ -91,7 +91,7 @@
    "name": "Page opens with 8 charts",
    "status": "pass",
    "detail": "",
-   "ms": 20158,
+   "ms": 20231,
    "shot": ""
   },
   {
@@ -139,7 +139,7 @@
    "name": "gate chart loads BTC",
    "status": "pass",
    "detail": "",
-   "ms": 1,
+   "ms": 0,
    "shot": ""
   },
   {
@@ -163,7 +163,7 @@
    "name": "Drawing a line works and is saved",
    "status": "pass",
    "detail": "",
-   "ms": 707,
+   "ms": 712,
    "shot": ""
   },
   {
@@ -171,7 +171,7 @@
    "name": "Layout panel switches to 4 charts",
    "status": "pass",
    "detail": "",
-   "ms": 874,
+   "ms": 858,
    "shot": ""
   },
   {
@@ -179,15 +179,15 @@
    "name": "Pair picker opens and lists coins",
    "status": "pass",
    "detail": "",
-   "ms": 759,
+   "ms": 795,
    "shot": ""
   },
   {
    "group": "Features",
    "name": "Home page does not jump while loading",
    "status": "warn",
-   "detail": "layout shift 0.143: 0.131@3638ms DIV.mk-bar 240>359 h43>90 | DIV#lwrap 293>459 h507>341 ;; 0.012@4668ms DIV#list.list 494>522 h306>278",
-   "ms": 6343,
+   "detail": "layout shift 0.179: 0.035@913ms SECTION.hero 43>75 h100>100 | DIV.mk-ts 147>179 h51>51 | DIV.mk-bar 208>240 h43>43 ;; 0.037@1373ms DIV.mk-tools 240>286 h43>43 | DIV#lwrap 293>339 h507>461 ;; 0.095@1450ms DIV.mk-bar 240>359 h89>90 | DIV#lwrap 339>459 h461>341 ;; 0.012@2632ms DIV#list.list 494>522 h306>278",
+   "ms": 6361,
    "shot": ""
   },
   {
@@ -195,7 +195,7 @@
    "name": "Test account can sign in",
    "status": "pass",
    "detail": "",
-   "ms": 917,
+   "ms": 1406,
    "shot": ""
   },
   {
@@ -203,7 +203,7 @@
    "name": "App recognises the signed-in user",
    "status": "pass",
    "detail": "",
-   "ms": 5766,
+   "ms": 5806,
    "shot": ""
   },
   {
@@ -211,7 +211,7 @@
    "name": "Price alert saves and shows in Alerts",
    "status": "pass",
    "detail": "",
-   "ms": 6081,
+   "ms": 5916,
    "shot": ""
   },
   {
@@ -219,7 +219,7 @@
    "name": "Portfolio holding saves and shows",
    "status": "pass",
    "detail": "",
-   "ms": 6050,
+   "ms": 5935,
    "shot": ""
   },
   {
@@ -227,7 +227,7 @@
    "name": "Watchlist saves",
    "status": "pass",
    "detail": "",
-   "ms": 364,
+   "ms": 237,
    "shot": ""
   },
   {
@@ -235,7 +235,7 @@
    "name": "Test data cleaned up",
    "status": "pass",
    "detail": "",
-   "ms": 1332,
+   "ms": 991,
    "shot": ""
   }
  ]
