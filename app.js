@@ -90,8 +90,8 @@ async function captchaToken(box) {
   return new Promise((res) => {
     let done = false, id = null;
     const fin = (t) => { if (done) return; done = true; try { if (id !== null) window.turnstile.remove(id); } catch (_) {} box.innerHTML = ""; res(t); };
-    try { id = window.turnstile.render(box, { sitekey: TURNSTILE_SITE_KEY, callback: fin, "error-callback": () => fin(undefined), "timeout-callback": () => fin(undefined) }); } catch (_) { return fin(undefined); }
-    setTimeout(() => fin(undefined), 60000);
+    try { id = window.turnstile.render(box, { sitekey: TURNSTILE_SITE_KEY, appearance: "interaction-only", size: "flexible", theme: "auto", callback: fin, "error-callback": () => fin(undefined), "timeout-callback": () => fin(undefined) }); } catch (_) { return fin(undefined); }
+    setTimeout(() => fin(undefined), 40000);
   });
 }
 
@@ -2929,11 +2929,12 @@ function authSheet(mode = "in", msg = "") {
       <button class="btn" type="submit" id="emailBtn">Email me a code</button>
     </form>
     <form id="codeForm" novalidate hidden>
+      <p style="font-size:18px;font-weight:800;margin:4px 0 6px">Check your email</p>
       <p class="hint" id="codeMsg" style="margin-top:0"></p>
-      <label class="field"><span>Code from your email</span><input id="codeIn" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="123456" required></label>
+      <label class="field"><span>Enter your code</span><input id="codeIn" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="• • • • • • • •" required style="text-align:center;font-size:24px;font-weight:800;letter-spacing:6px"></label>
       <button class="btn" type="submit" id="codeBtn">Verify and sign in</button>
-      <div style="height:10px"></div>
-      <button class="btn ghost" type="button" id="codeBack">Use a different email</button>
+      <p class="hint" style="text-align:center;margin:14px 0 4px">Didn't receive a code? <button type="button" id="resendBtn" style="background:none;border:0;padding:0;font:inherit;font-weight:700;color:var(--green);text-decoration:underline;cursor:pointer">Resend code</button></p>
+      <button class="btn ghost" type="button" id="codeBack" style="margin-top:6px">Use a different email</button>
     </form>
     <p class="err" id="err" hidden></p>
     <p class="hint" style="text-align:center;margin-top:14px">New here? Pick Google or email and your account is created automatically. No password needed.</p>`);
@@ -2942,21 +2943,27 @@ function authSheet(mode = "in", msg = "") {
     if (error) showErr($("#err"), "Google sign-in is not available right now. Please try again in a moment.");
   };
   let mail = "";
+  async function sendCode(fromResend) {
+    $("#err").hidden = true;
+    const btn = fromResend ? $("#resendBtn") : $("#emailBtn");
+    btn.disabled = true;
+    const captchaToken_ = await captchaToken($("#cfBox"));
+    const { error } = await sb.auth.signInWithOtp({ email: mail, options: captchaToken_ ? { shouldCreateUser: true, captchaToken: captchaToken_ } : { shouldCreateUser: true } });
+    btn.disabled = false;
+    if (error) return showErr($("#err"), /rate|second|limit/i.test(error.message) ? "Please wait a minute before asking for another code." : /permanent email|already has an account/i.test(error.message) ? error.message : /captcha/i.test(error.message) ? "Could not confirm you are human. Please try again." : "Could not send the code. Check the email and try again.");
+    $("#emailForm").hidden = true;
+    $("#codeForm").hidden = false;
+    $("#codeMsg").textContent = "We sent a code to " + mail + ". It expires in 10 minutes. If you don't see the email, check your spam folder.";
+    if (fromResend) toast("New code sent");
+    $("#codeIn").focus();
+  }
   $("#emailForm").onsubmit = async (e) => {
     e.preventDefault();
     mail = $("#emailIn").value.trim().toLowerCase();
     if (!/^\S+@\S+\.\S+$/.test(mail)) return showErr($("#err"), "Enter a valid email address.");
-    $("#err").hidden = true;
-    $("#emailBtn").disabled = true;
-    const captchaToken_ = await captchaToken($("#cfBox"));
-    const { error } = await sb.auth.signInWithOtp({ email: mail, options: captchaToken_ ? { shouldCreateUser: true, captchaToken: captchaToken_ } : { shouldCreateUser: true } });
-    $("#emailBtn").disabled = false;
-    if (error) return showErr($("#err"), /rate|second|limit/i.test(error.message) ? "Please wait a minute before asking for another code." : /permanent email|already has an account/i.test(error.message) ? error.message : /captcha/i.test(error.message) ? "Could not confirm you are human. Please try again." : "Could not send the code. Check the email and try again.");
-    $("#emailForm").hidden = true;
-    $("#codeForm").hidden = false;
-    $("#codeMsg").textContent = "We sent a code to " + mail + ". It can take a minute. Check your spam folder too.";
-    $("#codeIn").focus();
+    sendCode(false);
   };
+  $("#resendBtn").onclick = () => sendCode(true);
   $("#codeForm").onsubmit = async (e) => {
     e.preventDefault();
     const token = $("#codeIn").value.replace(/\D/g, "");
