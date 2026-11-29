@@ -1,0 +1,32 @@
+name: Harden sign-up and AI caps
+# One-off: site-wide caps for Pro/Deep AI, blocks throwaway emails and Gmail alias duplicates, shortens sign-in codes to 10 minutes.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply
+        env:
+          T: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          set -e
+          API="https://api.supabase.com/v1/projects/lbkpdepqymfjgmoouafv"
+          q() { curl -s -X POST "$API/database/query" -H "Authorization: Bearer $T" -H "Content-Type: application/json" --data "$(jq -n --arg q "$1" '{query:$q}')" | sed -E 's/[A-Za-z0-9_.:-]{60,}/<hidden>/g'; }
+          echo "apply sql: $(q "$(cat sql/harden-signup.sql)")"
+          echo "hook test disposable: $(q "select public.hook_before_user_created('{\"user\":{\"email\":\"x@mailinator.com\"}}'::jsonb)::text r")"
+          echo "hook test gmail alias of existing: $(q "select public.hook_before_user_created(jsonb_build_object('user', jsonb_build_object('email', (select replace(split_part(email,'@',1),'.','')||'.x+tag@gmail.com' from auth.users where email like '%@gmail.com' order by created_at limit 1))))::text r")"
+          echo "hook test fresh: $(q "select public.hook_before_user_created('{\"user\":{\"email\":\"zz.brandnew.person.123@gmail.com\"}}'::jsonb)::text r")"
+          echo "caps: $(q "select public.pcn_chat_take_pro('00000000-0000-0000-0000-000000000000'::uuid, 0)")"
+          OK=$(q "select public.hook_before_user_created('{\"user\":{\"email\":\"zz.brandnew.person.123@gmail.com\"}}'::jsonb)::text r" | jq -r '.[0].r' 2>/dev/null || true)
+          if [ "$OK" != "{}" ]; then echo "hook self-test failed, NOT enabling it"; exit 1; fi
+          curl -s -X PATCH "$API/config/auth" -H "Authorization: Bearer $T" -H "Content-Type: application/json" -d '{"hook_before_user_created_enabled":true,"hook_before_user_created_uri":"pg-functions://postgres/public/hook_before_user_created","mailer_otp_exp":600}' -o /dev/null -w "config patch HTTP %{http_code}\n"
+          sleep 8
+          KEY="sb_publishable_Ie4cYhH6WAuWzjG4Vb1qrA_O78ovUqJ"; U="https://lbkpdepqymfjgmoouafv.supabase.co"
+          for e in "someone@mailinator.com" "mand47910+spamtest@gmail.com"; do
+            echo "live sign-up try $e: $(curl -s -X POST "$U/auth/v1/otp" -H "apikey: $KEY" -H "Content-Type: application/json" -d "{\"email\":\"$e\",\"create_user\":true}" | cut -c1-200)"
+          done
+          echo "users after: $(q "select count(*) from auth.users")"
