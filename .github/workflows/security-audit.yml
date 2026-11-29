@@ -1,24 +1,24 @@
-name: Apply collector step 2
+name: Measure after changes
 on:
   workflow_dispatch:
-    inputs:
-      mode:
-        description: apply or status
-        default: status
 permissions:
   contents: read
 jobs:
   run:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
       - name: Run
         env:
           T: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-          MODE: ${{ github.event.inputs.mode }}
         run: |
-          q() { python3 -c 'import json,sys;print(json.dumps({"query":open(sys.argv[1]).read() if sys.argv[1].endswith(".sql") else sys.argv[1]}))' "$1" > /tmp/b.json; curl -s -X POST -H "Authorization: Bearer $T" -H "Content-Type: application/json" https://api.supabase.com/v1/projects/lbkpdepqymfjgmoouafv/database/query -d @/tmp/b.json; echo; }
-          if [ "$MODE" = "apply" ]; then echo "## apply"; q sql/feed-collector.sql; fi
-          echo "## status"; q "select exchange, coalesce(last_status,'-') st, pair_count, to_char(last_run,'HH24:MI') last_run from private.feed_exchanges order by (last_status='ok'), exchange"
-          echo "## compare"; q "select t.exchange, count(*) test_rows, (select count(*) from private.own_markets m where m.exchange=t.exchange and m.volume_usd>=50000 and m.updated_at>now()-interval '40 minutes') live_rows, round(avg(abs(t.price_usd/nullif(m.price_usd,0)-1))*100,2) price_diff_pct from private.feed_markets_test t left join private.own_markets m on m.coin_id=t.coin_id and m.exchange=t.exchange group by t.exchange order by 1"
-          echo "## cron"; q "select to_char(start_time,'HH24:MI') t, status, round(extract(epoch from (end_time-start_time))::numeric,1) secs from cron.job_run_details where jobid=(select jobid from cron.job where jobname='feed-collect') order by start_time desc limit 4"
+          q() { curl -s -X POST -H "Authorization: Bearer $T" -H "Content-Type: application/json" https://api.supabase.com/v1/projects/lbkpdepqymfjgmoouafv/database/query -d "$(python3 -c 'import json,sys;print(json.dumps({"query":sys.argv[1]}))' "$1")"; echo; }
+          echo "## since baseline"
+          q "select b.tbl, to_char(b.taken_at,'DD HH24:MI') baseline_at, round(extract(epoch from now()-b.taken_at)/3600,1) hours, s.n_tup_upd - b.n_upd as updates_since, round((s.n_tup_upd - b.n_upd)/(extract(epoch from now()-b.taken_at)/3600)) per_hour from private.io_baseline b join pg_stat_user_tables s on s.relname=b.tbl order by 5 desc"
+          echo "## wal since baseline"
+          q "select pg_size_pretty(((select wal_bytes from pg_stat_wal) - b.wal_bytes)::bigint) wal_since, round((((select wal_bytes from pg_stat_wal) - b.wal_bytes)/1048576)/(extract(epoch from now()-b.taken_at)/3600)) mb_per_hour from (select distinct on (tbl) * from private.io_baseline order by tbl, taken_at limit 1) b"
+          echo "## before rate for comparison: total 204 GB in 61 days = about 140 MB per hour"
+          echo "## biggest writers now"
+          q "select relname, n_tup_ins ins, n_tup_upd upd, n_tup_del del, n_dead_tup dead, pg_size_pretty(pg_total_relation_size(relid)) size from pg_stat_user_tables order by pg_total_relation_size(relid) desc limit 8"
+          echo "## log tables"
+          q "select 'cron.job_run_details' t, count(*) n, pg_size_pretty(pg_total_relation_size('cron.job_run_details')) size from cron.job_run_details"
+          q "select schemaname||'.'||relname t, n_live_tup n, pg_size_pretty(pg_total_relation_size(relid)) size from pg_stat_user_tables where relname in ('price_points','alert_log','pcn_chat_log','notifications','push_log') or relname ilike '%log%' order by pg_total_relation_size(relid) desc limit 8"
