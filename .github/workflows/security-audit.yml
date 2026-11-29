@@ -1,4 +1,4 @@
-name: Update sign-in email
+name: Check live files
 on:
   workflow_dispatch:
 permissions:
@@ -7,10 +7,10 @@ jobs:
   run:
     runs-on: ubuntu-latest
     steps:
-      - name: Nicer code email (code in a box, 10 minute notice, clear subject)
-        env:
-          T: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      - name: What is the live site serving?
         run: |
-          HTML='<div style="font-family:Arial,sans-serif;max-width:420px;margin:0 auto;padding:8px"><h2 style="margin:0 0 8px">Your PriceCheck NG code</h2><p style="margin:0 0 14px">Enter this code to sign in:</p><div style="background:#e9f7ef;border:1px solid #b7e3cb;border-radius:12px;padding:18px;text-align:center;font-size:32px;font-weight:800;letter-spacing:8px;color:#0b7a4b">{{ .Token }}</div><p style="margin:14px 0 4px;color:#555;font-size:14px">Tip: press and hold the code to copy it, then tap <b>Paste code</b> in the app.</p><p style="margin:0;color:#555;font-size:14px">The code works for 10 minutes. If you did not ask for it, ignore this email.</p></div>'
-          jq -n --arg h "$HTML" '{mailer_templates_magic_link_content:$h, mailer_templates_confirmation_content:$h, mailer_subjects_magic_link:"Your PriceCheck NG code", mailer_subjects_confirmation:"Your PriceCheck NG code"}' > /tmp/p.json
-          curl -s -X PATCH "https://api.supabase.com/v1/projects/lbkpdepqymfjgmoouafv/config/auth" -H "Authorization: Bearer $T" -H "Content-Type: application/json" --data @/tmp/p.json -o /dev/null -w "patch HTTP %{http_code}\n"
+          for f in app.js sw.js; do
+            curl -s -H "Cache-Control: no-cache" "https://pricecheckng.com.ng/$f?x=$RANDOM" -o /tmp/$f
+            echo "$f: $(wc -c < /tmp/$f) bytes; Paste code: $(grep -c 'codePaste' /tmp/$f); sw version: $(grep -o 'pricecheck-ng-v[0-9]*' /tmp/$f | head -1)"
+          done
+          curl -sI "https://pricecheckng.com.ng/app.js" | grep -iE "cache-control|etag|last-modified|age|x-cache|server|via" | head
