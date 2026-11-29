@@ -63,7 +63,7 @@ begin
   ) select count(*) into n_w from ins;
   delete from private.feed_markets_test t where t.exchange = ex and t.coin_id not in (select coin_id from tmp_feed_good);
   get diagnostics n_del = row_count;
-  update private.feed_exchanges set last_run = now(), last_status = 'ok', pair_count = n_good where exchange = ex;
+  update private.feed_exchanges set last_run = now(), last_status = case when n_good = 0 then 'ok but 0 rows' else 'ok' end, pair_count = n_good where exchange = ex;
   return jsonb_build_object('ok', true, 'kept', n_good, 'written', n_w, 'deleted', n_del);
 end $$;
 
