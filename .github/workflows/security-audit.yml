@@ -1,4 +1,4 @@
-name: Database load check
+name: Read heavy jobs
 on:
   workflow_dispatch:
 permissions:
@@ -7,14 +7,15 @@ jobs:
   run:
     runs-on: ubuntu-latest
     steps:
-      - name: Heaviest queries and tables
+      - name: Function code
         env:
           T: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
         run: |
-          q() { curl -s -X POST -H "Authorization: Bearer $T" -H "Content-Type: application/json" https://api.supabase.com/v1/projects/lbkpdepqymfjgmoouafv/database/query -d "$(python3 -c 'import json,sys;print(json.dumps({"query":sys.argv[1]}))' "$1")"; echo; }
-          echo "== top queries by disk reads =="
-          q "select calls, round(total_exec_time::numeric/1000) as total_s, shared_blks_read as disk_reads, shared_blks_hit as cache_hits, left(regexp_replace(query,'\s+',' ','g'),140) as q from pg_stat_statements where query not ilike '%pg_stat%' order by shared_blks_read desc limit 12"
-          echo "== table sizes =="
-          q "select relname, pg_size_pretty(pg_total_relation_size(relid)) as size, n_live_tup as rows, seq_scan, idx_scan from pg_stat_user_tables order by pg_total_relation_size(relid) desc limit 12"
-          echo "== cron jobs =="
-          q "select jobname, schedule, left(command,100) as cmd from cron.job" 
+          q() { curl -s -X POST -H "Authorization: Bearer $T" -H "Content-Type: application/json" https://api.supabase.com/v1/projects/lbkpdepqymfjgmoouafv/database/query -d "$(python3 -c 'import json,sys;print(json.dumps({"query":sys.argv[1]}))' "$1")" > /tmp/o.json; python3 -c "
+          import json
+          for r in json.load(open('/tmp/o.json')):
+              for k,v in r.items(): print('--',k); print(v)
+          "; }
+          for f in sync_own_apply sync_dex rebuild_sparklines_own; do echo "=== $f ==="; q "select pg_get_functiondef(p.oid) as def from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='private' and p.proname='$f'"; done
+          echo "=== indexes ==="
+          q "select tablename, indexname, indexdef from pg_indexes where tablename in ('coins','own_markets','own_stats','price_points') order by 1,2"
