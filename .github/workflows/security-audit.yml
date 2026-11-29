@@ -1,4 +1,4 @@
-name: Read site readers
+name: Apply collector setup
 on:
   workflow_dispatch:
 permissions:
@@ -7,19 +7,13 @@ jobs:
   run:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
       - name: Run
         env:
           T: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
         run: |
-          q() { curl -s -X POST -H "Authorization: Bearer $T" -H "Content-Type: application/json" https://api.supabase.com/v1/projects/lbkpdepqymfjgmoouafv/database/query -d "$(python3 -c 'import json,sys;print(json.dumps({"query":sys.argv[1]}))' "$1")" > /tmp/o.json; python3 -c "
-          import json
-          d=json.load(open('/tmp/o.json'))
-          if isinstance(d,dict): print(d)
-          else:
-              for r in d:
-                  for k,v in r.items(): print(v)
-          "; }
-          for f in coin_markets exchange_list exchange_markets live_sources; do echo "## $f"; q "select pg_get_functiondef(p.oid) from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and p.proname='$f'"; done
-          echo "## own_markets stats"; q "select count(*) rows, count(distinct exchange) exchanges, count(distinct coin_id) coins from private.own_markets"
-          q "select exchange, count(*) n from private.own_markets group by 1 order by 2 desc"
-          echo "## exchange tables"; q "select table_schema||'.'||table_name t from information_schema.tables where table_name ilike '%exchange%' and table_schema in ('public','private')"
+          q() { python3 -c 'import json,sys;print(json.dumps({"query":open(sys.argv[1]).read() if sys.argv[1].endswith(".sql") else sys.argv[1]}))' "$1" > /tmp/b.json; curl -s -X POST -H "Authorization: Bearer $T" -H "Content-Type: application/json" https://api.supabase.com/v1/projects/lbkpdepqymfjgmoouafv/database/query -d @/tmp/b.json; echo; }
+          echo "## extensions"; q "select extname from pg_extension where extname in ('pg_net','http','pg_cron')"
+          echo "## apply"; q sql/feed-collector.sql
+          echo "## check"; q "select jobname, schedule from cron.job where jobname='feed-collect'"
+          q "select count(*) exchanges from private.feed_exchanges"
