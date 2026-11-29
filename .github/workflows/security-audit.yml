@@ -1,4 +1,4 @@
-name: Measure after changes
+name: Who writes coins
 on:
   workflow_dispatch:
 permissions:
@@ -12,13 +12,10 @@ jobs:
           T: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
         run: |
           q() { curl -s -X POST -H "Authorization: Bearer $T" -H "Content-Type: application/json" https://api.supabase.com/v1/projects/lbkpdepqymfjgmoouafv/database/query -d "$(python3 -c 'import json,sys;print(json.dumps({"query":sys.argv[1]}))' "$1")"; echo; }
-          echo "## since baseline"
-          q "select b.tbl, to_char(b.taken_at,'DD HH24:MI') baseline_at, round(extract(epoch from now()-b.taken_at)/3600,1) hours, s.n_tup_upd - b.n_upd as updates_since, round((s.n_tup_upd - b.n_upd)/(extract(epoch from now()-b.taken_at)/3600)) per_hour from private.io_baseline b join pg_stat_user_tables s on s.relname=b.tbl order by 5 desc"
-          echo "## wal since baseline"
-          q "select pg_size_pretty(((select wal_bytes from pg_stat_wal) - b.wal_bytes)::bigint) wal_since, round((((select wal_bytes from pg_stat_wal) - b.wal_bytes)/1048576)/(extract(epoch from now()-b.taken_at)/3600)) mb_per_hour from (select distinct on (tbl) * from private.io_baseline order by tbl, taken_at limit 1) b"
-          echo "## before rate for comparison: total 204 GB in 61 days = about 140 MB per hour"
-          echo "## biggest writers now"
-          q "select relname, n_tup_ins ins, n_tup_upd upd, n_tup_del del, n_dead_tup dead, pg_size_pretty(pg_total_relation_size(relid)) size from pg_stat_user_tables order by pg_total_relation_size(relid) desc limit 8"
-          echo "## log tables"
-          q "select 'cron.job_run_details' t, count(*) n, pg_size_pretty(pg_total_relation_size('cron.job_run_details')) size from cron.job_run_details"
-          q "select schemaname||'.'||relname t, n_live_tup n, pg_size_pretty(pg_total_relation_size(relid)) size from pg_stat_user_tables where relname in ('price_points','alert_log','pcn_chat_log','notifications','push_log') or relname ilike '%log%' order by pg_total_relation_size(relid) desc limit 8"
+          echo "## wal"; q "select wal_records, wal_fpi, pg_size_pretty(wal_bytes) wal, wal_buffers_full from pg_stat_wal"
+          echo "## cron jobs"; q "select jobname, schedule, left(command,80) cmd from cron.job order by jobname"
+          echo "## coins columns"; q "select column_name, data_type, pg_catalog.col_description('public.coins'::regclass, ordinal_position) from information_schema.columns where table_schema='public' and table_name='coins' order by ordinal_position"
+          echo "## coins indexes"; q "select indexname, pg_size_pretty(pg_relation_size(('public.'||indexname)::regclass)) size from pg_indexes where tablename='coins'"
+          echo "## coins triggers"; q "select tgname from pg_trigger where tgrelid='public.coins'::regclass and not tgisinternal"
+          echo "## coins hot"; q "select n_tup_upd, n_tup_hot_upd, round(100.0*n_tup_hot_upd/nullif(n_tup_upd,0)) hot_pct from pg_stat_user_tables where relname='coins'"
+          echo "## functions that update coins"; q "select n.nspname||'.'||p.proname fn from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname in ('public','private') and p.prokind='f' and p.prosrc ~* 'update +(public\\.)?coins' order by 1"
