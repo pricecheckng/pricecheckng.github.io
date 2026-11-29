@@ -1,4 +1,4 @@
-name: Read heavy jobs
+name: Measure database writes
 on:
   workflow_dispatch:
 permissions:
@@ -7,15 +7,21 @@ jobs:
   run:
     runs-on: ubuntu-latest
     steps:
-      - name: Function code
+      - name: Measure
         env:
           T: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
         run: |
           q() { curl -s -X POST -H "Authorization: Bearer $T" -H "Content-Type: application/json" https://api.supabase.com/v1/projects/lbkpdepqymfjgmoouafv/database/query -d "$(python3 -c 'import json,sys;print(json.dumps({"query":sys.argv[1]}))' "$1")" > /tmp/o.json; python3 -c "
           import json
-          for r in json.load(open('/tmp/o.json')):
-              for k,v in r.items(): print('--',k); print(v)
+          d=json.load(open('/tmp/o.json'))
+          if isinstance(d,dict): print(d)
+          else:
+              for r in d: print(' | '.join(f'{k}={v}' for k,v in r.items()))
           "; }
-          for f in sync_own_apply sync_dex rebuild_sparklines_own; do echo "=== $f ==="; q "select pg_get_functiondef(p.oid) as def from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='private' and p.proname='$f'"; done
-          echo "=== indexes ==="
-          q "select tablename, indexname, indexdef from pg_indexes where tablename in ('coins','own_markets','own_stats','price_points') order by 1,2"
+          echo "## stats since"; q "select stats_reset, now()-stats_reset as age from pg_stat_database where datname=current_database()"
+          echo "## table writes"; q "select relname, n_tup_ins ins, n_tup_upd upd, n_tup_hot_upd hot, n_tup_del del, n_dead_tup dead, n_live_tup live, pg_size_pretty(pg_relation_size(relid)) heap from pg_stat_user_tables order by n_tup_upd+n_tup_ins+n_tup_del desc limit 12"
+          echo "## wal"; q "select wal_records, wal_fpi, pg_size_pretty(wal_bytes) wal_bytes, stats_reset from pg_stat_wal"
+          echo "## coins columns size"; q "select pg_size_pretty(avg(pg_column_size(sparkline))::bigint) spark_avg, pg_size_pretty(avg(pg_column_size(c.*))::bigint) row_avg from public.coins c"
+          echo "## cron runs last 24h by job"; q "select j.jobname, count(*) runs, round(avg(extract(epoch from (d.end_time-d.start_time)))::numeric,1) avg_s, sum(case when d.status='failed' then 1 else 0 end) failed from cron.job_run_details d join cron.job j using(jobid) where d.start_time > now()-interval '24 hours' group by 1 order by 2 desc limit 15"
+          echo "## concurrent"; q "select state, count(*) from pg_stat_activity group by 1"
+          echo "## compute"; curl -s -H "Authorization: Bearer $T" https://api.supabase.com/v1/projects/lbkpdepqymfjgmoouafv | python3 -c "import json,sys;d=json.load(sys.stdin);print({k:d.get(k) for k in ['region','status','infra_compute_size']})"
