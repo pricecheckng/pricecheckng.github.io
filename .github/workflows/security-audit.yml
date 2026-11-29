@@ -33,6 +33,11 @@ jobs:
             echo "## exchanges in live but not in collector"
             q "select exchange, count(*) from private.own_markets where updated_at>now()-interval '40 minutes' and exchange not in (select exchange from private.feed_exchanges) group by 1"
           fi
+          if [ "$MODE" = "runs" ]; then
+            echo "## exchanges by last run"; q "select exchange, to_char(last_run,'HH24:MI:SS') lr, coalesce(left(last_status,40),'-') st, pair_count from private.feed_exchanges order by last_run nulls first"
+            echo "## cron"; q "select to_char(start_time,'HH24:MI:SS') t, status, left(return_message,80) m, round(extract(epoch from (end_time-start_time))::numeric,1) secs from cron.job_run_details where jobid=(select jobid from cron.job where jobname='feed-collect') order by start_time desc limit 8"
+            echo "## now"; q "select to_char(now(),'HH24:MI:SS') now"
+          fi
           if [ "$MODE" = "status" ]; then
             echo "## problems"; q "select exchange, last_status, pair_count from private.feed_exchanges where last_status is distinct from 'ok' order by 1"
             echo "## counts"; q "select (select count(*) from private.feed_markets_test) test_rows, (select count(*) from private.own_markets where updated_at>now()-interval '40 minutes') live_rows, (select count(*) from private.feed_exchanges where last_status like 'ok%') ok_ex, (select count(*) from private.feed_exchanges) all_ex"
