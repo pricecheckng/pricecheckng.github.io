@@ -1,4 +1,4 @@
-name: Baseline and read writers
+name: Read writers
 on:
   workflow_dispatch:
 permissions:
@@ -11,23 +11,13 @@ jobs:
         env:
           T: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
         run: |
-          q() { curl -s -X POST -H "Authorization: Bearer $T" -H "Content-Type: application/json" https://api.supabase.com/v1/projects/lbkpdepqymfjgmoouafv/database/query -d "$(python3 -c 'import json,sys;print(json.dumps({"query":sys.argv[1]}))' "$1")" > /tmp/o.json; python3 -c "
+          P=lbkpdepqymfjgmoouafv
+          echo "## fast-alerts function source"
+          curl -s -H "Authorization: Bearer $T" "https://api.supabase.com/v1/projects/$P/functions/fast-alerts/body" | head -c 30000
+          echo
+          q() { curl -s -X POST -H "Authorization: Bearer $T" -H "Content-Type: application/json" https://api.supabase.com/v1/projects/$P/database/query -d "$(python3 -c 'import json,sys;print(json.dumps({"query":sys.argv[1]}))' "$1")" > /tmp/o.json; python3 -c "
           import json
-          d=json.load(open('/tmp/o.json'))
-          if isinstance(d,dict): print(d)
-          else:
-              for r in d:
-                  for k,v in r.items(): print('--',k); print(v)
+          for r in json.load(open('/tmp/o.json')):
+              for k,v in r.items(): print(v)
           "; }
-          echo "## baseline"
-          q "create table if not exists private.io_baseline (taken_at timestamptz default now(), tbl text, n_upd bigint, n_ins bigint, wal_bytes numeric); insert into private.io_baseline(tbl,n_upd,n_ins,wal_bytes) select relname, n_tup_upd, n_tup_ins, (select wal_bytes from pg_stat_wal) from pg_stat_user_tables where relname in ('own_markets','coins','own_stats','dex_fill','own_fill'); select count(*) as saved from private.io_baseline"
-          echo "## fast alerts"
-          q "select pg_get_functiondef(p.oid) as def from pg_proc p join pg_namespace n on n.oid=p.pronamespace where p.proname in ('call_fast_alerts')"
-          echo "## functions touching the live tables"
-          q "select n.nspname||'.'||p.proname as fn from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname in ('public','private') and p.prokind='f' and (p.prosrc ilike '%own_markets%' or p.prosrc ilike '%own_stats%' or p.prosrc ilike '%dex_fill%' or p.prosrc ilike '%own_fill%') order by 1"
-          echo "## foreign keys and views on these tables"
-          q "select conrelid::regclass||' -> '||confrelid::regclass as fk from pg_constraint where contype='f' and (confrelid::regclass::text in ('private.own_markets','private.own_stats','private.dex_fill','private.own_fill') or conrelid::regclass::text in ('private.own_markets','private.own_stats','private.dex_fill','private.own_fill'))"
-          q "select distinct dependent_ns.nspname||'.'||dependent_view.relname as view_name from pg_depend d join pg_rewrite r on d.objid=r.oid join pg_class dependent_view on r.ev_class=dependent_view.oid join pg_namespace dependent_ns on dependent_view.relnamespace=dependent_ns.oid join pg_class src on d.refobjid=src.oid where src.relname in ('own_markets','own_stats','dex_fill','own_fill') and dependent_view.relkind='v'"
-          echo "## where are own_markets columns"
-          q "select table_schema||'.'||table_name as t, string_agg(column_name,',') as cols from information_schema.columns where table_name in ('own_markets','own_stats') group by 1,table_name"
-          q "select relname, relpersistence, reloptions from pg_class where relname in ('own_markets','own_stats','dex_fill','own_fill','coins')"
+          for f in save_markets sync_own_stats sync_own_prices coins_guard sync_markets sync_spreads; do echo "## $f"; q "select pg_get_functiondef(p.oid) from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='private' and p.proname='$f'"; done
