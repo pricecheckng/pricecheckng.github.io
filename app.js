@@ -88,23 +88,28 @@ async function captchaToken(box) {
   if (!TURNSTILE_SITE_KEY || !box) return undefined;
   try { await loadTurnstile(); } catch (_) { return undefined; }
   return new Promise((res) => {
-    let done = false, id = null;
-    const fin = (t) => { if (done) return; done = true; try { if (id !== null) window.turnstile.remove(id); } catch (_) {} box.innerHTML = ""; res(t); };
-    try { id = window.turnstile.render(box, { sitekey: TURNSTILE_SITE_KEY, callback: fin, "error-callback": (c) => { window.__tsErr = String(c || "error"); fin(undefined); }, "timeout-callback": () => fin(undefined) }); } catch (_) { return fin(undefined); }
-    // Cloudflare's frame is blank white until it downloads: keep it invisible, then fade it in.
-    box.style.minHeight = "65px";
-    let tries = 0;
-    const hideWhite = setInterval(() => {
-      const f = box.querySelector("iframe");
-      if (f) {
-        clearInterval(hideWhite);
-        f.style.opacity = "0"; f.style.transition = "opacity .3s";
-        const show = () => setTimeout(() => { f.style.opacity = "1"; }, 400);
-        f.addEventListener("load", show);
-        setTimeout(() => { f.style.opacity = "1"; }, 5000);
-      } else if (++tries > 40) clearInterval(hideWhite);
-    }, 50);
-    setTimeout(() => fin(undefined), 60000);
+    let done = false, id = null, shown = false;
+    // Cloudflare's frame is blank white until it downloads (and sits in a hidden shadow root, so we can't style it).
+    // So hide the whole box, show a dark "Checking…" note over the same space, then reveal the box.
+    const wrap = document.createElement("div");
+    wrap.style.cssText = "position:relative;min-height:65px;margin:6px 0";
+    box.parentNode.insertBefore(wrap, box); wrap.appendChild(box);
+    box.style.cssText = "opacity:0;transition:opacity .3s;margin:0";
+    const note = document.createElement("div");
+    note.textContent = "Checking you are human…";
+    note.style.cssText = "position:absolute;inset:0;display:flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,.12);border-radius:12px;color:#9fb0a6;font-size:14px";
+    wrap.appendChild(note);
+    const reveal = () => { if (shown) return; shown = true; note.remove(); box.style.opacity = "1"; };
+    const fin = (t) => {
+      if (done) return; done = true;
+      try { if (id !== null) window.turnstile.remove(id); } catch (_) {}
+      box.innerHTML = ""; note.remove(); box.style.cssText = "margin:6px 0";
+      if (wrap.parentNode) wrap.replaceWith(box);
+      res(t);
+    };
+    try { id = window.turnstile.render(box, { sitekey: TURNSTILE_SITE_KEY, callback: fin, "error-callback": (c) => { window.__tsErr = String(c || "error"); fin(undefined); }, "timeout-callback": () => { window.__tsErr = "expired"; fin(undefined); }, "before-interactive-callback": reveal }); } catch (_) { return fin(undefined); }
+    setTimeout(reveal, 1800);
+    setTimeout(() => { window.__tsErr = window.__tsErr || "timeout"; fin(undefined); }, 60000);
   });
 }
 
@@ -2945,7 +2950,7 @@ function authSheet(mode = "in", msg = "") {
       <p class="hint" id="codeMsg" style="margin-top:0"></p>
       <label class="field"><span>Code from your email</span><input id="codeIn" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="12345678" required></label>
       <button class="btn" type="submit" id="codeBtn">Verify and sign in</button>
-      <p style="text-align:center;margin:14px 0 0;font-size:14px"><button type="button" id="codePaste" style="background:none;border:0;padding:6px 8px;font:inherit;font-weight:700;color:var(--green);text-decoration:underline;cursor:pointer">Paste code</button> · <button type="button" id="codeBack" style="background:none;border:0;padding:6px 8px;font:inherit;font-weight:700;color:var(--green);text-decoration:underline;cursor:pointer">Use a different email</button></p>
+      <p style="text-align:center;margin:14px 0 0;font-size:14px"><button type="button" id="codeBack" style="background:none;border:0;padding:6px 8px;font:inherit;font-weight:700;color:var(--green);text-decoration:underline;cursor:pointer">Use a different email</button></p>
     </form>
     <p class="err" id="err" hidden></p>
     <p class="hint" style="text-align:center;margin-top:14px">New here? Pick Google or email and your account is created automatically. No password needed.</p>`);
@@ -2966,6 +2971,7 @@ function authSheet(mode = "in", msg = "") {
     $("#emailBtn").disabled = false;
     $("#emailBtn").textContent = "Email me a code";
     if (error) return showErr($("#err"), /rate|second|limit/i.test(error.message) ? "Please wait a minute before asking for another code." : /permanent email|already has an account/i.test(error.message) ? error.message : /captcha/i.test(error.message) ? "Could not confirm you are human. Please try again. (" + (captchaToken_ ? "server: " + error.message : "Cloudflare: " + (window.__tsErr || "no token")) + ")" : "Could not send the code. Check the email and try again.");
+    $("#err").hidden = true;
     $("#emailForm").hidden = true;
     $("#codeForm").hidden = false;
     $("#codeMsg").textContent = "We sent a code to " + mail + ". It can take a minute. Check your spam folder too.";
@@ -2983,13 +2989,6 @@ function authSheet(mode = "in", msg = "") {
     closeSheet();
     toast("Signed in");
     route();
-  };
-  $("#codePaste").onclick = async () => {
-    try {
-      const t = String(await navigator.clipboard.readText()).replace(/\D/g, "").slice(0, 8);
-      if (t.length >= 6) { $("#codeIn").value = t; $("#err").hidden = true; $("#codeIn").focus(); toast("Code pasted"); }
-      else showErr($("#err"), "Copy the code from your email first, then tap Paste code.");
-    } catch (_) { showErr($("#err"), "Press and hold in the code box, then tap Paste."); }
   };
   $("#codeBack").onclick = () => {
     $("#codeForm").hidden = true;
