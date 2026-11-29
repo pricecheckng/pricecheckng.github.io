@@ -96,7 +96,7 @@ async function listUrls() {
   const waitText = async (page, re, ms = 20000) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { const t = await page.evaluate(() => document.body.innerText); if (re.test(t)) return true; await sleep(700); } return false; };
 
   await feat(mob, true, 'Home shows live prices', '/', async p => { if (!await waitText(p, /(?:[₦$]\s?[\d,.]{3,}[\s\S]*){6}/, 25000)) throw new Error('no prices appeared in 25s'); });
-  await feat(mob, true, 'Bitcoin page shows a price and chart', '/bitcoin-price', async p => { if (!await waitText(p, /[₦$]\s?[\d,]{4,}/, 20000)) throw new Error('no price'); });
+  await feat(mob, true, 'Bitcoin page shows a price and chart', '/bitcoin-price', async p => { if (!await waitText(p, /[₦$]\s?[\d,]{4,}/, 20000)) throw new Error('no price'); await sleep(2500); const g = await p.evaluate(() => { const t = document.querySelector('#tbl tbody'), st = document.querySelector('.stats'); return { rows: t ? t.children.length : -1, statsVisible: !!(st && !st.hidden && getComputedStyle(st).visibility !== 'hidden'), tblTop: t ? Math.round(t.getBoundingClientRect().top + window.scrollY) : -1 }; }); if (g.rows < 5) throw new Error('currency table is empty (' + g.rows + ' rows)'); if (!g.statsVisible) throw new Error('stats boxes are still hidden'); if (g.tblTop > 1800) throw new Error('currency table starts too far down (' + g.tblTop + 'px)'); });
   await feat(desk, false, 'Converter works', '/converter', async p => {
     const out = () => p.evaluate(() => (document.getElementById('out') || {}).textContent || '');
     let a = ''; for (let k = 0; k < 25 && !/\d/.test(a); k++) { await sleep(600); a = await out(); }
