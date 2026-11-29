@@ -2930,10 +2930,9 @@ function authSheet(mode = "in", msg = "") {
     </form>
     <form id="codeForm" novalidate hidden>
       <p class="hint" id="codeMsg" style="margin-top:0"></p>
-      <label class="field"><span>Code from your email</span><input id="codeIn" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="123456" required></label>
+      <label class="field"><span>Code from your email</span><input id="codeIn" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="12345678" required></label>
       <button class="btn" type="submit" id="codeBtn">Verify and sign in</button>
-      <div style="height:10px"></div>
-      <button class="btn ghost" type="button" id="codeBack">Use a different email</button>
+      <p style="text-align:center;margin:14px 0 0;font-size:14px"><button type="button" id="codePaste" style="background:none;border:0;padding:6px 8px;font:inherit;font-weight:700;color:var(--green);text-decoration:underline;cursor:pointer">Paste code</button> · <button type="button" id="codeBack" style="background:none;border:0;padding:6px 8px;font:inherit;font-weight:700;color:var(--green);text-decoration:underline;cursor:pointer">Use a different email</button></p>
     </form>
     <p class="err" id="err" hidden></p>
     <p class="hint" style="text-align:center;margin-top:14px">New here? Pick Google or email and your account is created automatically. No password needed.</p>`);
@@ -2971,6 +2970,13 @@ function authSheet(mode = "in", msg = "") {
     closeSheet();
     toast("Signed in");
     route();
+  };
+  $("#codePaste").onclick = async () => {
+    try {
+      const t = String(await navigator.clipboard.readText()).replace(/\D/g, "").slice(0, 8);
+      if (t.length >= 6) { $("#codeIn").value = t; $("#err").hidden = true; $("#codeIn").focus(); toast("Code pasted"); }
+      else showErr($("#err"), "Copy the code from your email first, then tap Paste code.");
+    } catch (_) { showErr($("#err"), "Press and hold in the code box, then tap Paste."); }
   };
   $("#codeBack").onclick = () => {
     $("#codeForm").hidden = true;
