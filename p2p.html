@@ -34,7 +34,7 @@ h2{font-size:1.15rem;margin:28px 0 8px}
 .sub{color:var(--mut);margin:0 0 18px}
 .pick{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 14px}.pick span{font-weight:600;font-size:15px}
 .cb{display:flex;align-items:center;gap:8px;border:0;border-radius:12px;background:rgba(127,127,127,.14);color:inherit;font:inherit;font-weight:700;font-size:15px;padding:10px 14px;min-width:120px;justify-content:center;cursor:pointer}
-#sk{min-height:780px;padding:48px 0;text-align:center;color:var(--muted,#55635a);font-weight:600}#sk::before{content:"Loading rates…"}#main:not([hidden])~#sk,#empty:not([hidden])~#sk{display:none}
+#sk{min-height:780px;padding:48px 0;text-align:center;color:var(--muted,#55635a);font-weight:600}#sk::before{content:"Loading rates…"}#sk[hidden]{display:none}
 #cps{position:fixed;top:0;right:0;bottom:0;left:0;z-index:10000;visibility:hidden}#cps.on{visibility:visible}
 #cps .c-sc{position:absolute;top:0;right:0;bottom:0;left:0;background:rgba(0,0,0,.5);opacity:0;transition:opacity .2s}#cps.on .c-sc{opacity:1}
 #cps .c-sh{position:absolute;left:0;right:0;bottom:0;max-width:560px;margin:0 auto;height:84vh;display:flex;flex-direction:column;background:#fff;color:#10201a;border-radius:20px 20px 0 0;padding:14px 16px 0;transform:translateY(100%);transition:transform .25s ease}#cps.on .c-sh{transform:none}
@@ -238,6 +238,7 @@ async function load() {
   rows = (rows || []).filter((r) => now - new Date(r.updated_at).getTime() < (CUR === "NGN" ? STALE_MIN : 150) * 60000);
   if (CUR !== "NGN") rows = rows.filter((r) => Number(r.ads) >= 3); // ignore prices built from 1 or 2 adverts
   rows = dropOutliers(rows); // hide stray offers more than 2% from the middle
+  $("sk").hidden = true;
   if (!rows.length) { $("empty").textContent = "No P2P prices for " + cname(CUR) + " right now. Another currency may have prices, or check back in a few minutes."; $("empty").hidden = false; return; }
   $("main").hidden = false;
 
@@ -303,6 +304,7 @@ $("cpsQ").addEventListener("input", (e) => paintList(e.target.value));
 paintBtn();
 pick();
 load();
+setTimeout(function () { var k = document.getElementById("sk"); if (k) k.hidden = true; }, 12000);
 </script>
 </body>
 </html>
