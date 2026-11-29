@@ -1,4 +1,4 @@
-name: Check live files
+name: Check captcha setting
 on:
   workflow_dispatch:
 permissions:
@@ -7,10 +7,14 @@ jobs:
   run:
     runs-on: ubuntu-latest
     steps:
-      - name: What is the live site serving?
+      - name: Captcha config (no secrets printed)
+        env:
+          T: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
         run: |
-          for f in app.js sw.js; do
-            curl -s -H "Cache-Control: no-cache" "https://pricecheckng.com.ng/$f?x=$RANDOM" -o /tmp/$f
-            echo "$f: $(wc -c < /tmp/$f) bytes; Paste code: $(grep -c 'codePaste' /tmp/$f); sw version: $(grep -o 'pricecheck-ng-v[0-9]*' /tmp/$f | head -1)"
-          done
-          curl -sI "https://pricecheckng.com.ng/app.js" | grep -iE "cache-control|etag|last-modified|age|x-cache|server|via" | head
+          curl -s -H "Authorization: Bearer $T" https://api.supabase.com/v1/projects/lbkpdepqymfjgmoouafv/config/auth | python3 -c "
+          import json,sys
+          d=json.load(sys.stdin)
+          print('captcha enabled:',d.get('security_captcha_enabled'))
+          print('provider:',d.get('security_captcha_provider'))
+          print('secret set:',bool(d.get('security_captcha_secret')))
+          "
