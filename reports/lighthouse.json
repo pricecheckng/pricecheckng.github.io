@@ -1,5 +1,5 @@
 {
- "when": "2026-11-29 00:06 UTC",
+ "when": "2026-11-29 13:59 UTC",
  "base": "https://pricecheckng.com.ng",
  "rows": [
   {
@@ -7,33 +7,36 @@
     "contrast": [
      "<b> :: Fix any of the following: Element has insufficient color contrast of 4.04 (foreground color: #308e66, background color: #ffffff, font size: 9.4pt (12.5px), font",
      "<span class=\"ch mkt-dn\"> :: Fix any of the following: Element has insufficient color contrast of 4.35 (foreground color: #dc2626, background color: #f3f3f3, font size: 8.6pt (11.5px), font",
-     "<span class=\"ch mkt-dn\"> :: Fix any of the following: Element has insufficient color contrast of 4.35 (foreground color: #dc2626, background color: #f3f3f3, font size: 8.6pt (11.5px), font",
-     "<span class=\"ch mkt-dn\"> :: Fix any of the following: Element has insufficient color contrast of 4.35 (foreground color: #dc2626, background color: #f3f3f3, font size: 8.6pt (11.5px), font",
      "<button type=\"button\" class=\"mk-nc on\" role=\"radio\" aria-checked=\"true\" data-n=\"\"> :: Fix any of the following: Element has insufficient color contrast of 2.16 (foreground color: #14b866, background color: #d9f0e3, font size: 11.4pt (15.2px), fon",
+     "<span> :: Fix any of the following: Element has insufficient color contrast of 2.69 (foreground color: #96a09a, background color: #ffffff, font size: 8.6pt (11.52px), fon",
+     "<span> :: Fix any of the following: Element has insufficient color contrast of 2.69 (foreground color: #96a09a, background color: #ffffff, font size: 8.6pt (11.52px), fon",
      "<span> :: Fix any of the following: Element has insufficient color contrast of 2.69 (foreground color: #96a09a, background color: #ffffff, font size: 8.6pt (11.52px), fon"
     ],
     "shifts": [
-     "<main id=\"view\">",
-     "<div id=\"list\" class=\"list\" aria-label=\"Coins\">"
+     "<div id=\"lwrap\">",
+     "<div id=\"list\" class=\"list\" aria-label=\"Coins\">",
+     "<div id=\"lwrap\">",
+     "<div class=\"topr\">",
+     "<b>"
     ],
     "label": [
-     "<a class=\"mkt-c\" href=\"fear-greed\" aria-label=\"Fear and Greed index 10\"> :: Fix any of the following: Text inside the element is not included in the accessible name"
+     "<a class=\"mkt-c\" href=\"fear-greed\" aria-label=\"Fear and Greed index 11\"> :: Fix any of the following: Text inside the element is not included in the accessible name"
     ]
    },
    "page": "/",
-   "perf": 68,
+   "perf": 83,
    "seo": 100,
    "a11y": 96,
    "bp": 89,
-   "lcp": "5.1 s",
-   "cls": "0.133",
+   "lcp": "4.3 s",
+   "cls": "0.026",
    "tbt": "0 ms",
    "issues": [
     "Browser errors were logged to the console",
     "Displays images with incorrect aspect ratio",
     "Largest Contentful Paint element",
-    "Avoid large layout shifts",
-    "Background and foreground colors do not have a sufficient contrast ratio."
+    "Background and foreground colors do not have a sufficient contrast ratio.",
+    "Elements with visible text labels do not have matching accessible names."
    ]
   },
   {
@@ -70,19 +73,19 @@
     "label": []
    },
    "page": "/bitcoin-ai-chart",
-   "perf": 99,
+   "perf": 94,
    "seo": 100,
    "a11y": 100,
    "bp": 100,
-   "lcp": "1.7 s",
+   "lcp": "2.4 s",
    "cls": "0.016",
    "tbt": "0 ms",
    "issues": [
     "Eliminate render-blocking resources",
-    "Use efficient cache lifetimes",
     "Network dependency tree",
     "Render blocking requests",
-    "Serve static assets with an efficient cache policy"
+    "Serve static assets with an efficient cache policy",
+    "Serve images in next-gen formats"
    ]
   },
   {
@@ -92,26 +95,27 @@
      "<em> :: Fix any of the following: Element has insufficient color contrast of 3.89 (foreground color: #0b7d4d, background color: #d0e4dc, font size: 7.2pt (9.6px), font "
     ],
     "shifts": [
-     "<div class=\"pick\">"
+     "<div id=\"sk\" aria-hidden=\"true\" hidden=\"\">",
+     "<div id=\"sk\" aria-hidden=\"true\" hidden=\"\">"
     ],
     "label": [
      "<button type=\"button\" class=\"cb\" id=\"cb\" aria-haspopup=\"dialog\" aria-label=\"Currency\"> :: Fix any of the following: Text inside the element is not included in the accessible name"
     ]
    },
    "page": "/p2p",
-   "perf": 99,
+   "perf": 95,
    "seo": 100,
    "a11y": 95,
    "bp": 100,
-   "lcp": "1.7 s",
-   "cls": "0.003",
+   "lcp": "2.7 s",
+   "cls": "0.053",
    "tbt": "0 ms",
    "issues": [
+    "Largest Contentful Paint element",
     "Background and foreground colors do not have a sufficient contrast ratio.",
     "Elements with visible text labels do not have matching accessible names.",
     "Eliminate render-blocking resources",
-    "Use efficient cache lifetimes",
-    "Network dependency tree"
+    "Use efficient cache lifetimes"
    ]
   },
   {
@@ -124,19 +128,19 @@
     "label": []
    },
    "page": "/converter",
-   "perf": 99,
+   "perf": 94,
    "seo": 100,
    "a11y": 100,
    "bp": 100,
-   "lcp": "1.7 s",
+   "lcp": "2.4 s",
    "cls": "0.029",
    "tbt": "0 ms",
    "issues": [
     "Eliminate render-blocking resources",
-    "Use efficient cache lifetimes",
     "Network dependency tree",
     "Render blocking requests",
-    "Serve static assets with an efficient cache policy"
+    "Serve static assets with an efficient cache policy",
+    "Serve images in next-gen formats"
    ]
   },
   {
@@ -148,19 +152,19 @@
     "label": []
    },
    "page": "/coins",
-   "perf": 96,
+   "perf": 92,
    "seo": 100,
    "a11y": 100,
    "bp": 100,
-   "lcp": "1.7 s",
+   "lcp": "2.4 s",
    "cls": "0.099",
    "tbt": "0 ms",
    "issues": [
     "Eliminate render-blocking resources",
-    "Use efficient cache lifetimes",
     "Network dependency tree",
     "Render blocking requests",
-    "Serve static assets with an efficient cache policy"
+    "Serve static assets with an efficient cache policy",
+    "Serve images in next-gen formats"
    ]
   },
   {
@@ -172,19 +176,19 @@
     "label": []
    },
    "page": "/ethereum-price",
-   "perf": 99,
+   "perf": 94,
    "seo": 100,
    "a11y": 100,
    "bp": 100,
-   "lcp": "1.7 s",
+   "lcp": "2.4 s",
    "cls": "0.01",
    "tbt": "0 ms",
    "issues": [
     "Eliminate render-blocking resources",
-    "Use efficient cache lifetimes",
     "Network dependency tree",
     "Render blocking requests",
-    "Serve static assets with an efficient cache policy"
+    "Serve static assets with an efficient cache policy",
+    "Serve images in next-gen formats"
    ]
   }
  ]
