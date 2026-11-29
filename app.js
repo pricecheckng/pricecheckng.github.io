@@ -91,6 +91,19 @@ async function captchaToken(box) {
     let done = false, id = null;
     const fin = (t) => { if (done) return; done = true; try { if (id !== null) window.turnstile.remove(id); } catch (_) {} box.innerHTML = ""; res(t); };
     try { id = window.turnstile.render(box, { sitekey: TURNSTILE_SITE_KEY, callback: fin, "error-callback": () => fin(undefined), "timeout-callback": () => fin(undefined) }); } catch (_) { return fin(undefined); }
+    // Cloudflare's frame is blank white until it downloads: keep it invisible, then fade it in.
+    box.style.minHeight = "65px";
+    let tries = 0;
+    const hideWhite = setInterval(() => {
+      const f = box.querySelector("iframe");
+      if (f) {
+        clearInterval(hideWhite);
+        f.style.opacity = "0"; f.style.transition = "opacity .3s";
+        const show = () => setTimeout(() => { f.style.opacity = "1"; }, 400);
+        f.addEventListener("load", show);
+        setTimeout(() => { f.style.opacity = "1"; }, 5000);
+      } else if (++tries > 40) clearInterval(hideWhite);
+    }, 50);
     setTimeout(() => fin(undefined), 60000);
   });
 }
