@@ -1,5 +1,5 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
-import { SUPABASE_URL, SUPABASE_KEY } from "./config.js";
+import { SUPABASE_URL, SUPABASE_KEY, TURNSTILE_SITE_KEY } from "./config.js";
 
 const $ = (s, r = document) => r.querySelector(s);
 const view = $("#view");
@@ -72,6 +72,29 @@ const CURRENCIES = {
   BGN: { flag: "🇧🇬", sym: "лв ", name: "Bulgarian lev" },
   VES: { flag: "🇻🇪", sym: "Bs. ", name: "Venezuelan bolívar" },
 };
+// Cloudflare Turnstile: gives a pass token for sign-in. Does nothing (returns undefined) until TURNSTILE_SITE_KEY is set.
+let tsLoad = null;
+function loadTurnstile() {
+  if (window.turnstile) return Promise.resolve();
+  if (!tsLoad) tsLoad = new Promise((res, rej) => {
+    const s = document.createElement("script");
+    s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+    s.async = true; s.onload = () => res(); s.onerror = () => rej(new Error("turnstile"));
+    document.head.appendChild(s);
+  });
+  return tsLoad;
+}
+async function captchaToken(box) {
+  if (!TURNSTILE_SITE_KEY || !box) return undefined;
+  try { await loadTurnstile(); } catch (_) { return undefined; }
+  return new Promise((res) => {
+    let done = false, id = null;
+    const fin = (t) => { if (done) return; done = true; try { if (id !== null) window.turnstile.remove(id); } catch (_) {} box.innerHTML = ""; res(t); };
+    try { id = window.turnstile.render(box, { sitekey: TURNSTILE_SITE_KEY, callback: fin, "error-callback": () => fin(undefined), "timeout-callback": () => fin(undefined) }); } catch (_) { return fin(undefined); }
+    setTimeout(() => fin(undefined), 60000);
+  });
+}
+
 function loadCur() {
   try {
     const c = localStorage.getItem("pc_cur");
@@ -2902,6 +2925,7 @@ function authSheet(mode = "in", msg = "") {
     <p class="hint" style="text-align:center;margin:14px 0">or use your email</p>
     <form id="emailForm" novalidate>
       <label class="field"><span>Email</span><input id="emailIn" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" required></label>
+      <div id="cfBox" style="margin:6px 0"></div>
       <button class="btn" type="submit" id="emailBtn">Email me a code</button>
     </form>
     <form id="codeForm" novalidate hidden>
@@ -2924,9 +2948,10 @@ function authSheet(mode = "in", msg = "") {
     if (!/^\S+@\S+\.\S+$/.test(mail)) return showErr($("#err"), "Enter a valid email address.");
     $("#err").hidden = true;
     $("#emailBtn").disabled = true;
-    const { error } = await sb.auth.signInWithOtp({ email: mail, options: { shouldCreateUser: true } });
+    const captchaToken_ = await captchaToken($("#cfBox"));
+    const { error } = await sb.auth.signInWithOtp({ email: mail, options: captchaToken_ ? { shouldCreateUser: true, captchaToken: captchaToken_ } : { shouldCreateUser: true } });
     $("#emailBtn").disabled = false;
-    if (error) return showErr($("#err"), /rate|second|limit/i.test(error.message) ? "Please wait a minute before asking for another code." : /permanent email|already has an account/i.test(error.message) ? error.message : "Could not send the code. Check the email and try again.");
+    if (error) return showErr($("#err"), /rate|second|limit/i.test(error.message) ? "Please wait a minute before asking for another code." : /permanent email|already has an account/i.test(error.message) ? error.message : /captcha/i.test(error.message) ? "Could not confirm you are human. Please try again." : "Could not send the code. Check the email and try again.");
     $("#emailForm").hidden = true;
     $("#codeForm").hidden = false;
     $("#codeMsg").textContent = "We sent a code to " + mail + ". It can take a minute. Check your spam folder too.";
