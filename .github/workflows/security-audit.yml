@@ -1,4 +1,4 @@
-name: Check captcha setting
+name: Database load check
 on:
   workflow_dispatch:
 permissions:
@@ -7,14 +7,14 @@ jobs:
   run:
     runs-on: ubuntu-latest
     steps:
-      - name: Captcha config (no secrets printed)
+      - name: Heaviest queries and tables
         env:
           T: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
         run: |
-          curl -s -H "Authorization: Bearer $T" https://api.supabase.com/v1/projects/lbkpdepqymfjgmoouafv/config/auth | python3 -c "
-          import json,sys
-          d=json.load(sys.stdin)
-          print('captcha enabled:',d.get('security_captcha_enabled'))
-          print('provider:',d.get('security_captcha_provider'))
-          print('secret set:',bool(d.get('security_captcha_secret')))
-          "
+          q() { curl -s -X POST -H "Authorization: Bearer $T" -H "Content-Type: application/json" https://api.supabase.com/v1/projects/lbkpdepqymfjgmoouafv/database/query -d "$(python3 -c 'import json,sys;print(json.dumps({"query":sys.argv[1]}))' "$1")"; echo; }
+          echo "== top queries by disk reads =="
+          q "select calls, round(total_exec_time::numeric/1000) as total_s, shared_blks_read as disk_reads, shared_blks_hit as cache_hits, left(regexp_replace(query,'\s+',' ','g'),140) as q from pg_stat_statements where query not ilike '%pg_stat%' order by shared_blks_read desc limit 12"
+          echo "== table sizes =="
+          q "select relname, pg_size_pretty(pg_total_relation_size(relid)) as size, n_live_tup as rows, seq_scan, idx_scan from pg_stat_user_tables order by pg_total_relation_size(relid) desc limit 12"
+          echo "== cron jobs =="
+          q "select jobname, schedule, left(command,100) as cmd from cron.job" 
