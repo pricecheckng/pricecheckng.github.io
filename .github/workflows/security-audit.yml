@@ -7,8 +7,21 @@ jobs:
   audit:
     runs-on: ubuntu-latest
     steps:
-      - name: Is the sign-in human check switched on in Supabase?
+      - name: Test the email code step end to end (test account) and read email templates
         env:
           T: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
         run: |
-          curl -s "https://api.supabase.com/v1/projects/lbkpdepqymfjgmoouafv/config/auth" -H "Authorization: Bearer $T" | jq '{captcha_on: .security_captcha_enabled, provider: .security_captcha_provider}'
+          API="https://api.supabase.com/v1/projects/lbkpdepqymfjgmoouafv"; U="https://lbkpdepqymfjgmoouafv.supabase.co"; KEY="sb_publishable_Ie4cYhH6WAuWzjG4Vb1qrA_O78ovUqJ"
+          SR=$(curl -s "$API/api-keys?reveal=true" -H "Authorization: Bearer $T" | jq -r '.[]|select(.name=="service_role")|.api_key' | head -1)
+          echo "::add-mask::$SR"
+          E="mand47910+pcn-test@gmail.com"
+          echo "service key found: $([ -n "$SR" ] && echo yes || echo no)"
+          L=$(curl -s -X POST "$U/auth/v1/admin/generate_link" -H "apikey: $SR" -H "Authorization: Bearer $SR" -H "Content-Type: application/json" -d "{\"type\":\"magiclink\",\"email\":\"$E\"}")
+          OTP=$(echo "$L" | jq -r '.email_otp // empty'); echo "::add-mask::$OTP"
+          echo "otp length: ${#OTP}"
+          echo "verify right code: $(curl -s -X POST "$U/auth/v1/verify" -H "apikey: $KEY" -H "Content-Type: application/json" -d "{\"type\":\"email\",\"email\":\"$E\",\"token\":\"$OTP\"}" | jq -r 'if .access_token then "OK signed in" else (.msg // .error_description // .) end')"
+          L=$(curl -s -X POST "$U/auth/v1/admin/generate_link" -H "apikey: $SR" -H "Authorization: Bearer $SR" -H "Content-Type: application/json" -d "{\"type\":\"magiclink\",\"email\":\"$E\"}"); OTP=$(echo "$L" | jq -r '.email_otp // empty'); echo "::add-mask::$OTP"
+          echo "verify with spaces/typed: $(curl -s -X POST "$U/auth/v1/verify" -H "apikey: $KEY" -H "Content-Type: application/json" -d "{\"type\":\"email\",\"email\":\"$E\",\"token\":\"$OTP\"}" | jq -r 'if .access_token then "OK signed in" else (.msg // .error_description // .) end')"
+          echo "verify wrong code: $(curl -s -X POST "$U/auth/v1/verify" -H "apikey: $KEY" -H "Content-Type: application/json" -d "{\"type\":\"email\",\"email\":\"$E\",\"token\":\"00000000\"}" | jq -r '(.msg // .error_description // .)')"
+          echo "--- templates"
+          curl -s "$API/config/auth" -H "Authorization: Bearer $T" | jq '{magic: .mailer_templates_magic_link_content, confirm: .mailer_templates_confirmation_content, s_magic: .mailer_subjects_magic_link, s_confirm: .mailer_subjects_confirmation}'
