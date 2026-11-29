@@ -90,7 +90,7 @@ async function captchaToken(box) {
   return new Promise((res) => {
     let done = false, id = null;
     const fin = (t) => { if (done) return; done = true; try { if (id !== null) window.turnstile.remove(id); } catch (_) {} box.innerHTML = ""; res(t); };
-    try { id = window.turnstile.render(box, { sitekey: TURNSTILE_SITE_KEY, callback: fin, "error-callback": () => fin(undefined), "timeout-callback": () => fin(undefined) }); } catch (_) { return fin(undefined); }
+    try { id = window.turnstile.render(box, { sitekey: TURNSTILE_SITE_KEY, callback: fin, "error-callback": (c) => { window.__tsErr = String(c || "error"); fin(undefined); }, "timeout-callback": () => fin(undefined) }); } catch (_) { return fin(undefined); }
     // Cloudflare's frame is blank white until it downloads: keep it invisible, then fade it in.
     box.style.minHeight = "65px";
     let tries = 0;
@@ -2965,7 +2965,7 @@ function authSheet(mode = "in", msg = "") {
     const { error } = await sb.auth.signInWithOtp({ email: mail, options: captchaToken_ ? { shouldCreateUser: true, captchaToken: captchaToken_ } : { shouldCreateUser: true } });
     $("#emailBtn").disabled = false;
     $("#emailBtn").textContent = "Email me a code";
-    if (error) return showErr($("#err"), /rate|second|limit/i.test(error.message) ? "Please wait a minute before asking for another code." : /permanent email|already has an account/i.test(error.message) ? error.message : /captcha/i.test(error.message) ? "Could not confirm you are human. Please try again." : "Could not send the code. Check the email and try again.");
+    if (error) return showErr($("#err"), /rate|second|limit/i.test(error.message) ? "Please wait a minute before asking for another code." : /permanent email|already has an account/i.test(error.message) ? error.message : /captcha/i.test(error.message) ? "Could not confirm you are human. Please try again. (" + (captchaToken_ ? "server: " + error.message : "Cloudflare: " + (window.__tsErr || "no token")) + ")" : "Could not send the code. Check the email and try again.");
     $("#emailForm").hidden = true;
     $("#codeForm").hidden = false;
     $("#codeMsg").textContent = "We sent a code to " + mail + ". It can take a minute. Check your spam folder too.";
