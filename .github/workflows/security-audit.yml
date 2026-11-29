@@ -1,27 +1,16 @@
-name: Security audit (read-only)
+name: Update sign-in email
 on:
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
-  audit:
+  run:
     runs-on: ubuntu-latest
     steps:
-      - name: Test the email code step end to end (test account) and read email templates
+      - name: Nicer code email (code in a box, 10 minute notice, clear subject)
         env:
           T: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
         run: |
-          API="https://api.supabase.com/v1/projects/lbkpdepqymfjgmoouafv"; U="https://lbkpdepqymfjgmoouafv.supabase.co"; KEY="sb_publishable_Ie4cYhH6WAuWzjG4Vb1qrA_O78ovUqJ"
-          SR=$(curl -s "$API/api-keys?reveal=true" -H "Authorization: Bearer $T" | jq -r '.[]|select(.name=="service_role")|.api_key' | head -1)
-          echo "::add-mask::$SR"
-          E="mand47910+pcn-test@gmail.com"
-          echo "service key found: $([ -n "$SR" ] && echo yes || echo no)"
-          L=$(curl -s -X POST "$U/auth/v1/admin/generate_link" -H "apikey: $SR" -H "Authorization: Bearer $SR" -H "Content-Type: application/json" -d "{\"type\":\"magiclink\",\"email\":\"$E\"}")
-          OTP=$(echo "$L" | jq -r '.email_otp // empty'); echo "::add-mask::$OTP"
-          echo "otp length: ${#OTP}"
-          echo "verify right code: $(curl -s -X POST "$U/auth/v1/verify" -H "apikey: $KEY" -H "Content-Type: application/json" -d "{\"type\":\"email\",\"email\":\"$E\",\"token\":\"$OTP\"}" | jq -r 'if .access_token then "OK signed in" else (.msg // .error_description // .) end')"
-          L=$(curl -s -X POST "$U/auth/v1/admin/generate_link" -H "apikey: $SR" -H "Authorization: Bearer $SR" -H "Content-Type: application/json" -d "{\"type\":\"magiclink\",\"email\":\"$E\"}"); OTP=$(echo "$L" | jq -r '.email_otp // empty'); echo "::add-mask::$OTP"
-          echo "verify with spaces/typed: $(curl -s -X POST "$U/auth/v1/verify" -H "apikey: $KEY" -H "Content-Type: application/json" -d "{\"type\":\"email\",\"email\":\"$E\",\"token\":\"$OTP\"}" | jq -r 'if .access_token then "OK signed in" else (.msg // .error_description // .) end')"
-          echo "verify wrong code: $(curl -s -X POST "$U/auth/v1/verify" -H "apikey: $KEY" -H "Content-Type: application/json" -d "{\"type\":\"email\",\"email\":\"$E\",\"token\":\"00000000\"}" | jq -r '(.msg // .error_description // .)')"
-          echo "--- templates"
-          curl -s "$API/config/auth" -H "Authorization: Bearer $T" | jq '{magic: .mailer_templates_magic_link_content, confirm: .mailer_templates_confirmation_content, s_magic: .mailer_subjects_magic_link, s_confirm: .mailer_subjects_confirmation}'
+          HTML='<div style="font-family:Arial,sans-serif;max-width:420px;margin:0 auto;padding:8px"><h2 style="margin:0 0 8px">Your PriceCheck NG code</h2><p style="margin:0 0 14px">Enter this code to sign in:</p><div style="background:#e9f7ef;border:1px solid #b7e3cb;border-radius:12px;padding:18px;text-align:center;font-size:32px;font-weight:800;letter-spacing:8px;color:#0b7a4b">{{ .Token }}</div><p style="margin:14px 0 4px;color:#555;font-size:14px">Tip: press and hold the code to copy it, then tap <b>Paste code</b> in the app.</p><p style="margin:0;color:#555;font-size:14px">The code works for 10 minutes. If you did not ask for it, ignore this email.</p></div>'
+          jq -n --arg h "$HTML" '{mailer_templates_magic_link_content:$h, mailer_templates_confirmation_content:$h, mailer_subjects_magic_link:"Your PriceCheck NG code", mailer_subjects_confirmation:"Your PriceCheck NG code"}' > /tmp/p.json
+          curl -s -X PATCH "https://api.supabase.com/v1/projects/lbkpdepqymfjgmoouafv/config/auth" -H "Authorization: Bearer $T" -H "Content-Type: application/json" --data @/tmp/p.json -o /dev/null -w "patch HTTP %{http_code}\n"
