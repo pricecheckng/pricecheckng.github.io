@@ -7,18 +7,11 @@ jobs:
   audit:
     runs-on: ubuntu-latest
     steps:
-      - name: Sign-in settings
-        env:
-          T: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-        run: |
-          curl -s "https://api.supabase.com/v1/projects/lbkpdepqymfjgmoouafv/config/auth" -H "Authorization: Bearer $T" | jq 'with_entries(select(.key|test("rate_limit|otp|captcha|disable_signup|external_email|external_google_enabled|external_anonymous|mailer_autoconfirm|mailer_secure|password_min|password_required|site_url|uri_allow|jwt_exp|refresh_token|security_|sessions|mfa_|external_phone|sms_autoconfirm|hook_|mailer_otp|double_confirm|email_change|signup")))' | sed -E 's/[A-Za-z0-9_.-]{80,}/<hidden>/g'
-      - name: Database settings
+      - name: AI rules
         env:
           T: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
         run: |
           q() { curl -s -X POST "https://api.supabase.com/v1/projects/lbkpdepqymfjgmoouafv/database/query" -H "Authorization: Bearer $T" -H "Content-Type: application/json" --data "$(jq -n --arg q "$1" '{query:$q}')" | sed -E 's/[A-Za-z0-9_.:-]{60,}/<hidden>/g'; echo; }
-          echo "## storage policies"; q "select policyname, cmd, roles, qual, with_check from pg_policies where schemaname='storage'"
-          echo "## users count / providers"; q "select (select count(*) from auth.users) users, (select count(*) from auth.users where email_confirmed_at is null) unconfirmed, (select count(distinct lower(split_part(email,'@',2))) from auth.users) domains"
-          echo "## top email domains"; q "select lower(split_part(email,'@',2)) d, count(*) from auth.users group by 1 order by 2 desc limit 15"
-          echo "## plus-address clusters"; q "select regexp_replace(lower(split_part(email,'@',1)), '\+.*$', '')||'@'||split_part(lower(email),'@',2) base, count(*) from auth.users group by 1 having count(*)>1 order by 2 desc limit 10"
-          echo "## signups per day"; q "select created_at::date d, count(*) from auth.users where created_at > now() - interval '14 days' group by 1 order by 1"
+          echo "## prompts"; q "select name, active, left(body, 2500) b from public.ai_prompts where active"
+          echo "## prompt cols"; q "select column_name from information_schema.columns where table_name='ai_prompts'"
+          echo "## prepare fn"; q "select left(pg_get_functiondef(p.oid), 4500) f from pg_proc p where proname='pcn_ai_prepare'"
