@@ -1,17 +1,17 @@
 {
- "when": "2026-11-29 10:02 UTC",
+ "when": "2026-11-29 10:05 UTC",
  "base": "https://pricecheckng.com.ng",
  "scope": "features",
- "pass": 27,
+ "pass": 28,
  "warn": 2,
- "fail": 1,
+ "fail": 0,
  "results": [
   {
    "group": "Features",
    "name": "Home shows live prices",
    "status": "pass",
    "detail": "",
-   "ms": 1743,
+   "ms": 2762,
    "shot": ""
   },
   {
@@ -19,7 +19,7 @@
    "name": "Bitcoin page shows a price and chart",
    "status": "pass",
    "detail": "",
-   "ms": 2608,
+   "ms": 2784,
    "shot": ""
   },
   {
@@ -27,7 +27,7 @@
    "name": "Converter works",
    "status": "pass",
    "detail": "",
-   "ms": 4405,
+   "ms": 5123,
    "shot": ""
   },
   {
@@ -35,7 +35,7 @@
    "name": "P2P rates load",
    "status": "pass",
    "detail": "",
-   "ms": 1332,
+   "ms": 1395,
    "shot": ""
   },
   {
@@ -43,7 +43,7 @@
    "name": "Alerts tab opens",
    "status": "pass",
    "detail": "",
-   "ms": 4638,
+   "ms": 4776,
    "shot": ""
   },
   {
@@ -51,7 +51,7 @@
    "name": "Portfolio tab opens",
    "status": "pass",
    "detail": "",
-   "ms": 4641,
+   "ms": 4652,
    "shot": ""
   },
   {
@@ -59,7 +59,7 @@
    "name": "AI tab opens",
    "status": "pass",
    "detail": "",
-   "ms": 4649,
+   "ms": 4659,
    "shot": ""
   },
   {
@@ -67,7 +67,7 @@
    "name": "Account tab opens",
    "status": "pass",
    "detail": "",
-   "ms": 4673,
+   "ms": 4733,
    "shot": ""
   },
   {
@@ -75,7 +75,7 @@
    "name": "AI chart draws candles (phone)",
    "status": "pass",
    "detail": "",
-   "ms": 7125,
+   "ms": 7402,
    "shot": ""
   },
   {
@@ -83,7 +83,7 @@
    "name": "AI chart draws candles (desktop)",
    "status": "pass",
    "detail": "",
-   "ms": 7087,
+   "ms": 7222,
    "shot": ""
   },
   {
@@ -91,7 +91,7 @@
    "name": "Page opens with 8 charts",
    "status": "pass",
    "detail": "",
-   "ms": 20125,
+   "ms": 20203,
    "shot": ""
   },
   {
@@ -147,7 +147,7 @@
    "name": "aster chart loads BTC",
    "status": "pass",
    "detail": "",
-   "ms": 0,
+   "ms": 1,
    "shot": ""
   },
   {
@@ -163,7 +163,7 @@
    "name": "Drawing a line works and is saved",
    "status": "pass",
    "detail": "",
-   "ms": 770,
+   "ms": 711,
    "shot": ""
   },
   {
@@ -171,23 +171,23 @@
    "name": "Layout panel switches to 4 charts",
    "status": "pass",
    "detail": "",
-   "ms": 856,
+   "ms": 858,
    "shot": ""
   },
   {
    "group": "Multi-chart",
    "name": "Pair picker opens and lists coins",
-   "status": "fail",
-   "detail": "only 0 coins listed; list says: Loading pairs…",
-   "ms": 14126,
-   "shot": "shots/21.png"
+   "status": "pass",
+   "detail": "",
+   "ms": 737,
+   "shot": ""
   },
   {
    "group": "Features",
    "name": "Sign-in human check (Turnstile) gives a pass token",
    "status": "warn",
    "detail": "Turnstile did not give a token: timeout (a test server can be challenged more than a real phone)",
-   "ms": 26741,
+   "ms": 26949,
    "shot": ""
   },
   {
@@ -195,7 +195,7 @@
    "name": "Home page does not jump while loading",
    "status": "pass",
    "detail": "",
-   "ms": 6374,
+   "ms": 6301,
    "shot": ""
   },
   {
@@ -203,7 +203,7 @@
    "name": "Test account can sign in",
    "status": "pass",
    "detail": "",
-   "ms": 3737,
+   "ms": 973,
    "shot": ""
   },
   {
@@ -211,7 +211,7 @@
    "name": "App recognises the signed-in user",
    "status": "pass",
    "detail": "",
-   "ms": 5695,
+   "ms": 5850,
    "shot": ""
   },
   {
@@ -219,7 +219,7 @@
    "name": "Price alert saves and shows in Alerts",
    "status": "pass",
    "detail": "",
-   "ms": 6214,
+   "ms": 5963,
    "shot": ""
   },
   {
@@ -227,7 +227,7 @@
    "name": "Portfolio holding saves and shows",
    "status": "pass",
    "detail": "",
-   "ms": 6118,
+   "ms": 5903,
    "shot": ""
   },
   {
@@ -235,7 +235,7 @@
    "name": "Watchlist saves",
    "status": "pass",
    "detail": "",
-   "ms": 1979,
+   "ms": 646,
    "shot": ""
   },
   {
@@ -243,7 +243,7 @@
    "name": "Test data cleaned up",
    "status": "pass",
    "detail": "",
-   "ms": 14797,
+   "ms": 1367,
    "shot": ""
   }
  ]
