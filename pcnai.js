@@ -247,7 +247,7 @@
       // Desktop-site view: like CoinGecko, the layout never moves when you tap or type. The chat is a fixed box at the
       // top (about 60% of the screen), so the text box is always above the keyboard. You can still pinch to zoom by hand.
       modal.style.background = '#0b120e';   // solid page behind the chat: no coin list showing through
-      var fixedH = Math.round(baseH * 0.6);
+      var fixedH = Math.round(Math.min(baseH * 0.6, Math.max(240, Ha - 8)));   // never taller than the space above the keyboard
       chatBox.style.height = fixedH + 'px';
       chatBox.style.maxHeight = fixedH + 'px';
       modal.style.alignItems = 'flex-start';
