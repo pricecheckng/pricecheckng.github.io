@@ -1,4 +1,4 @@
-name: Collector status
+name: Read extra exchange loaders
 on:
   workflow_dispatch:
 permissions:
@@ -11,8 +11,9 @@ jobs:
         env:
           T: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
         run: |
-          q() { curl -s -X POST -H "Authorization: Bearer $T" -H "Content-Type: application/json" https://api.supabase.com/v1/projects/lbkpdepqymfjgmoouafv/database/query -d "$(python3 -c 'import json,sys;print(json.dumps({"query":sys.argv[1]}))' "$1")"; echo; }
-          echo "## status"; q "select exchange, last_status, pair_count, to_char(last_run,'HH24:MI:SS') last_run from private.feed_exchanges order by exchange"
-          echo "## compare test vs live (same exchanges)"
-          q "select t.exchange, count(*) test_rows, (select count(*) from private.own_markets m where m.exchange=t.exchange and m.volume_usd>=50000 and m.updated_at>now()-interval '30 minutes') live_rows, round(avg(abs(t.price_usd/nullif(m.price_usd,0)-1))*100,3) avg_price_diff_pct from private.feed_markets_test t left join private.own_markets m on m.coin_id=t.coin_id and m.exchange=t.exchange group by t.exchange order by 1"
-          echo "## cron runs"; q "select to_char(start_time,'HH24:MI:SS') t, status, left(return_message,60) msg, round(extract(epoch from (end_time-start_time))::numeric,1) secs from cron.job_run_details where jobid=(select jobid from cron.job where jobname='feed-collect') order by start_time desc limit 5"
+          q() { curl -s -X POST -H "Authorization: Bearer $T" -H "Content-Type: application/json" https://api.supabase.com/v1/projects/lbkpdepqymfjgmoouafv/database/query -d "$(python3 -c 'import json,sys;print(json.dumps({"query":sys.argv[1]}))' "$1")" > /tmp/o.json; python3 -c "
+          import json
+          for r in json.load(open('/tmp/o.json')):
+              for k,v in r.items(): print(v)
+          "; }
+          for i in "" 2 3 4 5 6 7 8; do echo "## load_extra_exchanges$i"; q "select pg_get_functiondef(p.oid) from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='private' and p.proname='load_extra_exchanges$i'"; done
