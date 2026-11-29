@@ -164,6 +164,23 @@ async function listUrls() {
   }
 
 
+  // ---------- Turnstile (sign-in "are you human" check) ----------
+  await record('Features', 'Sign-in human check (Turnstile) gives a pass token', async () => {
+    const ctx = await newCtx(browser, true); const pg = await ctx.newPage();
+    await pg.goto(BASE + '/', { waitUntil: 'domcontentloaded', timeout: 30000 }); await sleep(1500);
+    const key = (await pg.evaluate(async () => { const m = await import('/config.js'); return m.TURNSTILE_SITE_KEY; }));
+    if (!key) { await ctx.close(); return { status: 'warn', detail: 'no Turnstile site key set yet' }; }
+    const res = await pg.evaluate((k) => new Promise((resolve) => {
+      const s = document.createElement('script'); s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+      s.onload = () => { const d = document.createElement('div'); document.body.appendChild(d); let done = false; const fin = (v) => { if (!done) { done = true; resolve(v); } };
+        try { window.turnstile.render(d, { sitekey: k, callback: (t) => fin('token:' + (t ? t.length : 0)), 'error-callback': (e) => fin('error:' + e), 'unsupported-callback': () => fin('unsupported') }); } catch (e) { fin('throw:' + e.message); }
+        setTimeout(() => fin('timeout'), 25000); };
+      s.onerror = () => resolve('script-blocked'); document.head.appendChild(s);
+    }), key);
+    await ctx.close();
+    if (!/^token:[1-9]/.test(res)) return { status: 'warn', detail: 'Turnstile did not give a token: ' + res + ' (a test server can be challenged more than a real phone)' };
+  });
+
   // ---------- Layout shift diagnostics (home, phone) ----------
   await record('Features', 'Home page does not jump while loading', async () => {
     const ctx = await newCtx(browser, true);
