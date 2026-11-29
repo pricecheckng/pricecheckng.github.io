@@ -7,11 +7,8 @@ jobs:
   audit:
     runs-on: ubuntu-latest
     steps:
-      - name: AI usage functions
+      - name: Is the sign-in human check switched on in Supabase?
         env:
           T: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
         run: |
-          q() { curl -s -X POST "https://api.supabase.com/v1/projects/lbkpdepqymfjgmoouafv/database/query" -H "Authorization: Bearer $T" -H "Content-Type: application/json" --data "$(jq -n --arg q "$1" '{query:$q}')" | sed -E 's/[A-Za-z0-9_.:-]{60,}/<hidden>/g'; echo; }
-          echo "## take"; q "select pg_get_functiondef(p.oid) f from pg_proc p where proname in ('pcn_chat_take','pcn_chat_take_deep','pcn_chat_take_pro')"
-          echo "## usage cols"; q "select table_name, column_name, data_type from information_schema.columns where table_name in ('pcn_chat_usage','pcn_chat_deep','pcn_chat_pro','pdft_usage') order by 1, ordinal_position"
-          echo "## before-user hook fn exists?"; q "select proname from pg_proc where proname like '%before_user%'"
+          curl -s "https://api.supabase.com/v1/projects/lbkpdepqymfjgmoouafv/config/auth" -H "Authorization: Bearer $T" | jq '{captcha_on: .security_captcha_enabled, provider: .security_captcha_provider}'
