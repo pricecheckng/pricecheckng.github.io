@@ -25,6 +25,14 @@ jobs:
               q "select (extensions.http(('POST','https://lbkpdepqymfjgmoouafv.supabase.co/functions/v1/pcn-collect', array[extensions.http_header('x-cron-secret',(select decrypted_secret from vault.decrypted_secrets where name='push_cron_secret'))],'application/json','{\"probe\":\"$ex\"}')::extensions.http_request)).content"
             done
           fi
+          if [ "$MODE" = "diff" ]; then
+            echo "## per-exchange rows for the biggest differences (test vs live)"
+            q "select t.coin_id, t.exchange, round(t.price_usd,6) test_p, round(t.volume_usd) test_v, round(m.price_usd,6) live_p, round(m.volume_usd) live_v, to_char(m.updated_at,'HH24:MI') live_at from private.feed_markets_test t full join private.own_markets m on m.coin_id=t.coin_id and m.exchange=t.exchange where coalesce(t.coin_id,m.coin_id) in ('moderna-bstocks-tokenized-stock','gold-xstock','fio-protocol','ambire-wallet','paid') order by 1,2"
+            echo "## who is missing: exchanges where live has more rows than test"
+            q "select m.exchange, count(*) live_rows, count(t.coin_id) in_test from private.own_markets m left join private.feed_markets_test t on t.coin_id=m.coin_id and t.exchange=m.exchange where m.updated_at>now()-interval '40 minutes' group by 1 having count(*) - count(t.coin_id) > 5 order by count(*) - count(t.coin_id) desc limit 12"
+            echo "## exchanges in live but not in collector"
+            q "select exchange, count(*) from private.own_markets where updated_at>now()-interval '40 minutes' and exchange not in (select exchange from private.feed_exchanges) group by 1"
+          fi
           if [ "$MODE" = "status" ]; then
             echo "## problems"; q "select exchange, last_status, pair_count from private.feed_exchanges where last_status is distinct from 'ok' order by 1"
             echo "## counts"; q "select (select count(*) from private.feed_markets_test) test_rows, (select count(*) from private.own_markets where updated_at>now()-interval '40 minutes') live_rows, (select count(*) from private.feed_exchanges where last_status like 'ok%') ok_ex, (select count(*) from private.feed_exchanges) all_ex"
