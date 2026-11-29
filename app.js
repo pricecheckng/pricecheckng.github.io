@@ -2948,9 +2948,11 @@ function authSheet(mode = "in", msg = "") {
     if (!/^\S+@\S+\.\S+$/.test(mail)) return showErr($("#err"), "Enter a valid email address.");
     $("#err").hidden = true;
     $("#emailBtn").disabled = true;
+    $("#emailBtn").textContent = "Sending…";
     const captchaToken_ = await captchaToken($("#cfBox"));
     const { error } = await sb.auth.signInWithOtp({ email: mail, options: captchaToken_ ? { shouldCreateUser: true, captchaToken: captchaToken_ } : { shouldCreateUser: true } });
     $("#emailBtn").disabled = false;
+    $("#emailBtn").textContent = "Email me a code";
     if (error) return showErr($("#err"), /rate|second|limit/i.test(error.message) ? "Please wait a minute before asking for another code." : /permanent email|already has an account/i.test(error.message) ? error.message : /captcha/i.test(error.message) ? "Could not confirm you are human. Please try again." : "Could not send the code. Check the email and try again.");
     $("#emailForm").hidden = true;
     $("#codeForm").hidden = false;
