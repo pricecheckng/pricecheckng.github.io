@@ -102,3 +102,20 @@ begin
 end $outer$;
 
 select cron.schedule('feed-collect', '*/3 * * * *', 'select private.call_collect()');
+
+-- Step 2: more exchanges (euro, won, baht, yen... quoted) plus the exchange rates they need.
+insert into private.feed_exchanges (exchange) values
+ ('kraken'),('bitstamp'),('bitfinex'),('bitvavo'),('valr'),('btcturk'),('coinbase'),('bingx'),('phemex'),
+ ('bigone'),('pionex'),('bit2me'),('hashkey'),('wazirx'),('bitopro'),('bitso'),('luno'),('upbit'),('bithumb'),
+ ('coinone'),('korbit'),('bitkub'),('bitbank'),('foxbit'),('paribu'),('buda'),('deribit')
+on conflict do nothing;
+
+create or replace function public.feed_fx() returns jsonb language sql security definer set search_path = '' as $$
+  select coalesce(jsonb_object_agg(c, r), '{}'::jsonb) from (
+    select upper(currency) c, per_usd r from public.fx_rates where per_usd > 0
+    union all
+    select upper(currency), per_usd from private.fx_more where per_usd > 0
+  ) t
+$$;
+revoke all on function public.feed_fx() from public, anon, authenticated;
+grant execute on function public.feed_fx() to service_role;

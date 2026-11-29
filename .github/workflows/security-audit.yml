@@ -1,19 +1,24 @@
-name: Read extra exchange loaders
+name: Apply collector step 2
 on:
   workflow_dispatch:
+    inputs:
+      mode:
+        description: apply or status
+        default: status
 permissions:
   contents: read
 jobs:
   run:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
       - name: Run
         env:
           T: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          MODE: ${{ github.event.inputs.mode }}
         run: |
-          q() { curl -s -X POST -H "Authorization: Bearer $T" -H "Content-Type: application/json" https://api.supabase.com/v1/projects/lbkpdepqymfjgmoouafv/database/query -d "$(python3 -c 'import json,sys;print(json.dumps({"query":sys.argv[1]}))' "$1")" > /tmp/o.json; python3 -c "
-          import json
-          for r in json.load(open('/tmp/o.json')):
-              for k,v in r.items(): print(v)
-          "; }
-          for i in "" 2 3 4 5 6 7 8; do echo "## load_extra_exchanges$i"; q "select pg_get_functiondef(p.oid) from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='private' and p.proname='load_extra_exchanges$i'"; done
+          q() { python3 -c 'import json,sys;print(json.dumps({"query":open(sys.argv[1]).read() if sys.argv[1].endswith(".sql") else sys.argv[1]}))' "$1" > /tmp/b.json; curl -s -X POST -H "Authorization: Bearer $T" -H "Content-Type: application/json" https://api.supabase.com/v1/projects/lbkpdepqymfjgmoouafv/database/query -d @/tmp/b.json; echo; }
+          if [ "$MODE" = "apply" ]; then echo "## apply"; q sql/feed-collector.sql; fi
+          echo "## status"; q "select exchange, coalesce(last_status,'-') st, pair_count, to_char(last_run,'HH24:MI') last_run from private.feed_exchanges order by (last_status='ok'), exchange"
+          echo "## compare"; q "select t.exchange, count(*) test_rows, (select count(*) from private.own_markets m where m.exchange=t.exchange and m.volume_usd>=50000 and m.updated_at>now()-interval '40 minutes') live_rows, round(avg(abs(t.price_usd/nullif(m.price_usd,0)-1))*100,2) price_diff_pct from private.feed_markets_test t left join private.own_markets m on m.coin_id=t.coin_id and m.exchange=t.exchange group by t.exchange order by 1"
+          echo "## cron"; q "select to_char(start_time,'HH24:MI') t, status, round(extract(epoch from (end_time-start_time))::numeric,1) secs from cron.job_run_details where jobid=(select jobid from cron.job where jobname='feed-collect') order by start_time desc limit 4"
