@@ -1,19 +1,36 @@
-name: Checkpoint settings
+name: Collector step 3
 on:
   workflow_dispatch:
+    inputs:
+      mode:
+        description: apply, probe or status
+        default: status
 permissions:
   contents: read
 jobs:
   run:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
       - name: Run
         env:
           T: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          MODE: ${{ github.event.inputs.mode }}
         run: |
-          q() { curl -s -X POST -H "Authorization: Bearer $T" -H "Content-Type: application/json" https://api.supabase.com/v1/projects/lbkpdepqymfjgmoouafv/database/query -d "$(python3 -c 'import json,sys;print(json.dumps({"query":sys.argv[1]}))' "$1")"; echo; }
-          echo "## settings"; q "select name, setting, unit, context from pg_settings where name in ('checkpoint_timeout','max_wal_size','min_wal_size','full_page_writes','wal_compression','shared_buffers','checkpoint_completion_target','wal_level')"
-          echo "## checkpoints"; q "select * from pg_stat_checkpointer" 
-          q "select checkpoints_timed, checkpoints_req from pg_stat_bgwriter"
-          echo "## api config"; curl -s -H "Authorization: Bearer $T" https://api.supabase.com/v1/projects/lbkpdepqymfjgmoouafv/config/database/postgres | head -c 1500; echo
-          echo "## compute"; curl -s -H "Authorization: Bearer $T" "https://api.supabase.com/v1/projects/lbkpdepqymfjgmoouafv/billing/addons" | head -c 800; echo
+          q() { python3 -c 'import json,sys;print(json.dumps({"query":open(sys.argv[1]).read() if sys.argv[1].endswith(".sql") else sys.argv[1]}))' "$1" > /tmp/b.json; curl -s -X POST -H "Authorization: Bearer $T" -H "Content-Type: application/json" https://api.supabase.com/v1/projects/lbkpdepqymfjgmoouafv/database/query -d @/tmp/b.json; echo; }
+          if [ "$MODE" = "apply" ]; then echo "## apply"; q sql/feed-collector.sql; fi
+          if [ "$MODE" = "probe" ]; then
+            for ex in hashkey bitmart coinex buda foxbit; do
+              echo "## probe $ex"
+              q "select (extensions.http(('POST','https://lbkpdepqymfjgmoouafv.supabase.co/functions/v1/pcn-collect', array[extensions.http_header('x-cron-secret',(select decrypted_secret from vault.decrypted_secrets where name='push_cron_secret'))],'application/json','{\"probe\":\"$ex\"}')::extensions.http_request)).content"
+            done
+          fi
+          if [ "$MODE" = "status" ]; then
+            echo "## problems"; q "select exchange, last_status, pair_count from private.feed_exchanges where last_status is distinct from 'ok' order by 1"
+            echo "## counts"; q "select (select count(*) from private.feed_markets_test) test_rows, (select count(*) from private.own_markets where updated_at>now()-interval '40 minutes') live_rows, (select count(*) from private.feed_exchanges where last_status like 'ok%') ok_ex, (select count(*) from private.feed_exchanges) all_ex"
+            echo "## rollup parity (collector vs live own_stats)"
+            q "select count(*) coins_both, round(avg(abs(t.price_med/nullif(o.price_med,0)-1))*100,3) avg_price_diff_pct, round(percentile_cont(0.5) within group (order by abs(t.volume_usd/nullif(o.volume_usd,0)-1))::numeric*100,2) median_volume_diff_pct, round(avg((t.exchanges=o.exchanges)::int)*100) pct_same_exchange_count from private.own_stats_test t join private.own_stats o on o.id=t.id where o.updated_at>now()-interval '30 minutes'"
+            q "select (select count(*) from private.own_stats_test) test_coins, (select count(*) from private.own_stats where updated_at>now()-interval '30 minutes') live_coins"
+            echo "## biggest differences"
+            q "select t.id, round(t.price_med,6) test_p, round(o.price_med,6) live_p, round(t.volume_usd) test_v, round(o.volume_usd) live_v, t.exchanges te, o.exchanges le from private.own_stats_test t join private.own_stats o on o.id=t.id where o.updated_at>now()-interval '30 minutes' order by abs(t.volume_usd/nullif(o.volume_usd,0)-1) desc nulls last limit 8"
+          fi

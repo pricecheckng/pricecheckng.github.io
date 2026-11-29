@@ -8,11 +8,24 @@ const endsWith = (s: unknown, suf: string) => typeof s === "string" && s.toUpper
 const cut = (s: string, n: number) => s.slice(0, s.length - n).toUpperCase();
 const part = (s: string, sep: string, i: number) => (s.split(sep)[i] || "").toUpperCase();
 
+async function getJson(u: string, ms = 20000): Promise<any> {
+  const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), ms);
+  try {
+    const r = await fetch(u, { signal: ctl.signal, headers: { "User-Agent": "Mozilla/5.0 PriceCheckNG", Accept: "application/json" } });
+    if (!r.ok) throw new Error("http " + r.status);
+    return await r.json();
+  } finally { clearTimeout(t); }
+}
+// One small request per coin, all at once; a coin that fails is skipped.
+async function each(coins: string[], url: (c: string) => string, row: (c: string, j: any) => Row): Promise<Row[]> {
+  const res = await Promise.allSettled(coins.map(async (c) => row(c, await getJson(url(c)))));
+  return res.flatMap((x) => (x.status === "fulfilled" ? [x.value] : []));
+}
 type FX = Record<string, number>;
 const dv = (x: number, r: number) => (r > 0 ? x / r : NaN);
 const arr = (v: any): any[] => (Array.isArray(v) ? v : []);
 const obj = (v: any): [string, any][] => (v && typeof v === "object" && !Array.isArray(v) ? Object.entries(v) : []);
-const SRC: Record<string, { url: string | (() => string); parse: (j: any, F: FX) => Row[] }> = {
+const SRC: Record<string, { url?: string | (() => string); parse?: (j: any, F: FX) => Row[]; load?: (F: FX) => Promise<Row[]> }> = {
   binance: { url: "https://data-api.binance.vision/api/v3/ticker/24hr?type=MINI", parse: (j) => (j || []).filter((x: any) => endsWith(x.symbol, "USDT")).map((x: any) => [cut(x.symbol, 4), num(x.lastPrice), num(x.quoteVolume)]) },
   bybit: { url: "https://api.bybit.com/v5/market/tickers?category=spot", parse: (j) => (j?.result?.list || []).filter((x: any) => endsWith(x.symbol, "USDT")).map((x: any) => [cut(x.symbol, 4), num(x.lastPrice), num(x.turnover24h)]) },
   okx: { url: "https://www.okx.com/api/v5/market/tickers?instType=SPOT", parse: (j) => (j?.data || []).filter((x: any) => endsWith(x.instId, "-USDT")).map((x: any) => [part(x.instId, "-", 0), num(x.last), num(x.volCcy24h)]) },
@@ -111,9 +124,16 @@ const SRC: Record<string, { url: string | (() => string); parse: (j: any, F: FX)
     const px = isFinite(num(x.last)) ? num(x.last) : num(x.mark_price);
     return [part(x.instrument_name, "_", 0), px, isFinite(num(x.volume_usd)) ? num(x.volume_usd) : num(x.volume) * px] as Row;
   }) },
+  // ---- small exchanges that need one request per coin ----
+  btcmarkets: { load: async (F) => each(["BTC","ETH","XRP","SOL","LTC","DOGE","ADA","LINK","USDT","USDC","AVAX","DOT","POL","XLM","BNB","PEPE","SHIB","UNI","AAVE","TRX"], (c) => "https://api.btcmarkets.net/v3/markets/" + c + "-AUD/ticker", (c, j) => [c, dv(num(j.lastPrice), F.AUD), dv(num(j.volumeQte24h), F.AUD)]) },
+  bitflyer: { load: async (F) => each(["BTC","ETH","XRP","XLM","MONA"], (c) => "https://api.bitflyer.com/v1/ticker?product_code=" + c + "_JPY", (c, j) => [c, dv(num(j.ltp), F.JPY), dv(num(j.volume_by_product) * num(j.ltp), F.JPY)]) },
+  btcbox: { load: async (F) => each(["btc","eth","ltc","bch"], (c) => "https://www.btcbox.co.jp/api/v1/ticker?coin=" + c, (c, j) => [c.toUpperCase(), dv(num(j.last), F.JPY), dv(num(j.vol) * num(j.last), F.JPY)]) },
+  coincheck: { load: async (F) => each(["BTC"], () => "https://coincheck.com/api/ticker", (c, j) => [c, dv(num(j.last), F.JPY), dv(num(j.volume) * num(j.last), F.JPY)]) },
+  independentreserve: { load: async (F) => each(["xbt","eth","xrp","ltc","sol","doge","ada","link"], (c) => "https://api.independentreserve.com/Public/GetMarketSummary?primaryCurrencyCode=" + c + "&secondaryCurrencyCode=aud", (c, j) => [c === "xbt" ? "BTC" : c.toUpperCase(), dv(num(j.LastPrice), F.AUD), dv(num(j.DayVolumeXbt) * num(j.LastPrice), F.AUD)]) },
+  coinjar: { load: async (F) => each(["BTC","ETH","XRP","LTC","SOL","DOGE","ADA","LINK"], (c) => "https://data.exchange.coinjar.com/products/" + c + "AUD/ticker", (c, j) => [c, dv(num(j.last), F.AUD), dv(num(j.volume) * num(j.last), F.AUD)]) },
 };
 
-// Keep only usable rows (>= $50,000 daily volume, sane price); one row per symbol: price of the biggest market, volumes added.
+// Keep usable rows (any volume above zero, sane price); one row per symbol: price of the biggest market, volumes added.
 function finish(rows: Row[]): Row[] {
   const m = new Map<string, { px: number; best: number; vol: number }>();
   for (const [sym, px, vol] of rows) {
@@ -123,7 +143,7 @@ function finish(rows: Row[]): Row[] {
     else { o.vol += vol; if (vol > o.best) { o.best = vol; o.px = px; } }
   }
   const out: Row[] = [];
-  for (const [sym, o] of m) if (o.vol >= 50000) out.push([sym, o.px, Math.round(o.vol)]);
+  for (const [sym, o] of m) if (o.vol > 0) out.push([sym, o.px, Math.round(o.vol)]);
   return out;
 }
 
@@ -133,18 +153,28 @@ Deno.serve(async (req) => {
   const secret = req.headers.get("x-cron-secret") || "";
   const { data: ok } = await sb.rpc("fast_alert_auth", { p: secret });
   if (ok !== true) return new Response("not allowed", { status: 401 });
-  const { data: due } = await sb.rpc("feed_due", { n: 14 });
+  const body = await req.json().catch(() => ({}));
   const { data: fxd } = await sb.rpc("feed_fx");
   const F: FX = (fxd as FX) || {};
+  // Diagnostics: {"probe":"hashkey"} shows what an exchange really sends back to the cloud.
+  if (body && typeof body.probe === "string" && SRC[body.probe]) {
+    const src = SRC[body.probe];
+    try {
+      if (src.load) { const rows = await src.load(F); return Response.json({ probe: body.probe, rows: rows.length, sample: rows.slice(0, 3) }); }
+      const u = src.url!; const r = await fetch(typeof u === "function" ? u() : u, { headers: { "User-Agent": "Mozilla/5.0 PriceCheckNG", Accept: "application/json" } });
+      const text = await r.text(); let n = -1;
+      try { n = src.parse!(JSON.parse(text), F).length; } catch (_) { /* not json */ }
+      return Response.json({ probe: body.probe, status: r.status, bytes: text.length, parsed_rows: n, head: text.slice(0, 300) });
+    } catch (e) { return Response.json({ probe: body.probe, error: String((e as Error)?.message || e) }); }
+  }
+  const { data: due } = await sb.rpc("feed_due", { n: 14 });
   const list = ((due || []) as { exchange: string }[]).map((d) => d.exchange).filter((e) => SRC[e]);
   const ran = await Promise.all(list.map(async (ex) => {
     try {
-      const ctl = new AbortController();
-      const t = setTimeout(() => ctl.abort(), 25000);
-      const u = SRC[ex].url; const r = await fetch(typeof u === "function" ? u() : u, { signal: ctl.signal, headers: { "User-Agent": "Mozilla/5.0 PriceCheckNG", Accept: "application/json" } });
-      clearTimeout(t);
-      if (!r.ok) throw new Error("http " + r.status);
-      const rows = finish(SRC[ex].parse(await r.json(), F));
+      const src = SRC[ex];
+      let rows: Row[];
+      if (src.load) rows = finish(await src.load(F));
+      else { const j = await getJson(typeof src.url === "function" ? src.url() : src.url!, 25000); rows = finish(src.parse!(j, F)); }
       const { data, error } = await sb.rpc("feed_apply", { p: { ex, ok: true, rows } });
       if (error) throw new Error(error.message);
       return { ex, sent: rows.length, ...(data as object) };
@@ -154,5 +184,6 @@ Deno.serve(async (req) => {
       return { ex, err };
     }
   }));
+  await sb.rpc("feed_rollup_test");
   return new Response(JSON.stringify({ ran }), { headers: { "Content-Type": "application/json" } });
 });

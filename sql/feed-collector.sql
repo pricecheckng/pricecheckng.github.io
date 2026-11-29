@@ -50,7 +50,7 @@ begin
     order by upper(symbol), market_cap_rank asc nulls last, id
   )
   select b.id, r.px, r.vol from r join best b on b.sym = r.sym
-  where r.px > 0 and r.vol >= 50000 and r.px between b.price_usd * 0.7 and b.price_usd * 1.3;
+  where r.px > 0 and r.vol > 0 and r.px between b.price_usd * 0.5 and b.price_usd * 2;
   select count(*) into n_good from tmp_feed_good;
   with ins as (
     insert into private.feed_markets_test (coin_id, exchange, price_usd, volume_usd, updated_at)
@@ -119,3 +119,47 @@ create or replace function public.feed_fx() returns jsonb language sql security 
 $$;
 revoke all on function public.feed_fx() from public, anon, authenticated;
 grant execute on function public.feed_fx() to service_role;
+
+
+-- Step 3: exchanges that need many small requests, and the per-coin roll-up (test copy of own_stats).
+insert into private.feed_exchanges (exchange) values
+ ('btcmarkets'),('bitflyer'),('btcbox'),('coincheck'),('independentreserve'),('coinjar')
+on conflict do nothing;
+
+create unlogged table if not exists private.own_stats_test (
+  id text primary key, symbol text, volume_usd numeric, exchanges int, price_med numeric,
+  mcap_own numeric, mcap_now numeric, volume_now numeric, updated_at timestamptz default now()
+);
+
+-- Same maths as sync_own_stats, but reading the collector's rows instead of downloading inside the database.
+create or replace function public.feed_rollup_test() returns int language plpgsql security definer set search_path = 'public', 'private' as $$
+declare n int;
+begin
+  with src as (
+    select upper(c.symbol) sym, m.exchange src, m.price_usd px, m.volume_usd qv
+    from private.feed_markets_test m
+    join private.feed_exchanges f on f.exchange = m.exchange and f.last_status like 'ok%' and f.last_run > now() - interval '40 minutes'
+    join public.coins c on c.id = m.coin_id
+  ), med as (
+    select sym, percentile_cont(0.5) within group (order by px) as p, percentile_cont(0.5) within group (order by qv) as mq, count(*) as cnt from src group by sym
+  ), good as (
+    select v.sym, v.src, v.qv, m.p from src v join med m using (sym) where v.px between m.p * 0.7 and m.p * 1.3 and (m.cnt < 5 or m.mq <= 0 or v.qv <= m.mq * 200)
+  ), own as (
+    select sym, sum(qv) as vol, count(distinct src) as nex, max(p) as p from good group by sym
+  ), best as (
+    select distinct on (upper(symbol)) id, upper(symbol) as sym, price_usd, circulating_supply, market_cap_usd, volume_24h_usd
+    from public.coins where price_usd > 0 and symbol is not null order by upper(symbol), market_cap_rank asc nulls last, id
+  )
+  insert into private.own_stats_test (id, symbol, volume_usd, exchanges, price_med, mcap_own, mcap_now, volume_now, updated_at)
+  select b.id, b.sym, o.vol, o.nex, o.p, case when b.circulating_supply > 0 then b.price_usd * b.circulating_supply end, b.market_cap_usd, b.volume_24h_usd, now()
+  from best b join own o on o.sym = b.sym where o.p between b.price_usd * 0.5 and b.price_usd * 2
+  on conflict (id) do update set symbol = excluded.symbol, volume_usd = excluded.volume_usd, exchanges = excluded.exchanges,
+    price_med = excluded.price_med, mcap_own = excluded.mcap_own, mcap_now = excluded.mcap_now, volume_now = excluded.volume_now, updated_at = now();
+  get diagnostics n = row_count;
+  return n;
+end $$;
+revoke all on function public.feed_rollup_test() from public, anon, authenticated;
+grant execute on function public.feed_rollup_test() to service_role;
+
+-- re-fetch everything soon so the wider rows (all volumes) fill in
+update private.feed_exchanges set last_run = null;
