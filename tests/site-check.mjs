@@ -105,7 +105,7 @@ async function listUrls() {
     await p.fill('#amt', '2000'); await sleep(1500); const b2 = await out();
     if (b1 === b2) throw new Error('result did not change when the amount changed');
   });
-  await feat(mob, true, 'P2P rates load', '/p2p', async p => { if (!await waitText(p, /[₦$]\s?[\d,.]{3,}/, 25000)) throw new Error('no P2P prices'); });
+  await feat(mob, true, 'P2P rates load', '/p2p', async p => { if (!await waitText(p, /[₦$]\s?[\d,.]{3,}/, 25000)) throw new Error('no P2P prices'); await sleep(500); const gap = await p.evaluate(() => { const sk = document.getElementById('sk'), m = document.getElementById('main'); if (!m) return 0; const r = m.getBoundingClientRect(); return { skShown: !!(sk && sk.offsetHeight > 0), top: Math.round(r.top) }; }); if (gap.skShown) throw new Error('loading box still showing above the rates'); if (gap.top > 700) throw new Error('rates start too far down the page (' + gap.top + 'px)'); });
   for (const [tab, label] of [['alerts', 'Alerts tab opens'], ['portfolio', 'Portfolio tab opens'], ['pcnai', 'AI tab opens'], ['account', 'Account tab opens']]) {
     await feat(mob, true, label, '/', async p => {
       await sleep(2500); await p.click(`[data-tab="${tab}"]`); await sleep(2000);
