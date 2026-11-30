@@ -549,6 +549,10 @@ async function renderMarket() {
     const st = e.target.closest("[data-star]");
     if (st) {
       const cid = st.dataset.star;
+      if (!state.user) {
+        await toggleWatch(cid);
+        return;
+      }
       await toggleWatch(cid);
       const on = state.watch.has(cid);
       if (state.tab === "watch" && !on) {
@@ -958,21 +962,13 @@ async function loadCoins(reset, pg) {
     if ($("#toolBox")) $("#toolBox").innerHTML = "";
     $("#moreBtn").hidden = true;
     if (!state.user) {
-      list.innerHTML = emptyBox("Sign in to use your watchlist", "Tap the star on any coin to keep it here.") + '<div class="more"><button class="btn" type="button" id="wlSignIn">Sign in</button></div>';
-      $("#wlSignIn").onclick = () => authSheet("in", "Sign in to use your watchlist.");
+      await paintWatchSuggest(list, id);
       return;
     }
     await loadWatch();
     if (id !== state.req || !$("#list")) return;
     if (!state.watch.size) {
-      list.innerHTML = emptyBox("Add coins to your watchlist", "Tap the star on any coin below, or search for more.");
-      const { data: sg } = await sb.from("coins").select(COLS_BASE + ",sparkline").not("market_cap_rank", "is", null).order("market_cap_rank", { ascending: true }).limit(8);
-      if (id !== state.req || !$("#list") || state.watch.size) return;
-      if (sg && sg.length) {
-        for (const c of sg) state.coinMap.set(c.id, c);
-        state.coins = sg;
-        list.innerHTML = emptyBox("Add coins to your watchlist", "Tap + on a coin below, or search for more.") + '<div class="wsug">' + sg.map(wCard).join("") + "</div>";
-      }
+      await paintWatchSuggest(list, id);
       return;
     }
     const { data: wd, error: we } = await sb.from("coins").select(COLS).in("id", [...state.watch]).order("market_cap_rank", { ascending: true, nullsFirst: false });
@@ -3239,6 +3235,18 @@ function addPortfolioTab() {
   src.before(t);
 }
 
+// Empty (or signed-out) watchlist: show the top coins as cards with a + button.
+async function paintWatchSuggest(list, id) {
+  list.innerHTML = emptyBox("Add coins to your watchlist", "Tap + on a coin below, or search for more.");
+  const { data: sg } = await sb.from("coins").select(COLS_BASE + ",sparkline").not("market_cap_rank", "is", null).order("market_cap_rank", { ascending: true }).limit(8);
+  if (id !== state.req || !$("#list") || state.watch.size) return;
+  if (sg && sg.length) {
+    for (const c of sg) state.coinMap.set(c.id, c);
+    state.coins = sg;
+    list.innerHTML = emptyBox("Add coins to your watchlist", "Tap + on a coin below, or search for more.") + '<div class="wsug">' + sg.map(wCard).join("") + "</div>";
+  }
+}
+
 // Suggestion card for an empty watchlist: name, price, 24h change, small 7-day line and a + button.
 function wCard(c) {
   const sp = Array.isArray(c.sparkline) ? c.sparkline.map(Number).filter((v) => isFinite(v) && v > 0) : [];
@@ -3259,9 +3267,19 @@ function wCard(c) {
     <div class="wc-sp">${svg}</div></div>`;
 }
 
+const pfStartHtml = () => `<div class="empty"><b>Let's get started with your first portfolio</b>Track your profit, loss and value in one place.</div>
+      <div class="pf-start">
+        <button type="button" class="pf-opt" id="pfWallet"><span class="pf-ic">👛</span><span><b>Connect your wallet</b><small>Paste your wallet address (no signature needed) and we find your coins.</small></span></button>
+        <button type="button" class="pf-opt" id="pfAdd"><span class="pf-ic">✍️</span><span><b>Add holdings manually</b><small>Pick a coin and type how much you own, at your own pace.</small></span></button>
+        <div class="pf-opt off"><span class="pf-ic">🔗</span><span><b>Connect Binance or OKX</b><small>Coming soon</small></span></div>
+      </div>`;
+
 async function renderPortfolio() {
   if (!state.user) {
-    view.innerHTML = gate("Sign in to track the coins you own and see your profit and loss.");
+    view.innerHTML = `<section class="page"><h1>Portfolio</h1><div id="pf">${pfStartHtml()}</div></section>${footer()}`;
+    const need = () => authSheet("in", "Sign in to track the coins you own and see your profit and loss.");
+    $("#pfAdd").onclick = need;
+    $("#pfWallet").onclick = need;
     return;
   }
   await state.fxReady;
@@ -3297,12 +3315,7 @@ function paintPortfolio() {
   acctCss();
   const rows = pf.rows.filter((r) => r.coins);
   if (!rows.length) {
-    box.innerHTML = `<div class="empty"><b>Let's get started with your first portfolio</b>Track your profit, loss and value in one place.</div>
-      <div class="pf-start">
-        <button type="button" class="pf-opt" id="pfWallet"><span class="pf-ic">👛</span><span><b>Connect your wallet</b><small>Paste your wallet address (no signature needed) and we find your coins.</small></span></button>
-        <button type="button" class="pf-opt" id="pfAdd"><span class="pf-ic">✍️</span><span><b>Add holdings manually</b><small>Pick a coin and type how much you own, at your own pace.</small></span></button>
-        <div class="pf-opt off"><span class="pf-ic">🔗</span><span><b>Connect Binance or OKX</b><small>Coming soon</small></span></div>
-      </div>`;
+    box.innerHTML = pfStartHtml();
     $("#pfAdd").onclick = () => holdingSheet();
     $("#pfWallet").onclick = () => walletSheet();
     return;
