@@ -397,7 +397,7 @@ html.dk .cw .buy{border-color:#22c55e;color:#4ade80}
 }
 
 /* empty watchlist suggestion cards */
-.wsug { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 12px 0; }
+.wsug { display: grid; grid-template-columns: 1fr; gap: 14px; padding: 12px 0; }
 .wcard { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 12px; cursor: pointer; min-width: 0; }
 .wc-top { display: flex; align-items: center; gap: 8px; }
 .wc-top b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .95rem; }
@@ -407,7 +407,10 @@ html.dk .cw .buy{border-color:#22c55e;color:#4ade80}
 .wc-px b { font-size: 1.05rem; }
 .wc-px span { font-size: .8rem; font-weight: 600; }
 .wc-px .up { color: var(--up); } .wc-px .down { color: var(--down); }
-.wc-sp { margin-top: 8px; height: 44px; }
+.wc-sp { margin-top: 10px; height: 56px; }
+.wc-top .logo { width: 26px; height: 26px; flex: none; }
+.wc-px b { font-size: 1.25rem; }
+.wcard { padding: 16px; }
 
 /* portfolio start options */
 .pf-start { display: grid; gap: 12px; margin-top: 8px; }
