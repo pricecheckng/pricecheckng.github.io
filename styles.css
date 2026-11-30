@@ -133,11 +133,11 @@ main { max-width: 640px; margin: 0 auto; padding: 0 16px; }
 .foot .fcols { display: grid; grid-template-columns: 1fr 1fr; gap: 26px 16px; align-items: start; }
 .foot .fcol { min-width: 0; }
 .foot .fcol > div + div { margin-top: 26px; }
-.foot h4 { margin: 0 0 6px; font-size: 17px; font-weight: 800; color: var(--ink); }
-.foot .fcols a { display: block; padding: 8px 0; color: var(--ink); opacity: .82; font-size: 15px; font-weight: 500; text-decoration: none; }
+.foot h4 { margin: 0 0 6px; font-size: 16px; font-weight: 700; color: inherit; }
+.foot .fcols a { display: block; padding: 7px 0; color: var(--muted); font-size: 14px; font-weight: 500; text-decoration: none; }
 .foot .fsoc { display: flex; gap: 18px; margin: 20px 0 6px; }
 .foot .fsoc a { color: #16a34a; display: inline-flex; }
-.foot .fnote { color: var(--muted); font-size: 13px; margin: 10px 0 0; }
+.foot .fnote { color: var(--muted); font-size: 12px; margin: 10px 0 0; }
 .foot .fnote a { text-decoration: none; color: inherit; }
 
 /* Buttons + fields */
@@ -417,7 +417,8 @@ html.dk .cw .buy{border-color:#22c55e;color:#4ade80}
 .pf-opt { display: flex; gap: 14px; align-items: flex-start; text-align: left; width: 100%; background: var(--surface); color: inherit; border: 1px solid var(--line); border-radius: 16px; padding: 16px; font: inherit; cursor: pointer; }
 .pf-opt b { display: block; font-size: 1rem; }
 .pf-opt small { display: block; margin-top: 4px; color: var(--muted); font-size: .88rem; line-height: 1.35; }
-.pf-opt.off { opacity: .55; cursor: default; }
+.pf-opt.off { cursor: default; position: relative; }
+.pf-opt.off .pf-soon { position: absolute; top: 12px; right: 12px; background: var(--mint); color: var(--green); font-size: .72rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; }
 .pf-ic { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; flex: none; }
 .pf-ic.i1 { background: rgba(91,140,255,.16); color: #5b8cff; }
 .pf-ic.i2 { background: rgba(20,184,122,.16); color: #14b87a; }
