@@ -65,6 +65,12 @@ jobs:
             echo "## who reads own_stats / own_markets"
             q "select n.nspname||'.'||p.proname fn from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname in ('public','private') and (pg_get_functiondef(p.oid) ilike '%own_stats%' or pg_get_functiondef(p.oid) ilike '%own_markets%') and p.prokind='f' order by 1"
           fi
+          if [ "$MODE" = "switch" ]; then
+            echo "## switch"; q sql/switch-to-collector.sql
+            echo "## first run"; q "select private.sync_own_stats()"
+            echo "## own_markets fresh rows / own_stats fresh coins"; q "select (select count(*) from private.own_markets where updated_at>now()-interval '20 minutes') om, (select count(*) from private.own_stats where updated_at>now()-interval '30 minutes') os, (select count(*) from public.exchange_list()) exchanges_listed"
+          fi
+          if [ "$MODE" = "rollback" ]; then echo "## rollback"; q sql/switch-rollback.sql; q "select private.sync_own_stats() is not null"; fi
           if [ "$MODE" = "status" ]; then
             echo "## problems"; q "select exchange, last_status, pair_count from private.feed_exchanges where last_status is distinct from 'ok' order by 1"
             echo "## counts"; q "select (select count(*) from private.feed_markets_test) test_rows, (select count(*) from private.own_markets where updated_at>now()-interval '40 minutes') live_rows, (select count(*) from private.feed_exchanges where last_status like 'ok%') ok_ex, (select count(*) from private.feed_exchanges) all_ex"
