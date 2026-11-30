@@ -1,0 +1,17 @@
+name: net-check
+on: workflow_dispatch
+jobs:
+  go:
+    runs-on: ubuntu-latest
+    steps:
+      - name: probe
+        run: |
+          O="Origin: https://pricecheckng.com.ng"
+          t() { echo "== $1"; curl -s -m 20 -D - -o /tmp/b -H "$O" "${@:2}" "$1" | grep -iE '^(HTTP|access-control-allow-origin)'; head -c 300 /tmp/b; echo; }
+          t "https://eth.blockscout.com/api/v2/addresses/0xde0B295669a9FD93d5F28D9Ec85E40f4cb697BAe"
+          t "https://eth.blockscout.com/api/v2/addresses/0xde0B295669a9FD93d5F28D9Ec85E40f4cb697BAe/token-balances"
+          t "https://api.trongrid.io/v1/accounts/TNPeeaaFB7K9cmo4uQpcU32zGK8G1NYqeL"
+          t "https://blockstream.info/api/address/bc1qgdjqv0av3q56jvd82tkdjpy7gdp9ut8tlqmgrpmv24sq90ecnvqqjwvw97"
+          t "https://bsc-rpc.publicnode.com" -X POST -H 'content-type: application/json' --data '{"jsonrpc":"2.0","id":1,"method":"eth_getBalance","params":["0x8894E0a0c962CB723c1976a4421c95949bE2D4E3","latest"]}'
+          t "https://api.mainnet-beta.solana.com" -X POST -H 'content-type: application/json' --data '{"jsonrpc":"2.0","id":1,"method":"getBalance","params":["9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM"]}'
+          t "https://solana-rpc.publicnode.com" -X POST -H 'content-type: application/json' --data '{"jsonrpc":"2.0","id":1,"method":"getBalance","params":["9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM"]}'
