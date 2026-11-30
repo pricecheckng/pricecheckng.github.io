@@ -90,6 +90,7 @@ jobs:
             echo "## lcw status"; q "select exchange, last_status, pair_count, to_char(last_run,'HH24:MI:SS') lr from private.feed_exchanges where exchange='lcw'"
             echo "## lcw_raw"; q "select count(*), min(rk), max(rk), to_char(max(fetched_at),'HH24:MI:SS') at from private.lcw_raw"
             echo "## dry run"; q "select private.sync_own_apply(false)"
+            echo "## sync-own runs"; q "select to_char(d.start_time,'HH24:MI') t, d.status, round(extract(epoch from (d.end_time-d.start_time))::numeric,1) secs, left(d.return_message,160) m from cron.job_run_details d join cron.job j using(jobid) where j.jobname='sync-own' and d.start_time>now()-interval '12 hours' order by d.start_time desc limit 14"
           fi
           if [ "$MODE" = "lcwrollback" ]; then echo "## lcw rollback"; q sql/lcw-rollback.sql; fi
           if [ "$MODE" = "status" ]; then

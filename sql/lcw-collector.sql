@@ -42,7 +42,7 @@ select per_usd into ngn from public.fx_rates where upper(currency) = 'NGN' limit
 
 drop table if exists tmp_lw2;
 create temp table tmp_lw2 (sym text, price numeric, vol numeric, cap numeric, chg numeric, rk int) on commit drop;
-insert into tmp_lw2 select sym, price, vol, cap, chg, rk from private.lcw_raw where fetched_at > now() - interval '60 minutes';
+insert into tmp_lw2 select l.sym, l.price, l.vol, l.cap, l.chg, l.rk from private.lcw_raw l where l.fetched_at > now() - interval '60 minutes';
 
 truncate private.own_fill;
 insert into private.own_fill (id, symbol, price, volume_usd, mcap, chg, price_now, mcap_now)
