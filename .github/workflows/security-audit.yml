@@ -85,6 +85,13 @@ jobs:
             echo "## own_fill"; q "select count(*) from private.own_fill"
             echo "## vault key exists"; q "select name from vault.secrets where name in ('lcw_api_key','push_cron_secret')"
           fi
+          if [ "$MODE" = "lcw" ]; then echo "## lcw apply"; q sql/lcw-collector.sql; fi
+          if [ "$MODE" = "lcwcheck" ]; then
+            echo "## lcw status"; q "select exchange, last_status, pair_count, to_char(last_run,'HH24:MI:SS') lr from private.feed_exchanges where exchange='lcw'"
+            echo "## lcw_raw"; q "select count(*), min(rk), max(rk), to_char(max(fetched_at),'HH24:MI:SS') at from private.lcw_raw"
+            echo "## dry run"; q "select private.sync_own_apply(false)"
+          fi
+          if [ "$MODE" = "lcwrollback" ]; then echo "## lcw rollback"; q sql/lcw-rollback.sql; fi
           if [ "$MODE" = "status" ]; then
             echo "## problems"; q "select exchange, last_status, pair_count from private.feed_exchanges where last_status is distinct from 'ok' order by 1"
             echo "## counts"; q "select (select count(*) from private.feed_markets_test) test_rows, (select count(*) from private.own_markets where updated_at>now()-interval '40 minutes') live_rows, (select count(*) from private.feed_exchanges where last_status like 'ok%') ok_ex, (select count(*) from private.feed_exchanges) all_ex"

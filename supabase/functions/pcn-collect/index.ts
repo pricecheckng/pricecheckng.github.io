@@ -149,6 +149,36 @@ function finish(rows: Row[]): Row[] {
 
 const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
 
+// Live Coin Watch list (about 1,500 coins in 15 pages). Fetched here so Postgres does not hold 15 web calls open.
+async function runLcw(): Promise<unknown> {
+  try {
+    const { data: key } = await sb.rpc("feed_lcw_key");
+    if (!key) throw new Error("no key");
+    const n = (v: unknown) => { const t = Number(v); return v != null && v !== "" && isFinite(t) ? t : null; };
+    const pages = await Promise.all(Array.from({ length: 15 }, (_, s) =>
+      fetch("https://api.livecoinwatch.com/coins/list", {
+        method: "POST",
+        headers: { "x-api-key": String(key), "content-type": "application/json" },
+        body: JSON.stringify({ currency: "USD", sort: "rank", order: "ascending", offset: s * 100, limit: 100, meta: false }),
+        signal: AbortSignal.timeout(25000),
+      }).then((r) => (r.ok ? r.json() : [])).catch(() => [])));
+    const rows: unknown[][] = [];
+    pages.forEach((arr, s) => {
+      if (!Array.isArray(arr)) return;
+      arr.forEach((x: Record<string, unknown>, o: number) => {
+        const d = n((x.delta as Record<string, unknown> | undefined)?.day);
+        rows.push([String(x.code || "").toUpperCase(), n(x.rate), n(x.volume), n(x.cap), d != null && d > 0 ? (d - 1) * 100 : null, s * 100 + o + 1]);
+      });
+    });
+    const { data } = await sb.rpc("feed_lcw_apply", { p: { ok: true, rows } });
+    return { ex: "lcw", sent: rows.length, ...(data as object) };
+  } catch (e) {
+    const err = String((e as Error)?.message || e).slice(0, 100);
+    await sb.rpc("feed_lcw_apply", { p: { ok: false, err } });
+    return { ex: "lcw", err };
+  }
+}
+
 Deno.serve(async (req) => {
   const secret = req.headers.get("x-cron-secret") || "";
   const { data: ok } = await sb.rpc("fast_alert_auth", { p: secret });
@@ -184,6 +214,7 @@ Deno.serve(async (req) => {
       return { ex, err };
     }
   }));
+  if (((due || []) as { exchange: string }[]).some((d) => d.exchange === "lcw")) ran.push(await runLcw() as never);
   await sb.rpc("feed_rollup_test");
   return new Response(JSON.stringify({ ran }), { headers: { "Content-Type": "application/json" } });
 });
