@@ -408,3 +408,11 @@ html.dk .cw .buy{border-color:#22c55e;color:#4ade80}
 .wc-px span { font-size: .8rem; font-weight: 600; }
 .wc-px .up { color: var(--up); } .wc-px .down { color: var(--down); }
 .wc-sp { margin-top: 8px; height: 44px; }
+
+/* portfolio start options */
+.pf-start { display: grid; gap: 12px; margin-top: 8px; }
+.pf-opt { display: flex; gap: 14px; align-items: flex-start; text-align: left; width: 100%; background: var(--surface); color: inherit; border: 1px solid var(--line); border-radius: 16px; padding: 16px; font: inherit; cursor: pointer; }
+.pf-opt b { display: block; font-size: 1rem; }
+.pf-opt small { display: block; margin-top: 4px; color: var(--muted); font-size: .88rem; line-height: 1.35; }
+.pf-opt.off { opacity: .55; cursor: default; }
+.pf-ic { font-size: 1.5rem; line-height: 1; flex: none; }
