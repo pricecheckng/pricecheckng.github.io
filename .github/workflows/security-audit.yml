@@ -52,6 +52,10 @@ jobs:
             q "select jobname, schedule, active from cron.job order by 1"
             q "select j.jobname, d.status, left(d.return_message,90) m, to_char(d.start_time,'HH24:MI') t from cron.job_run_details d join cron.job j using(jobid) where d.status<>'succeeded' and d.start_time>now()-interval '6 hours' order by d.start_time desc limit 12"
           fi
+          if [ "$MODE" = "def" ]; then
+            q "select pg_get_functiondef('private.sync_own_stats()'::regprocedure)" > /tmp/d1.json; python3 -c 'import json;print(json.load(open("/tmp/d1.json"))[0]["pg_get_functiondef"])' | grep -v load_extra | head -150
+            q "select pg_get_functiondef(p.oid) from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='private' and p.proname='save_markets'" > /tmp/d2.json; python3 -c 'import json;print(json.load(open("/tmp/d2.json"))[0]["pg_get_functiondef"])' | head -80
+          fi
           if [ "$MODE" = "status" ]; then
             echo "## problems"; q "select exchange, last_status, pair_count from private.feed_exchanges where last_status is distinct from 'ok' order by 1"
             echo "## counts"; q "select (select count(*) from private.feed_markets_test) test_rows, (select count(*) from private.own_markets where updated_at>now()-interval '40 minutes') live_rows, (select count(*) from private.feed_exchanges where last_status like 'ok%') ok_ex, (select count(*) from private.feed_exchanges) all_ex"
