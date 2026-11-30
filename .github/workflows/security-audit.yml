@@ -71,6 +71,13 @@ jobs:
             echo "## own_markets fresh rows / own_stats fresh coins"; q "select (select count(*) from private.own_markets where updated_at>now()-interval '20 minutes') om, (select count(*) from private.own_stats where updated_at>now()-interval '30 minutes') os, (select count(*) from public.exchange_list()) exchanges_listed"
           fi
           if [ "$MODE" = "rollback" ]; then echo "## rollback"; q sql/switch-rollback.sql; q "select private.sync_own_stats() is not null"; fi
+          if [ "$MODE" = "after" ]; then
+            echo "## fresh"; q "select (select count(*) from private.own_markets where updated_at>now()-interval '20 minutes') om_fresh, (select count(*) from private.own_markets where updated_at>now()-interval '30 minutes') om_30, (select count(*) from private.own_stats where updated_at>now()-interval '30 minutes') os_fresh, (select count(*) from public.exchange_list()) exch, to_char(now(),'HH24:MI') now"
+            echo "## sync jobs since switch"; q "select j.jobname, to_char(d.start_time,'HH24:MI') t, d.status, round(extract(epoch from (d.end_time-d.start_time))::numeric,1) secs, left(d.return_message,110) m from cron.job_run_details d join cron.job j using(jobid) where j.jobname in ('sync-markets','sync-own') and d.start_time>now()-interval '45 minutes' order by d.start_time desc limit 10"
+            echo "## collector runs"; q "select count(*) runs, sum((status<>'succeeded')::int) failed, round(avg(extract(epoch from (end_time-start_time)))::numeric,1) avg_s from cron.job_run_details where jobid=(select jobid from cron.job where jobname='feed-collect') and start_time>now()-interval '30 minutes'"
+            echo "## coins updated recently"; q "select count(*) filter (where last_updated>now()-interval '20 minutes') fresh_20, count(*) total from public.coins where market_cap_rank<=250"
+            echo "## btc eth sample"; q "select c.id, c.price_usd, to_char(c.last_updated,'HH24:MI') lu, (select count(*) from private.own_markets m where m.coin_id=c.id and m.updated_at>now()-interval '20 minutes') mk from public.coins c where c.id in ('bitcoin','ethereum','solana')"
+          fi
           if [ "$MODE" = "status" ]; then
             echo "## problems"; q "select exchange, last_status, pair_count from private.feed_exchanges where last_status is distinct from 'ok' order by 1"
             echo "## counts"; q "select (select count(*) from private.feed_markets_test) test_rows, (select count(*) from private.own_markets where updated_at>now()-interval '40 minutes') live_rows, (select count(*) from private.feed_exchanges where last_status like 'ok%') ok_ex, (select count(*) from private.feed_exchanges) all_ex"
