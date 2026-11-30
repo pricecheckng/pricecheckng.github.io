@@ -111,7 +111,7 @@ jobs:
           fi
           if [ "$MODE" = "fsrc" ]; then
             curl -s -m 40 -H "Authorization: Bearer $T" "https://api.supabase.com/v1/projects/lbkpdepqymfjgmoouafv/functions/fast-alerts/body" -o /tmp/f.bin; file /tmp/f.bin | cut -c1-120
-            (cd /tmp && (unzip -o -q f.bin -d fa 2>/dev/null || true); ls -R fa 2>/dev/null | head; for f in $(find fa -type f | head -5); do echo "### $f"; sed -E 's/[A-Za-z0-9_\-]{32,}/<REDACTED>/g' "$f" | head -220; done; if [ ! -d fa ]; then sed -E 's/[A-Za-z0-9_\-]{32,}/<REDACTED>/g' f.bin | head -220; fi)
+            echo "bytes: $(wc -c < /tmp/f.bin)"; strings -n 3 /tmp/f.bin | sed -E 's/[A-Za-z0-9_-]{32,}/<REDACTED>/g' | head -300
           fi
           if [ "$MODE" = "status" ]; then
             echo "## problems"; q "select exchange, last_status, pair_count from private.feed_exchanges where last_status is distinct from 'ok' order by 1"
