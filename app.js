@@ -558,7 +558,7 @@ async function renderMarket() {
         if (!state.coins.length) $("#list").innerHTML = emptyBox("No coins yet", "Tap the star on any coin to add it here.");
       } else {
         st.classList.toggle("on", on);
-        st.textContent = on ? "★" : "☆";
+        st.textContent = st.classList.contains("wc-add") ? (on ? "✓" : "+") : on ? "★" : "☆";
         st.setAttribute("aria-pressed", String(on));
       }
       return;
@@ -966,12 +966,12 @@ async function loadCoins(reset, pg) {
     if (id !== state.req || !$("#list")) return;
     if (!state.watch.size) {
       list.innerHTML = emptyBox("Add coins to your watchlist", "Tap the star on any coin below, or search for more.");
-      const { data: sg } = await sb.from("coins").select(COLS).not("market_cap_rank", "is", null).order("market_cap_rank", { ascending: true }).limit(8);
+      const { data: sg } = await sb.from("coins").select(COLS_BASE + ",sparkline").not("market_cap_rank", "is", null).order("market_cap_rank", { ascending: true }).limit(8);
       if (id !== state.req || !$("#list") || state.watch.size) return;
       if (sg && sg.length) {
         for (const c of sg) state.coinMap.set(c.id, c);
         state.coins = sg;
-        list.innerHTML = emptyBox("Add coins to your watchlist", "Tap the star on any coin below, or search for more.") + rowsHtml(sg);
+        list.innerHTML = emptyBox("Add coins to your watchlist", "Tap + on a coin below, or search for more.") + '<div class="wsug">' + sg.map(wCard).join("") + "</div>";
       }
       return;
     }
@@ -3237,6 +3237,26 @@ function addPortfolioTab() {
   bar.style.gridAutoFlow = "column";
   bar.style.gridAutoColumns = "1fr";
   src.before(t);
+}
+
+// Suggestion card for an empty watchlist: name, price, 24h change, small 7-day line and a + button.
+function wCard(c) {
+  const sp = Array.isArray(c.sparkline) ? c.sparkline.map(Number).filter((v) => isFinite(v) && v > 0) : [];
+  const ch = Number(c.change_24h_pct);
+  const up = !(ch < 0);
+  let svg = "";
+  if (sp.length >= 10) {
+    const W = 160, H = 44, mn = Math.min(...sp), mx = Math.max(...sp), rg = mx - mn || 1;
+    const step = Math.max(1, Math.floor(sp.length / 50));
+    const pts = [];
+    for (let i = 0; i < sp.length; i += step) pts.push(((i / (sp.length - 1)) * W).toFixed(1) + "," + (H - 3 - ((sp[i] - mn) / rg) * (H - 6)).toFixed(1));
+    pts.push(W + "," + (H - 3 - ((sp[sp.length - 1] - mn) / rg) * (H - 6)).toFixed(1));
+    svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts.join(" ")}" fill="none" stroke="${sp[sp.length - 1] >= sp[0] ? "#16a34a" : "#dc2626"}" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
+  }
+  return `<div class="wcard" data-id="${esc(c.id)}" role="button" tabindex="0">
+    <div class="wc-top"><img class="logo" src="${esc(c.image_url || "")}" alt="" width="22" height="22"><b>${esc(c.name)}</b><button type="button" class="wc-add" data-star="${esc(c.id)}" aria-label="Add ${esc(c.name)} to watchlist" aria-pressed="false">+</button></div>
+    <div class="wc-px"><b>${fmtUsd(c.price_usd)}</b>${isFinite(ch) ? `<span class="${up ? "up" : "down"}">${up ? "▲" : "▼"} ${Math.abs(ch).toFixed(2)}%</span>` : ""}</div>
+    <div class="wc-sp">${svg}</div></div>`;
 }
 
 async function renderPortfolio() {
