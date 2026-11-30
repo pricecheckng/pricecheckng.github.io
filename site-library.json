@@ -8,11 +8,6 @@
    "about": "Check live crypto prices in NGN, USD, GBP, EUR, GHS, ZAR, KES, and more with instant price alerts on PriceCheck NG."
   },
   {
-   "url": "https://pricecheckng.com.ng/1inch-ai-chart",
-   "title": "1INCH (1INCH) AI Chart Analysis: Live Chart and Chat",
-   "about": "Live 1INCH (1INCH) chart you can talk to. Ask PCN AI to mark support and resistance, add indicators, zoom to a crash and compare exchanges. Free."
-  },
-  {
    "url": "https://pricecheckng.com.ng/aave-ai-chart",
    "title": "Aave (AAVE) AI Chart Analysis: Live Chart and Chat",
    "about": "Live Aave (AAVE) chart you can talk to. Ask PCN AI to mark support and resistance, add indicators, zoom to a crash and compare exchanges. Free."
@@ -26,11 +21,6 @@
    "url": "https://pricecheckng.com.ng/aero-ai-chart",
    "title": "Aero (AERO) AI Chart Analysis: Live Chart and Chat",
    "about": "Live Aero (AERO) chart you can talk to. Ask PCN AI to mark support and resistance, add indicators, zoom to a crash and compare exchanges. Free."
-  },
-  {
-   "url": "https://pricecheckng.com.ng/agora-dollar-ai-chart",
-   "title": "AUSD (AUSD) AI Chart Analysis: Live Chart and Chat",
-   "about": "Live AUSD (AUSD) chart you can talk to. Ask PCN AI to mark support and resistance, add indicators, zoom to a crash and compare exchanges. Free."
   },
   {
    "url": "https://pricecheckng.com.ng/ai-agent-chart",
@@ -86,6 +76,11 @@
    "url": "https://pricecheckng.com.ng/aptos-ai-chart",
    "title": "Aptos (APT) AI Chart Analysis: Live Chart and Chat",
    "about": "Live Aptos (APT) chart you can talk to. Ask PCN AI to mark support and resistance, add indicators, zoom to a crash and compare exchanges. Free."
+  },
+  {
+   "url": "https://pricecheckng.com.ng/apxusd-ai-chart",
+   "title": "apxUSD (APXUSD) AI Chart Analysis: Live Chart and Chat",
+   "about": "Live apxUSD (APXUSD) chart you can talk to. Ask PCN AI to mark support and resistance, add indicators, zoom to a crash and compare exchanges. Free."
   },
   {
    "url": "https://pricecheckng.com.ng/apyusd-ai-chart",
@@ -173,11 +168,6 @@
    "about": "Live Bitget Token (BGB) chart you can talk to. Ask PCN AI to mark support and resistance, add indicators, zoom to a crash and compare exchanges. Free."
   },
   {
-   "url": "https://pricecheckng.com.ng/bitget-wrapped-btc-ai-chart",
-   "title": "Bitget Wrapped BTC (BGBTC) AI Chart Analysis: Live Chart and Chat",
-   "about": "Live Bitget Wrapped BTC (BGBTC) chart you can talk to. Ask PCN AI to mark support and resistance, add indicators, zoom to a crash and compare exchanges. Free."
-  },
-  {
    "url": "https://pricecheckng.com.ng/bittensor-ai-chart",
    "title": "Bittensor (TAO) AI Chart Analysis: Live Chart and Chat",
    "about": "Live Bittensor (TAO) chart you can talk to. Ask PCN AI to mark support and resistance, add indicators, zoom to a crash and compare exchanges. Free."
@@ -236,6 +226,11 @@
    "url": "https://pricecheckng.com.ng/cardano-ai-chart",
    "title": "Cardano (ADA) AI Chart Analysis: Live Chart and Chat",
    "about": "Live Cardano (ADA) chart you can talk to. Ask PCN AI to mark support and resistance, add indicators, zoom to a crash and compare exchanges. Free."
+  },
+  {
+   "url": "https://pricecheckng.com.ng/cash-4-ai-chart",
+   "title": "CASH (CASH) AI Chart Analysis: Live Chart and Chat",
+   "about": "Live CASH (CASH) chart you can talk to. Ask PCN AI to mark support and resistance, add indicators, zoom to a crash and compare exchanges. Free."
   },
   {
    "url": "https://pricecheckng.com.ng/categories",
@@ -428,6 +423,11 @@
    "about": "Live Ethereum Name Service (ENS) chart you can talk to. Ask PCN AI to mark support and resistance, add indicators, zoom to a crash and compare exchanges. Free."
   },
   {
+   "url": "https://pricecheckng.com.ng/evaa-protocol-ai-chart",
+   "title": "EVAA Protocol (EVAA) AI Chart Analysis: Live Chart and Chat",
+   "about": "Live EVAA Protocol (EVAA) chart you can talk to. Ask PCN AI to mark support and resistance, add indicators, zoom to a crash and compare exchanges. Free."
+  },
+  {
    "url": "https://pricecheckng.com.ng/exall",
    "title": "Full exchange test",
    "about": ""
@@ -451,11 +451,6 @@
    "url": "https://pricecheckng.com.ng/faq",
    "title": "FAQ: Questions About PriceCheck NG",
    "about": "Answers about PriceCheck NG: where prices come from, naira rates, market cap, AI summaries, and what the site does and does not do."
-  },
-  {
-   "url": "https://pricecheckng.com.ng/fartcoin-ai-chart",
-   "title": "Fartcoin (FARTCOIN) AI Chart Analysis: Live Chart and Chat",
-   "about": "Live Fartcoin (FARTCOIN) chart you can talk to. Ask PCN AI to mark support and resistance, add indicators, zoom to a crash and compare exchanges. Free."
   },
   {
    "url": "https://pricecheckng.com.ng/fear-greed",
@@ -513,6 +508,11 @@
    "about": "Live Geodnet (GEOD) chart you can talk to. Ask PCN AI to mark support and resistance, add indicators, zoom to a crash and compare exchanges. Free."
   },
   {
+   "url": "https://pricecheckng.com.ng/gho-ai-chart",
+   "title": "GHO (GHO) AI Chart Analysis: Live Chart and Chat",
+   "about": "Live GHO (GHO) chart you can talk to. Ask PCN AI to mark support and resistance, add indicators, zoom to a crash and compare exchanges. Free."
+  },
+  {
    "url": "https://pricecheckng.com.ng/glossary",
    "title": "Crypto Glossary: Plain-English Meanings",
    "about": "What is market cap, a stablecoin, gas fee, P2P trading or a rug pull? Simple meanings of 39 crypto words, with links to live data in naira."
@@ -521,6 +521,11 @@
    "url": "https://pricecheckng.com.ng/gmt-token-ai-chart",
    "title": "GoMining Token (GOMINING) AI Chart Analysis: Live Chart and Chat",
    "about": "Live GoMining Token (GOMINING) chart you can talk to. Ask PCN AI to mark support and resistance, add indicators, zoom to a crash and compare exchanges. Free."
+  },
+  {
+   "url": "https://pricecheckng.com.ng/gmx-ai-chart",
+   "title": "GMX (GMX) AI Chart Analysis: Live Chart and Chat",
+   "about": "Live GMX (GMX) chart you can talk to. Ask PCN AI to mark support and resistance, add indicators, zoom to a crash and compare exchanges. Free."
   },
   {
    "url": "https://pricecheckng.com.ng/gnosis-ai-chart",
@@ -541,11 +546,6 @@
    "url": "https://pricecheckng.com.ng/hastra-auto-ai-chart",
    "title": "Hastra AUTO (AUTO) AI Chart Analysis: Live Chart and Chat",
    "about": "Live Hastra AUTO (AUTO) chart you can talk to. Ask PCN AI to mark support and resistance, add indicators, zoom to a crash and compare exchanges. Free."
-  },
-  {
-   "url": "https://pricecheckng.com.ng/havven-ai-chart",
-   "title": "Synthetix (SNX) AI Chart Analysis: Live Chart and Chat",
-   "about": "Live Synthetix (SNX) chart you can talk to. Ask PCN AI to mark support and resistance, add indicators, zoom to a crash and compare exchanges. Free."
   },
   {
    "url": "https://pricecheckng.com.ng/heatmap",
@@ -626,6 +626,11 @@
    "url": "https://pricecheckng.com.ng/kaspa-ai-chart",
    "title": "Kaspa (KAS) AI Chart Analysis: Live Chart and Chat",
    "about": "Live Kaspa (KAS) chart you can talk to. Ask PCN AI to mark support and resistance, add indicators, zoom to a crash and compare exchanges. Free."
+  },
+  {
+   "url": "https://pricecheckng.com.ng/kinetiq-ai-chart",
+   "title": "Kinetiq (KNTQ) AI Chart Analysis: Live Chart and Chat",
+   "about": "Live Kinetiq (KNTQ) chart you can talk to. Ask PCN AI to mark support and resistance, add indicators, zoom to a crash and compare exchanges. Free."
   },
   {
    "url": "https://pricecheckng.com.ng/kite-2-ai-chart",
@@ -718,11 +723,6 @@
    "about": "Live Midnight (NIGHT) chart you can talk to. Ask PCN AI to mark support and resistance, add indicators, zoom to a crash and compare exchanges. Free."
   },
   {
-   "url": "https://pricecheckng.com.ng/mimblewimblecoin-ai-chart",
-   "title": "MimbleWimbleCoin (MWC) AI Chart Analysis: Live Chart and Chat",
-   "about": "Live MimbleWimbleCoin (MWC) chart you can talk to. Ask PCN AI to mark support and resistance, add indicators, zoom to a crash and compare exchanges. Free."
-  },
-  {
    "url": "https://pricecheckng.com.ng/monad-ai-chart",
    "title": "Monad (MON) AI Chart Analysis: Live Chart and Chat",
    "about": "Live Monad (MON) chart you can talk to. Ask PCN AI to mark support and resistance, add indicators, zoom to a crash and compare exchanges. Free."
@@ -783,11 +783,6 @@
    "about": "Live NEXO (NEXO) chart you can talk to. Ask PCN AI to mark support and resistance, add indicators, zoom to a crash and compare exchanges. Free."
   },
   {
-   "url": "https://pricecheckng.com.ng/non-playable-coin-ai-chart",
-   "title": "Non-Playable Coin (NPC) AI Chart Analysis: Live Chart and Chat",
-   "about": "Live Non-Playable Coin (NPC) chart you can talk to. Ask PCN AI to mark support and resistance, add indicators, zoom to a crash and compare exchanges. Free."
-  },
-  {
    "url": "https://pricecheckng.com.ng/o1-exchange-ai-chart",
    "title": "o1.exchange (O) AI Chart Analysis: Live Chart and Chat",
    "about": "Live o1.exchange (O) chart you can talk to. Ask PCN AI to mark support and resistance, add indicators, zoom to a crash and compare exchanges. Free."
@@ -801,6 +796,11 @@
    "url": "https://pricecheckng.com.ng/okb-ai-chart",
    "title": "OKB (OKB) AI Chart Analysis: Live Chart and Chat",
    "about": "Live OKB (OKB) chart you can talk to. Ask PCN AI to mark support and resistance, add indicators, zoom to a crash and compare exchanges. Free."
+  },
+  {
+   "url": "https://pricecheckng.com.ng/olympus-ai-chart",
+   "title": "Olympus (OHM) AI Chart Analysis: Live Chart and Chat",
+   "about": "Live Olympus (OHM) chart you can talk to. Ask PCN AI to mark support and resistance, add indicators, zoom to a crash and compare exchanges. Free."
   },
   {
    "url": "https://pricecheckng.com.ng/ondo-finance-ai-chart",
@@ -856,6 +856,11 @@
    "url": "https://pricecheckng.com.ng/pepe-ai-chart",
    "title": "Pepe (PEPE) AI Chart Analysis: Live Chart and Chat",
    "about": "Live Pepe (PEPE) chart you can talk to. Ask PCN AI to mark support and resistance, add indicators, zoom to a crash and compare exchanges. Free."
+  },
+  {
+   "url": "https://pricecheckng.com.ng/pharos-network-ai-chart",
+   "title": "Pharos (PROS) AI Chart Analysis: Live Chart and Chat",
+   "about": "Live Pharos (PROS) chart you can talk to. Ask PCN AI to mark support and resistance, add indicators, zoom to a crash and compare exchanges. Free."
   },
   {
    "url": "https://pricecheckng.com.ng/pi-network-ai-chart",
@@ -1068,6 +1073,11 @@
    "about": "Live Sun Token (SUN) chart you can talk to. Ask PCN AI to mark support and resistance, add indicators, zoom to a crash and compare exchanges. Free."
   },
   {
+   "url": "https://pricecheckng.com.ng/swarm-engine-ai-chart",
+   "title": "SWARM ENGINE (SWARM) AI Chart Analysis: Live Chart and Chat",
+   "about": "Live SWARM ENGINE (SWARM) chart you can talk to. Ask PCN AI to mark support and resistance, add indicators, zoom to a crash and compare exchanges. Free."
+  },
+  {
    "url": "https://pricecheckng.com.ng/swissborg-ai-chart",
    "title": "SwissBorg (BORG) AI Chart Analysis: Live Chart and Chat",
    "about": "Live SwissBorg (BORG) chart you can talk to. Ask PCN AI to mark support and resistance, add indicators, zoom to a crash and compare exchanges. Free."
@@ -1143,6 +1153,11 @@
    "about": "Live Trust Wallet (TWT) chart you can talk to. Ask PCN AI to mark support and resistance, add indicators, zoom to a crash and compare exchanges. Free."
   },
   {
+   "url": "https://pricecheckng.com.ng/ultima-ai-chart",
+   "title": "Ultima (ULTIMA) AI Chart Analysis: Live Chart and Chat",
+   "about": "Live Ultima (ULTIMA) chart you can talk to. Ask PCN AI to mark support and resistance, add indicators, zoom to a crash and compare exchanges. Free."
+  },
+  {
    "url": "https://pricecheckng.com.ng/unibase-ai-chart",
    "title": "Unibase (UB) AI Chart Analysis: Live Chart and Chat",
    "about": "Live Unibase (UB) chart you can talk to. Ask PCN AI to mark support and resistance, add indicators, zoom to a crash and compare exchanges. Free."
@@ -1161,11 +1176,6 @@
    "url": "https://pricecheckng.com.ng/unity-usd-ai-chart",
    "title": "Unity USD (UUSD) AI Chart Analysis: Live Chart and Chat",
    "about": "Live Unity USD (UUSD) chart you can talk to. Ask PCN AI to mark support and resistance, add indicators, zoom to a crash and compare exchanges. Free."
-  },
-  {
-   "url": "https://pricecheckng.com.ng/useless-3-ai-chart",
-   "title": "Useless Coin (USELESS) AI Chart Analysis: Live Chart and Chat",
-   "about": "Live Useless Coin (USELESS) chart you can talk to. Ask PCN AI to mark support and resistance, add indicators, zoom to a crash and compare exchanges. Free."
   },
   {
    "url": "https://pricecheckng.com.ng/usx-ai-chart",
@@ -1223,11 +1233,6 @@
    "about": "Live XDC Network (XDC) chart you can talk to. Ask PCN AI to mark support and resistance, add indicators, zoom to a crash and compare exchanges. Free."
   },
   {
-   "url": "https://pricecheckng.com.ng/yellow-ai-chart",
-   "title": "Yellow (YELLOW) AI Chart Analysis: Live Chart and Chat",
-   "about": "Live Yellow (YELLOW) chart you can talk to. Ask PCN AI to mark support and resistance, add indicators, zoom to a crash and compare exchanges. Free."
-  },
-  {
    "url": "https://pricecheckng.com.ng/zama-ai-chart",
    "title": "Zama (ZAMA) AI Chart Analysis: Live Chart and Chat",
    "about": "Live Zama (ZAMA) chart you can talk to. Ask PCN AI to mark support and resistance, add indicators, zoom to a crash and compare exchanges. Free."
@@ -1241,11 +1246,6 @@
    "url": "https://pricecheckng.com.ng/zebec-network-ai-chart",
    "title": "Zebec Network (ZBCN) AI Chart Analysis: Live Chart and Chat",
    "about": "Live Zebec Network (ZBCN) chart you can talk to. Ask PCN AI to mark support and resistance, add indicators, zoom to a crash and compare exchanges. Free."
-  },
-  {
-   "url": "https://pricecheckng.com.ng/zksync-ai-chart",
-   "title": "ZKsync (ZK) AI Chart Analysis: Live Chart and Chat",
-   "about": "Live ZKsync (ZK) chart you can talk to. Ask PCN AI to mark support and resistance, add indicators, zoom to a crash and compare exchanges. Free."
   }
  ],
  "exchange_pages": [
@@ -1306,12 +1306,10 @@
   "IoT Crypto Prices Today in Naira and USD",
   "Launchpad Crypto Prices Today in Naira and USD",
   "Lending Crypto Prices Today in Naira and USD",
-  "Leverage Crypto Prices Today in Naira and USD",
   "Liquid Staking Crypto Prices Today in Naira and USD",
   "Logistics Crypto Prices Today in Naira and USD",
   "Meme Crypto Prices Today in Naira and USD",
   "Metaverse Crypto Prices Today in Naira and USD",
-  "Music Crypto Prices Today in Naira and USD",
   "NFTs Crypto Prices Today in Naira and USD",
   "Oracle Crypto Prices Today in Naira and USD",
   "Perpetuals Crypto Prices Today in Naira and USD",
