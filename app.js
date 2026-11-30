@@ -965,7 +965,14 @@ async function loadCoins(reset, pg) {
     await loadWatch();
     if (id !== state.req || !$("#list")) return;
     if (!state.watch.size) {
-      list.innerHTML = emptyBox("No coins yet", "Tap the star on any coin to add it here.");
+      list.innerHTML = emptyBox("Add coins to your watchlist", "Tap the star on any coin below, or search for more.");
+      const { data: sg } = await sb.from("coins").select(COLS).not("market_cap_rank", "is", null).order("market_cap_rank", { ascending: true }).limit(8);
+      if (id !== state.req || !$("#list") || state.watch.size) return;
+      if (sg && sg.length) {
+        for (const c of sg) state.coinMap.set(c.id, c);
+        state.coins = sg;
+        list.innerHTML = emptyBox("Add coins to your watchlist", "Tap the star on any coin below, or search for more.") + rowsHtml(sg);
+      }
       return;
     }
     const { data: wd, error: we } = await sb.from("coins").select(COLS).in("id", [...state.watch]).order("market_cap_rank", { ascending: true, nullsFirst: false });
