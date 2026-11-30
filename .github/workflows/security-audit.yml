@@ -78,6 +78,13 @@ jobs:
             echo "## coins updated recently"; q "select count(*) filter (where last_updated>now()-interval '20 minutes') fresh_20, count(*) total from public.coins where market_cap_rank<=250"
             echo "## btc eth sample"; q "select c.id, c.price_usd, to_char(c.last_updated,'HH24:MI') lu, (select count(*) from private.own_markets m where m.coin_id=c.id and m.updated_at>now()-interval '20 minutes') mk from public.coins c where c.id in ('bitcoin','ethereum','solana')"
           fi
+          if [ "$MODE" = "def3" ]; then
+            q "select pg_get_functiondef('private.sync_own_apply(boolean)'::regprocedure) d" > /tmp/d.json; python3 -c 'import json;print(json.load(open("/tmp/d.json"))[0]["d"])' | sed 's/^ *//' > /tmp/own_apply.sql
+            python3 -c 'import base64;print("B64START");print(base64.b64encode(open("/tmp/own_apply.sql","rb").read()).decode());print("B64END")'
+            echo "## cron sync-own"; q "select schedule, command from cron.job where jobname in ('sync-own','sync-markets','sync-dex')"
+            echo "## own_fill"; q "select count(*) from private.own_fill"
+            echo "## vault key exists"; q "select name from vault.secrets where name in ('lcw_api_key','push_cron_secret')"
+          fi
           if [ "$MODE" = "status" ]; then
             echo "## problems"; q "select exchange, last_status, pair_count from private.feed_exchanges where last_status is distinct from 'ok' order by 1"
             echo "## counts"; q "select (select count(*) from private.feed_markets_test) test_rows, (select count(*) from private.own_markets where updated_at>now()-interval '40 minutes') live_rows, (select count(*) from private.feed_exchanges where last_status like 'ok%') ok_ex, (select count(*) from private.feed_exchanges) all_ex"
