@@ -3254,12 +3254,12 @@ function wCard(c) {
   const up = !(ch < 0);
   let svg = "";
   if (sp.length >= 10) {
-    const W = 160, H = 44, mn = Math.min(...sp), mx = Math.max(...sp), rg = mx - mn || 1;
+    const W = 320, H = 56, mn = Math.min(...sp), mx = Math.max(...sp), rg = mx - mn || 1;
     const step = Math.max(1, Math.floor(sp.length / 50));
     const pts = [];
     for (let i = 0; i < sp.length; i += step) pts.push(((i / (sp.length - 1)) * W).toFixed(1) + "," + (H - 3 - ((sp[i] - mn) / rg) * (H - 6)).toFixed(1));
     pts.push(W + "," + (H - 3 - ((sp[sp.length - 1] - mn) / rg) * (H - 6)).toFixed(1));
-    svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts.join(" ")}" fill="none" stroke="${sp[sp.length - 1] >= sp[0] ? "#16a34a" : "#dc2626"}" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
+    svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts.join(" ")}" fill="none" stroke="${sp[sp.length - 1] >= sp[0] ? "#16a34a" : "#dc2626"}" stroke-width="1.8" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
   }
   return `<div class="wcard" data-id="${esc(c.id)}" role="button" tabindex="0">
     <div class="wc-top"><img class="logo" src="${esc(c.image_url || "")}" alt="" width="22" height="22"><b>${esc(c.name)}</b><button type="button" class="wc-add" data-star="${esc(c.id)}" aria-label="Add ${esc(c.name)} to watchlist" aria-pressed="false">+</button></div>
