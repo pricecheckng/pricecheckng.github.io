@@ -3297,17 +3297,14 @@ function paintPortfolio() {
   acctCss();
   const rows = pf.rows.filter((r) => r.coins);
   if (!rows.length) {
-    box.innerHTML = emptyBox("What coins do you own?", "Add them to see their value and your profit or loss.") + `<button class="btn" type="button" id="pfAdd">Add holding</button><div id="pfPop"></div>`;
+    box.innerHTML = `<div class="empty"><b>Let's get started with your first portfolio</b>Track your profit, loss and value in one place.</div>
+      <div class="pf-start">
+        <button type="button" class="pf-opt" id="pfWallet"><span class="pf-ic">👛</span><span><b>Connect your wallet</b><small>Paste your wallet address (no signature needed) and we find your coins.</small></span></button>
+        <button type="button" class="pf-opt" id="pfAdd"><span class="pf-ic">✍️</span><span><b>Add holdings manually</b><small>Pick a coin and type how much you own, at your own pace.</small></span></button>
+        <div class="pf-opt off"><span class="pf-ic">🔗</span><span><b>Connect Binance or OKX</b><small>Coming soon</small></span></div>
+      </div>`;
     $("#pfAdd").onclick = () => holdingSheet();
-    sb.from("coins").select("id,symbol,name,image_url,price_usd").not("market_cap_rank", "is", null).order("market_cap_rank", { ascending: true }).limit(6).then(({ data }) => {
-      const pop = $("#pfPop");
-      if (!pop || !data || !data.length || pf.rows.length) return;
-      pop.innerHTML = `<p class="muted" style="margin:18px 0 6px">Or pick a popular coin</p>` + data.map((c) => `<button type="button" class="pf-res" data-pop="${esc(c.id)}"><img class="logo" src="${esc(c.image_url || "")}" alt="" width="32" height="32"><span><b>${esc(c.name)}</b> <span class="muted">${esc(c.symbol.toUpperCase())}</span></span></button>`).join("");
-      pop.onclick = (e) => {
-        const b = e.target.closest("[data-pop]");
-        if (b) holdingSheet(null, data.find((c) => c.id === b.dataset.pop));
-      };
-    });
+    $("#pfWallet").onclick = () => walletSheet();
     return;
   }
   const rate = state.fx[state.cur];
@@ -3631,6 +3628,158 @@ async function onPortfolioClick(e) {
   if (error) return toast("Could not remove it. Please try again.");
   toast("Removed");
   loadPortfolio();
+}
+
+// ---- Connect a wallet: read public balances from an address (read-only, nothing is signed) ----
+async function jget(url, opt) {
+  const ctl = new AbortController();
+  const t = setTimeout(() => ctl.abort(), 15000);
+  try {
+    const r = await fetch(url, { ...(opt || {}), signal: ctl.signal });
+    if (!r.ok) throw new Error("http " + r.status);
+    return await r.json();
+  } finally {
+    clearTimeout(t);
+  }
+}
+const rpcCall = async (url, method, params) => {
+  const j = await jget(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) });
+  if (j.error) throw new Error("rpc");
+  return j.result;
+};
+function walletKind(a) {
+  if (/^0x[0-9a-fA-F]{40}$/.test(a)) return "evm";
+  if (/^bc1[0-9a-z]{20,80}$/i.test(a) || /^[13][a-km-zA-HJ-NP-Z1-9]{25,34}$/.test(a)) return "btc";
+  if (/^T[a-km-zA-HJ-NP-Z1-9]{33}$/.test(a)) return "tron";
+  if (/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(a)) return "sol";
+  return null;
+}
+async function readWallet(addr) {
+  const kind = walletKind(addr);
+  const found = [];
+  let okAny = false;
+  const big = (v, d) => Number(BigInt(v)) / Math.pow(10, d);
+  if (kind === "evm") {
+    const [acc, tok, bnb] = await Promise.allSettled([
+      jget(`https://eth.blockscout.com/api/v2/addresses/${addr}`),
+      jget(`https://eth.blockscout.com/api/v2/addresses/${addr}/token-balances`),
+      rpcCall("https://bsc-rpc.publicnode.com", "eth_getBalance", [addr, "latest"]),
+    ]);
+    if (acc.status === "fulfilled") {
+      okAny = true;
+      if (acc.value && acc.value.coin_balance) found.push({ symbol: "ETH", amount: big(acc.value.coin_balance, 18), note: "Ethereum" });
+    }
+    if (tok.status === "fulfilled" && Array.isArray(tok.value)) {
+      okAny = true;
+      for (const t of tok.value) {
+        const tk = t.token || {};
+        if (tk.type !== "ERC-20" || !(Number(tk.exchange_rate) > 0) || !tk.symbol || !t.value) continue;
+        const amt = big(t.value, Number(tk.decimals) || 18);
+        if (amt > 0) found.push({ symbol: String(tk.symbol), amount: amt, note: "Ethereum" });
+      }
+    }
+    if (bnb.status === "fulfilled") {
+      okAny = true;
+      found.push({ symbol: "BNB", amount: big(bnb.value, 18), note: "BNB Chain" });
+    }
+  } else if (kind === "btc") {
+    const j = await jget(`https://blockstream.info/api/address/${addr}`);
+    okAny = true;
+    const c = j.chain_stats, m = j.mempool_stats;
+    found.push({ symbol: "BTC", amount: (c.funded_txo_sum - c.spent_txo_sum + m.funded_txo_sum - m.spent_txo_sum) / 1e8, note: "Bitcoin" });
+  } else if (kind === "tron") {
+    const j = await jget(`https://api.trongrid.io/v1/accounts/${addr}`);
+    okAny = true;
+    const d = j.data && j.data[0];
+    if (d) {
+      found.push({ symbol: "TRX", amount: (Number(d.balance) || 0) / 1e6, note: "Tron" });
+      const T = { TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t: "USDT", TEkxiTehnzSmSe2XqrBj4w32RUN966rdz8: "USDC" };
+      for (const o of d.trc20 || []) for (const k of Object.keys(o)) if (T[k]) found.push({ symbol: T[k], amount: Number(o[k]) / 1e6, note: "Tron" });
+    }
+  } else if (kind === "sol") {
+    const r = await rpcCall("https://solana-rpc.publicnode.com", "getBalance", [addr]);
+    okAny = true;
+    found.push({ symbol: "SOL", amount: ((r && r.value) || 0) / 1e9, note: "Solana" });
+  }
+  if (!okAny) throw new Error("none");
+  // merge same symbol (for example BNB or ETH seen twice)
+  const m = new Map();
+  for (const f of found) if (f.amount > 0 && isFinite(f.amount)) m.set(f.symbol.toUpperCase(), { ...f, symbol: f.symbol.toUpperCase(), amount: (m.get(f.symbol.toUpperCase())?.amount || 0) + f.amount });
+  return [...m.values()];
+}
+
+function walletSheet() {
+  openSheet(`
+    <div class="sheet-head"><span></span><div><h2 id="sheetTitle">Connect your wallet</h2></div><button class="x" type="button" data-close aria-label="Close">×</button></div>
+    <p class="hint">Paste your public wallet address. We only read what is in it. We never ask for a password, seed phrase or signature. Works with Ethereum and BNB Chain (0x…), Bitcoin, Solana and Tron.</p>
+    <label class="field"><span>Wallet address</span><input id="wAddr" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste address"></label>
+    <p class="err" id="err" hidden></p>
+    <button class="btn" type="button" id="wGo">Find my coins</button>
+    <div id="wOut"></div>`);
+  const err = $("#err");
+  $("#wGo").onclick = async () => {
+    err.hidden = true;
+    const addr = ($("#wAddr").value || "").trim();
+    if (!walletKind(addr)) return showErr(err, "That does not look like a wallet address. Check it and try again.");
+    const go = $("#wGo");
+    go.disabled = true;
+    go.textContent = "Looking…";
+    $("#wOut").innerHTML = "";
+    let list;
+    try {
+      list = await readWallet(addr);
+    } catch (e) {
+      go.disabled = false;
+      go.textContent = "Find my coins";
+      return showErr(err, "Could not read this address right now. Please try again in a moment.");
+    }
+    go.disabled = false;
+    go.textContent = "Find my coins";
+    if (!$("#wOut")) return;
+    const syms = [...new Set(list.map((x) => x.symbol.replace(/[^A-Z0-9]/g, "")).filter(Boolean))];
+    let coins = [];
+    if (syms.length) {
+      const { data } = await sb.from("coins").select("id,symbol,name,image_url,price_usd,market_cap_rank").or(syms.map((x) => `symbol.ilike.${x}`).join(",")).order("market_cap_rank", { ascending: true, nullsFirst: false });
+      coins = data || [];
+    }
+    const best = new Map();
+    for (const c of coins) if (!best.has(String(c.symbol).toUpperCase())) best.set(String(c.symbol).toUpperCase(), c);
+    const have = new Set((pf.rows || []).map((r) => r.coin_id));
+    const items = list
+      .map((x) => ({ ...x, coin: best.get(x.symbol) }))
+      .filter((x) => x.coin && x.amount * Number(x.coin.price_usd) >= 0.5)
+      .sort((a, b) => b.amount * b.coin.price_usd - a.amount * a.coin.price_usd);
+    if (!items.length) {
+      $("#wOut").innerHTML = emptyBox("No coins found", "This address has no coins we can price right now.");
+      return;
+    }
+    $("#wOut").innerHTML =
+      `<p class="hint" style="margin-top:14px">Found in this wallet. Untick any you do not want.</p>` +
+      items
+        .map((x, i) => {
+          const dup = have.has(x.coin.id);
+          return `<label class="pf-res" style="display:flex;align-items:center;gap:10px"><input type="checkbox" data-w="${i}" ${dup ? "disabled" : "checked"}><img class="logo" src="${esc(x.coin.image_url || "")}" alt="" width="32" height="32"><span style="flex:1;min-width:0"><b>${esc(x.coin.name)}</b> <span class="muted">${esc(x.note)}</span><span class="muted" style="display:block;font-size:.9rem">${esc(fmtAmt(Number(x.amount.toPrecision(6))))} ${esc(x.symbol)} · ${esc(dup ? "already in your portfolio" : "≈ " + fmtUsd(x.amount * x.coin.price_usd))}</span></span></label>`;
+        })
+        .join("") +
+      `<p class="hint">Tokens on Solana and tokens we cannot price are not shown yet. Amounts are taken now and do not update by themselves.</p><button class="btn" type="button" id="wAdd">Add selected to portfolio</button>`;
+    $("#wAdd").onclick = async () => {
+      const pick = [...document.querySelectorAll("[data-w]:checked")].map((b) => items[Number(b.dataset.w)]);
+      if (!pick.length) return showErr(err, "Tick at least one coin.");
+      const b = $("#wAdd");
+      b.disabled = true;
+      b.textContent = "Adding…";
+      const rows = pick.map((x) => ({ user_id: state.user.id, coin_id: x.coin.id, amount: Number(x.amount.toPrecision(10)), buy_price_usd: null }));
+      const { error } = await sb.from("portfolio_holdings").insert(rows);
+      if (error) {
+        b.disabled = false;
+        b.textContent = "Add selected to portfolio";
+        return showErr(err, /limit/i.test(error.message || "") ? "That would pass the limit of 100 holdings." : "Could not save. Please try again.");
+      }
+      closeSheet();
+      toast("Added " + rows.length + (rows.length === 1 ? " coin" : " coins"));
+      if ($("#pf")) loadPortfolio();
+    };
+  };
 }
 
 function holdingSheet(row, preset) {
