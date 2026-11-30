@@ -3277,8 +3277,17 @@ function paintPortfolio() {
   acctCss();
   const rows = pf.rows.filter((r) => r.coins);
   if (!rows.length) {
-    box.innerHTML = emptyBox("No holdings yet", "Add the coins you own to see their value and your profit or loss.") + `<button class="btn" type="button" id="pfAdd">Add holding</button>`;
-  $("#pfAdd").onclick = () => holdingSheet();
+    box.innerHTML = emptyBox("What coins do you own?", "Add them to see their value and your profit or loss.") + `<button class="btn" type="button" id="pfAdd">Add holding</button><div id="pfPop"></div>`;
+    $("#pfAdd").onclick = () => holdingSheet();
+    sb.from("coins").select("id,symbol,name,image_url,price_usd").not("market_cap_rank", "is", null).order("market_cap_rank", { ascending: true }).limit(6).then(({ data }) => {
+      const pop = $("#pfPop");
+      if (!pop || !data || !data.length || pf.rows.length) return;
+      pop.innerHTML = `<p class="muted" style="margin:18px 0 6px">Or pick a popular coin</p>` + data.map((c) => `<button type="button" class="pf-res" data-pop="${esc(c.id)}"><img class="logo" src="${esc(c.image_url || "")}" alt="" width="32" height="32"><span><b>${esc(c.name)}</b> <span class="muted">${esc(c.symbol.toUpperCase())}</span></span></button>`).join("");
+      pop.onclick = (e) => {
+        const b = e.target.closest("[data-pop]");
+        if (b) holdingSheet(null, data.find((c) => c.id === b.dataset.pop));
+      };
+    });
     return;
   }
   const rate = state.fx[state.cur];
@@ -3604,9 +3613,9 @@ async function onPortfolioClick(e) {
   loadPortfolio();
 }
 
-function holdingSheet(row) {
+function holdingSheet(row, preset) {
   const edit = !!row;
-  let coin = row ? row.coins : null;
+  let coin = row ? row.coins : preset || null;
   let cur = "usd";
   const second = state.cur;
   const sm = CURRENCIES[second];
