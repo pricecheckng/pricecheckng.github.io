@@ -3267,11 +3267,41 @@ function wCard(c) {
     <div class="wc-sp">${svg}</div></div>`;
 }
 
-const pfStartHtml = () => `<div class="empty"><b>Let's get started with your first portfolio</b>Track your profit, loss and value in one place.</div>
+const pfStartHtml = () => `<svg class="pf-hero" viewBox="0 0 260 190" role="img" aria-label="A wallet with coins and a rising chart" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="pfg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#17c485"/><stop offset="1" stop-color="#0b7a4b"/></linearGradient>
+    <linearGradient id="pfg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f8a58"/><stop offset="1" stop-color="#075a38"/></linearGradient>
+    <linearGradient id="pfg3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd86b"/><stop offset="1" stop-color="#f3a712"/></linearGradient>
+    <radialGradient id="pfg4" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#14b87a" stop-opacity=".30"/><stop offset="1" stop-color="#14b87a" stop-opacity="0"/></radialGradient>
+  </defs>
+  <circle cx="130" cy="96" r="92" fill="url(#pfg4)"/>
+  <ellipse cx="130" cy="176" rx="74" ry="7" fill="#000" opacity=".25"/>
+  <path d="M30 92 L66 70 L92 80 L128 40 L154 54 L196 18" fill="none" stroke="#17c485" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" opacity=".6"/>
+  <path d="M204 12 L206 30 L188 24 Z" fill="#17c485" opacity=".8"/>
+  <g transform="translate(46 84)">
+    <rect x="4" y="-6" width="140" height="40" rx="12" fill="url(#pfg2)" transform="rotate(-7 74 14)"/>
+    <rect x="0" y="6" width="168" height="84" rx="18" fill="url(#pfg1)"/>
+    <path d="M0 24h168" stroke="#fff" stroke-opacity=".12" stroke-width="2"/>
+    <rect x="102" y="36" width="66" height="34" rx="14" fill="#075a38"/>
+    <circle cx="124" cy="53" r="8" fill="url(#pfg3)"/>
+    <rect x="14" y="66" width="54" height="6" rx="3" fill="#fff" opacity=".25"/>
+    <rect x="14" y="76" width="34" height="6" rx="3" fill="#fff" opacity=".15"/>
+  </g>
+  <g>
+    <circle cx="208" cy="82" r="22" fill="url(#pfg3)"/><circle cx="208" cy="82" r="16" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2"/>
+    <text x="208" y="90" text-anchor="middle" font-family="system-ui,sans-serif" font-size="22" font-weight="800" fill="#fff">$</text>
+  </g>
+  <g>
+    <circle cx="48" cy="60" r="17" fill="#5b8cff"/><circle cx="48" cy="60" r="12" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2"/>
+    <path d="M48 51l-5.5 9 5.5 3.2 5.5-3.2zM48 64.5l-5.5-3.2 5.5 8 5.5-8z" fill="#fff"/>
+  </g>
+  <g fill="#fff"><path d="M236 128l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" opacity=".9"/><path d="M18 120l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" opacity=".7"/><circle cx="162" cy="18" r="2.5" opacity=".7"/><circle cx="88" cy="22" r="2" opacity=".6"/></g>
+</svg>
+      <div class="empty pf-head"><b>Let's get started with your first portfolio</b>Track your profit, loss and value in one place.</div>
       <div class="pf-start">
-        <button type="button" class="pf-opt" id="pfWallet"><span class="pf-ic">👛</span><span><b>Connect your wallet</b><small>Paste your wallet address (no signature needed) and we find your coins.</small></span></button>
-        <button type="button" class="pf-opt" id="pfAdd"><span class="pf-ic">✍️</span><span><b>Add holdings manually</b><small>Pick a coin and type how much you own, at your own pace.</small></span></button>
-        <div class="pf-opt off"><span class="pf-ic">🔗</span><span><b>Connect Binance or OKX</b><small>Coming soon</small></span></div>
+        <button type="button" class="pf-opt" id="pfWallet"><span class="pf-ic i1"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5A2.5 2.5 0 0 1 6 6h11a2 2 0 0 1 2 2v1.5"/><path d="M3.5 8.5V17a2 2 0 0 0 2 2H18a2 2 0 0 0 2-2v-6a1.5 1.5 0 0 0-1.5-1.5H6a2.5 2.5 0 0 1-2.5-1z"/><circle cx="16" cy="14" r="1.1" fill="currentColor" stroke="none"/></svg></span><span><b>Connect your wallet</b><small>Paste your wallet address (no signature needed) and we find your coins.</small></span></button>
+        <button type="button" class="pf-opt" id="pfAdd"><span class="pf-ic i2"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4-1 11-11a2.1 2.1 0 0 0-3-3L5 16l-1 4z"/><path d="M14 7l3 3"/></svg></span><span><b>Add holdings manually</b><small>Pick a coin and type how much you own, at your own pace.</small></span></button>
+        <div class="pf-opt off"><span class="pf-ic i3"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></span><span><b>Connect Binance or OKX</b><small>Coming soon</small></span></div>
       </div>`;
 
 async function renderPortfolio() {
