@@ -50,7 +50,7 @@ begin
     order by upper(symbol), market_cap_rank asc nulls last, id
   )
   select b.id, r.px, r.vol from r join best b on b.sym = r.sym
-  where r.px > 0 and r.vol > 0 and r.px between b.price_usd * 0.5 and b.price_usd * 2;
+  where r.px > 0 and r.vol > 0;
   select count(*) into n_good from tmp_feed_good;
   with ins as (
     insert into private.feed_markets_test (coin_id, exchange, price_usd, volume_usd, updated_at)
@@ -156,6 +156,7 @@ begin
   on conflict (id) do update set symbol = excluded.symbol, volume_usd = excluded.volume_usd, exchanges = excluded.exchanges,
     price_med = excluded.price_med, mcap_own = excluded.mcap_own, mcap_now = excluded.mcap_now, volume_now = excluded.volume_now, updated_at = now();
   get diagnostics n = row_count;
+  delete from private.own_stats_test where updated_at < now() - interval '30 minutes';
   return n;
 end $$;
 revoke all on function public.feed_rollup_test() from public, anon, authenticated;
