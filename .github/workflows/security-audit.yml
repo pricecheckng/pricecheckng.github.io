@@ -139,26 +139,26 @@ jobs:
             snap() { curl -s -m 40 -u "service_role:$KEY" "https://$REF.supabase.co/customer/v1/privileged/metrics" | grep -E '^(node_vmstat_pswp(in|out)|node_vmstat_pgmajfault|node_disk_(read|written)_bytes_total|node_disk_(reads|writes)_completed_total)' ; }
             snap > /tmp/a.txt; date +%s > /tmp/ta; sleep 60; snap > /tmp/b.txt; date +%s > /tmp/tb
             python3 - <<'PY'
-import re
-dt=int(open('/tmp/tb').read())-int(open('/tmp/ta').read())
-def load(f):
-    d={}
-    for l in open(f):
-        m=re.match(r'^(\S+?)(\{[^}]*\})?\s+(\S+)$',l.strip())
-        if m: d[(m.group(1),m.group(2) or '')]=float(m.group(3))
-    return d
-a,b=load('/tmp/a.txt'),load('/tmp/b.txt')
-print("seconds between readings:",dt)
-tot={}
-for k in b:
-    if k in a:
-        name=k[0]
-        if name.startswith('node_disk') and ('nvme0n1' not in k[1] and 'vda' not in k[1] and 'sda' not in k[1]): continue
-        tot[name]=tot.get(name,0)+(b[k]-a[k])
-for n,v in sorted(tot.items()):
-    if n.endswith('bytes_total'): print(f"{n}: {v/dt/1048576:.3f} MB/s")
-    else: print(f"{n}: {v/dt:.2f} per second")
-PY
+            import re
+            dt=int(open('/tmp/tb').read())-int(open('/tmp/ta').read())
+            def load(f):
+                d={}
+                for l in open(f):
+                    m=re.match(r'^(\S+?)(\{[^}]*\})?\s+(\S+)$',l.strip())
+                    if m: d[(m.group(1),m.group(2) or '')]=float(m.group(3))
+                return d
+            a,b=load('/tmp/a.txt'),load('/tmp/b.txt')
+            print("seconds between readings:",dt)
+            tot={}
+            for k in b:
+                if k in a:
+                    name=k[0]
+                    if name.startswith('node_disk') and ('nvme0n1' not in k[1] and 'vda' not in k[1] and 'sda' not in k[1]): continue
+                    tot[name]=tot.get(name,0)+(b[k]-a[k])
+            for n,v in sorted(tot.items()):
+                if n.endswith('bytes_total'): print(f"{n}: {v/dt/1048576:.3f} MB/s")
+                else: print(f"{n}: {v/dt:.2f} per second")
+            PY
           fi
           if [ "$MODE" = "status" ]; then
             echo "## problems"; q "select exchange, last_status, pair_count from private.feed_exchanges where last_status is distinct from 'ok' order by 1"
