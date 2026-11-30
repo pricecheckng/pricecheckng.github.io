@@ -102,6 +102,13 @@ jobs:
             curl -s -m 40 -u "service_role:$KEY" "https://$REF.supabase.co/customer/v1/privileged/metrics" -o /tmp/m.txt; wc -c /tmp/m.txt; head -c 200 /tmp/m.txt | tr -d '\n' | cut -c1-200; echo
             grep -E "^(node_memory_(MemTotal|MemAvailable|MemFree|SwapTotal|SwapFree|Committed_AS|Cached|Buffers)_bytes|node_load(1|5|15)|pg_stat_database_numbackends|node_vmstat_pswp(in|out)|node_disk_io_time_seconds_total|node_cpu_seconds_total\{.*mode=\"(idle|iowait)\")" /tmp/m.txt | cut -c1-160 | head -40
           fi
+          if [ "$MODE" = "pgnet1" ]; then
+            echo "## ext"; q "select name, default_version, installed_version from pg_available_extensions where name in ('pg_net','http','pg_cron')"
+            for f in private.call_fast_alerts private.call_collect private.call_send_push; do
+              echo "## DEF $f"
+              q "select pg_get_functiondef(p.oid) d from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname||'.'||p.proname='$f' limit 1" > /tmp/d.json; python3 -c 'import json;r=json.load(open("/tmp/d.json"));print(r[0]["d"] if r else "none")' | sed 's/^ *//'
+            done
+          fi
           if [ "$MODE" = "status" ]; then
             echo "## problems"; q "select exchange, last_status, pair_count from private.feed_exchanges where last_status is distinct from 'ok' order by 1"
             echo "## counts"; q "select (select count(*) from private.feed_markets_test) test_rows, (select count(*) from private.own_markets where updated_at>now()-interval '40 minutes') live_rows, (select count(*) from private.feed_exchanges where last_status like 'ok%') ok_ex, (select count(*) from private.feed_exchanges) all_ex"
