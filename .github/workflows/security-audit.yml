@@ -47,6 +47,11 @@ jobs:
             echo "## cron last 40 runs, avg seconds per job"; q "select j.jobname, count(*) runs, round(avg(extract(epoch from (d.end_time-d.start_time)))::numeric,1) avg_s, round(max(extract(epoch from (d.end_time-d.start_time)))::numeric,1) max_s, sum((d.status<>'succeeded')::int) failed from cron.job_run_details d join cron.job j using(jobid) where d.start_time>now()-interval '60 minutes' group by 1 order by 3 desc"
             echo "## cache hit"; q "select round(100.0*sum(blks_hit)/nullif(sum(blks_hit+blks_read),0),2) hit_pct from pg_stat_database where datname=current_database()"
           fi
+          if [ "$MODE" = "wal" ]; then
+            q "select round((w.wal_bytes - b.wal_bytes::numeric)/1048576) mb_since_baseline, round(extract(epoch from now()-b.taken_at)/3600,1) hours, round(((w.wal_bytes - b.wal_bytes::numeric)/1048576)/(extract(epoch from now()-b.taken_at)/3600)) mb_per_hour from pg_stat_wal w, (select taken_at, wal_bytes from private.io_baseline limit 1) b"
+            q "select jobname, schedule, active from cron.job order by 1"
+            q "select j.jobname, d.status, left(d.return_message,90) m, to_char(d.start_time,'HH24:MI') t from cron.job_run_details d join cron.job j using(jobid) where d.status<>'succeeded' and d.start_time>now()-interval '6 hours' order by d.start_time desc limit 12"
+          fi
           if [ "$MODE" = "status" ]; then
             echo "## problems"; q "select exchange, last_status, pair_count from private.feed_exchanges where last_status is distinct from 'ok' order by 1"
             echo "## counts"; q "select (select count(*) from private.feed_markets_test) test_rows, (select count(*) from private.own_markets where updated_at>now()-interval '40 minutes') live_rows, (select count(*) from private.feed_exchanges where last_status like 'ok%') ok_ex, (select count(*) from private.feed_exchanges) all_ex"
