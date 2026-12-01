@@ -25,6 +25,9 @@ jobs:
           if [ "$MODE" = "sbset" ]; then
             curl -s -X PUT -H "Authorization: Bearer $T" -H "Content-Type: application/json" https://api.supabase.com/v1/projects/lbkpdepqymfjgmoouafv/config/database/postgres -d '{"shared_buffers":"64MB"}' | head -c 600; echo
           fi
+          if [ "$MODE" = "cronlist" ]; then
+            q "select j.jobid, j.jobname, j.schedule, left(regexp_replace(j.command,'\\s+',' ','g'),150) cmd, (select round(avg(extract(epoch from (d.end_time-d.start_time)))::numeric,2) from cron.job_run_details d where d.jobid=j.jobid and d.start_time>now()-interval '3 hours') avg_s, (select count(*) from cron.job_run_details d where d.jobid=j.jobid and d.start_time>now()-interval '3 hours') runs from cron.job j where j.active order by 6 desc nulls last"
+          fi
           if [ "$MODE" = "apply" ]; then echo "## apply"; q sql/feed-collector.sql; fi
           if [ "$MODE" = "probe" ]; then
             for ex in hashkey bitmart coinex buda foxbit; do
