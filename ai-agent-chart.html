@@ -886,7 +886,8 @@ function loadDrawings() { try { const m = JSON.parse(localStorage.getItem(DK) ||
 
 // ---------- live price ----------
 function liveState(on, txt) { $('live').classList.toggle('on', on); $('liveT').textContent = txt; }
-function stopLive() { clearTimeout(wsTimer); clearInterval(poll); poll = 0; if (ws) { ws.onclose = ws.onmessage = ws.onerror = null; try { ws.close(); } catch (_) {} ws = null; } }
+let exPing = 0, exWsOpen = false;
+function stopLive() { clearTimeout(wsTimer); clearInterval(poll); clearInterval(exPing); exPing = 0; exWsOpen = false; poll = 0; if (ws) { ws.onclose = ws.onmessage = ws.onerror = null; try { ws.close(); } catch (_) {} ws = null; } }
 function startLive(my, tries = 0) {
   stopLive();
   if (!isDirect()) return startExPoll(my);
@@ -906,6 +907,7 @@ function startExPoll(my) {
   const tick = async () => {
     if (document.hidden || my !== token) return;
     const withC = (n++ % 3) === 0;
+    if (exWsOpen && !withC) return;   // the WebSocket is giving the price, so skip the extra call
     try {
       const [cs, tk0] = await Promise.all([withC ? A.candles(sy, iv) : null, A.ticker(sy).catch(() => null)]); if (my !== token) return;
       if (cs && cs.length) { cs.slice(-2).forEach(k => chart.tick(k)); lastK = Object.assign({}, cs[cs.length - 1]); }
@@ -915,6 +917,31 @@ function startExPoll(my) {
     } catch (_) { if (my === token) liveState(false, 'offline'); }
   };
   poll = setInterval(tick, 5000);
+  // live prices over a WebSocket for OKX, Bybit and Gate spot; the polling above stays on as the backup
+  const cfg = mt === 'spot' && ({
+    okx: { u: 'wss://ws.okx.com:8443/ws/v5/public', sub: () => JSON.stringify({ op: 'subscribe', args: [{ channel: 'tickers', instId: sy + '-USDT' }] }), ping: () => 'ping', px: m => m && m.data && m.data[0] && m.data[0].last },
+    bybit: { u: 'wss://stream.bybit.com/v5/public/spot', sub: () => JSON.stringify({ op: 'subscribe', args: ['tickers.' + sy + 'USDT'] }), ping: () => JSON.stringify({ op: 'ping' }), px: m => m && m.data && m.data.lastPrice },
+    gate: { u: 'wss://api.gateio.ws/ws/v4/', sub: () => JSON.stringify({ time: Math.floor(Date.now() / 1000), channel: 'spot.tickers', event: 'subscribe', payload: [sy + '_USDT'] }), ping: () => JSON.stringify({ time: Math.floor(Date.now() / 1000), channel: 'spot.ping' }), px: m => m && m.event === 'update' && m.result && m.result.last }
+  })[exch];
+  if (!cfg || !window.WebSocket) return;
+  const open = (tries) => {
+    if (my !== token) return;
+    let w; try { w = new WebSocket(cfg.u); } catch (_) { return; }
+    ws = w;
+    const guard = setTimeout(() => { try { w.close(); } catch (_) {} }, 6000);
+    w.onopen = () => { clearTimeout(guard); exWsOpen = true; try { w.send(cfg.sub()); } catch (_) {} clearInterval(exPing); exPing = setInterval(() => { try { w.send(cfg.ping()); } catch (_) {} }, 20000); };
+    w.onmessage = ev => {
+      if (my !== token || typeof ev.data !== 'string' || ev.data[0] !== '{') return;
+      try {
+        const px = +cfg.px(JSON.parse(ev.data)); if (!(px > 0)) return;
+        if (lastK) { lastK = Object.assign({}, lastK, { c: px, h: Math.max(lastK.h, px), l: Math.min(lastK.l, px) }); chart.tick(lastK); }
+        setPrice(px); liveState(true, 'live');
+      } catch (_) {}
+    };
+    w.onclose = () => { clearTimeout(guard); exWsOpen = false; clearInterval(exPing); if (my !== token || ws !== w) return; if (tries < 4) wsTimer = setTimeout(() => open(tries + 1), 2000 * (tries + 1)); };
+    w.onerror = () => { try { w.close(); } catch (_) {} };
+  };
+  open(0);
 }
 function startPoll(my) {
   liveState(true, 'live');
