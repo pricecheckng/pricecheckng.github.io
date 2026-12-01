@@ -100,3 +100,5 @@ msg := msg || '; updated own ' || u1 || ' (prices refreshed ' || u3 || '), lcw '
 end if;
 return msg || ' | ' || r;
 end $function$;
+
+select cron.alter_job((select jobid from cron.job where jobname = 'own-rebuild'), schedule := '25,55 * * * *');

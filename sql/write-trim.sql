@@ -87,7 +87,7 @@ if p_apply then
 perform set_config('pc.own', '1', true);
 update public.coins c set volume_24h_usd = o.volume_usd, market_cap_usd = o.mcap_own, own_stats_at = now()
 from private.own_stats o where o.id = c.id and o.mcap_own > 0 and o.updated_at > now() - interval '30 minutes'
-and (c.market_cap_usd is distinct from o.mcap_own or c.volume_24h_usd is distinct from o.volume_usd or c.own_stats_at is null or c.own_stats_at < now() - interval '20 minutes');
+and (c.own_stats_at is null or c.own_stats_at < now() - interval '20 minutes' or abs(coalesce(c.volume_24h_usd, 0) - coalesce(o.volume_usd, 0)) > 0.1 * greatest(coalesce(o.volume_usd, 0), 1));
 get diagnostics u1 = row_count;
 update public.coins c set price_usd = o.price_med, price_ngn = case when ngn > 0 then o.price_med * ngn else c.price_ngn end, last_updated = now()
 from private.own_stats o where o.id = c.id and o.mcap_own > 0 and o.updated_at > now() - interval '30 minutes'
@@ -104,3 +104,6 @@ msg := msg || '; updated own ' || u1 || ' (prices refreshed ' || u3 || '), lcw '
 end if;
 return msg || ' | ' || r;
 end $function$;
+
+-- the 7-day chart lines only get a new saved point every 4 hours, so rebuild them every 2 hours instead of every 30 minutes
+select cron.alter_job((select jobid from cron.job where jobname = 'own-rebuild'), schedule := '25 */2 * * *');
