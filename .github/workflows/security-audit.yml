@@ -156,6 +156,11 @@ jobs:
               done
             done
           fi
+          if [ "$MODE" = "outage" ]; then
+            echo "## cron runs per hour (utc)"; q "select to_char(date_trunc('hour',start_time),'DD HH24') h, count(*) filter (where status='succeeded') ok, count(*) filter (where status='failed') failed, count(*) filter (where status not in ('succeeded','failed')) other from cron.job_run_details where start_time>now()-interval '10 hours' group by 1 order by 1"
+            echo "## failure messages"; q "select left(return_message,110) m, count(*), to_char(min(start_time),'DD HH24:MI') first, to_char(max(start_time),'DD HH24:MI') last from cron.job_run_details where status='failed' and start_time>now()-interval '10 hours' group by 1 order by 2 desc limit 8"
+            echo "## uptime"; q "select pg_postmaster_start_time() started, now()"
+          fi
           if [ "$MODE" = "apply" ]; then echo "## apply"; q sql/feed-collector.sql; fi
           if [ "$MODE" = "probe" ]; then
             for ex in hashkey bitmart coinex buda foxbit; do
