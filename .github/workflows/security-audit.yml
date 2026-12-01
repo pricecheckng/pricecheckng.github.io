@@ -161,6 +161,12 @@ jobs:
             echo "## failure messages"; q "select left(return_message,110) m, count(*), to_char(min(start_time),'DD HH24:MI') first, to_char(max(start_time),'DD HH24:MI') last from cron.job_run_details where status='failed' and start_time>now()-interval '10 hours' group by 1 order by 2 desc limit 8"
             echo "## uptime"; q "select pg_postmaster_start_time() started, now()"
           fi
+          if [ "$MODE" = "idxcheck" ]; then
+            echo "## price_points indexes"; q "select i.indexrelid::regclass idx, pg_size_pretty(pg_relation_size(i.indexrelid)) size, s.idx_scan scans, pg_get_indexdef(i.indexrelid) def from pg_index i join pg_stat_user_indexes s on s.indexrelid=i.indexrelid where i.indrelid='public.price_points'::regclass"
+            echo "## price_points rows and age"; q "select count(*) rows, min(ts) oldest, max(ts) newest from public.price_points"
+            echo "## cron log"; q "select count(*) rows, min(start_time) oldest from cron.job_run_details"
+            echo "## cron cleanup jobs"; q "select jobid, jobname, schedule, left(command,90) cmd from cron.job where command ilike '%job_run_details%' or command ilike '%price_points%'"
+          fi
           if [ "$MODE" = "apply" ]; then echo "## apply"; q sql/feed-collector.sql; fi
           if [ "$MODE" = "probe" ]; then
             for ex in hashkey bitmart coinex buda foxbit; do
