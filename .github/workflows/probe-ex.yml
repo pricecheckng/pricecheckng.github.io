@@ -1,0 +1,13 @@
+name: Probe exchange APIs (read-only)
+on:
+  workflow_dispatch:
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          for iv in 60m 4h 1d; do echo "mexc klines UBERONUSDT $iv: $(curl -s -m 20 "https://api.mexc.com/api/v3/klines?symbol=UBERONUSDT&interval=$iv&limit=3" | head -c 300)"; done
+          echo "mexc ticker UBERONUSDT: $(curl -s -m 20 "https://api.mexc.com/api/v3/ticker/24hr?symbol=UBERONUSDT" | head -c 300)"
+          echo "mexc exchangeInfo: $(curl -s -m 20 "https://api.mexc.com/api/v3/exchangeInfo?symbol=UBERONUSDT" | head -c 500)"
+          echo "mexc klines BTCUSDT 4h: $(curl -s -m 20 "https://api.mexc.com/api/v3/klines?symbol=BTCUSDT&interval=4h&limit=2" | head -c 200)"
