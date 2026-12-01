@@ -129,6 +129,12 @@ jobs:
             sleep 420
             echo "## s2"; q "select extract(epoch from now()) ts"; q "$SQ"
           fi
+          if [ "$MODE" = "coinspulse" ]; then
+            for i in $(seq 1 36); do
+              echo "PULSE $(date -u +%H:%M:%S) $(q "select n_tup_upd from pg_stat_user_tables where relid='public.coins'::regclass" | grep -o '[0-9]\{6,\}')"
+              sleep 18
+            done
+          fi
           if [ "$MODE" = "apply" ]; then echo "## apply"; q sql/feed-collector.sql; fi
           if [ "$MODE" = "probe" ]; then
             for ex in hashkey bitmart coinex buda foxbit; do
