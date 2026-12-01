@@ -89,6 +89,14 @@ jobs:
             echo "## dry run"; q "select private.sync_own_apply(false)"
             echo "## own_stats vs coins"; q "select s.symbol, s.id, round(s.price_med::numeric,6) own_wm, round(c.price_usd::numeric,6) coin_now, s.exchanges ex, round(s.volume_usd) vol from private.own_stats s join public.coins c on c.id=s.id where s.id in ('beldex','verified-emeralds','euler','aelf','bitcoin','ethereum','funfair','swarm-engine','strategy-pp-variable-xstock') order by s.symbol"
           fi
+          if [ "$MODE" = "pfapply" ]; then echo "## price fix"; q sql/price-fix.sql; fi
+          if [ "$MODE" = "pfrollback" ]; then echo "## price fix rollback"; q sql/price-fix-rollback.sql; fi
+          if [ "$MODE" = "pfcheck" ]; then
+            q "select id, price_usd, round(market_cap_usd) mcap, market_cap_rank rk, to_char(last_updated,'HH24:MI') lu from public.coins where id in ('funfair','swarm-engine','beldex','verified-emeralds','euler','aelf','bitcoin') order by id"
+            q "select jobname, schedule, active from cron.job where jobname in ('sync-exchanges','sync-own')"
+            q "select to_char(d.start_time,'HH24:MI') t, d.status, left(d.return_message,50) m from cron.job_run_details d join cron.job j on j.jobid=d.jobid where j.jobname='sync-own' order by d.start_time desc limit 4"
+            q "select count(*) filter (where last_updated > now() - interval '10 minutes') fresh10, count(*) filter (where last_updated > now() - interval '20 minutes') fresh20, count(*) n from public.coins where market_cap_rank <= 250"
+          fi
           if [ "$MODE" = "apply" ]; then echo "## apply"; q sql/feed-collector.sql; fi
           if [ "$MODE" = "probe" ]; then
             for ex in hashkey bitmart coinex buda foxbit; do
