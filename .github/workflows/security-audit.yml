@@ -148,6 +148,14 @@ jobs:
               q "select extensions.http_set_curlopt('CURLOPT_TIMEOUT','60'); select r.status, round(extract(epoch from clock_timestamp()-now())::numeric,1) secs_since_txn_start, left(regexp_replace(r.content,'\\\\s+',' ','g'),260) body from (select (extensions.http(('POST','https://generativelanguage.googleapis.com/v1beta/models/$m:generateContent?key='||(select decrypted_secret from vault.decrypted_secrets where name='gemini_api_key'), array[]::extensions.http_header[], 'application/json', '{\"contents\":[{\"parts\":[{\"text\":\"Say OK in one word.\"}]}]}')::extensions.http_request)).*) r"
             done
           fi
+          if [ "$MODE" = "gemspeed" ]; then
+            for m in gemini-3.5-flash gemini-3.1-flash-lite gemini-flash-latest gemini-3.8-flash; do
+              for cfg in '' ',\"generationConfig\":{\"thinkingConfig\":{\"thinkingLevel\":\"low\"}}' ',\"generationConfig\":{\"thinkingConfig\":{\"thinkingBudget\":0}}'; do
+                echo "## $m cfg=[$cfg]"
+                q "select extensions.http_set_curlopt('CURLOPT_TIMEOUT','60'); select r.status, round(extract(epoch from clock_timestamp()-now())::numeric,1) secs, left(regexp_replace(r.content,'\\\\s+',' ','g'),140) body from (select (extensions.http(('POST','https://generativelanguage.googleapis.com/v1beta/models/$m:generateContent?key='||(select decrypted_secret from vault.decrypted_secrets where name='gemini_api_key'), array[]::extensions.http_header[], 'application/json', '{\"contents\":[{\"parts\":[{\"text\":\"In three short sentences, explain what RSI is for a crypto trader.\"}]}]$cfg}')::extensions.http_request)).*) r"
+              done
+            done
+          fi
           if [ "$MODE" = "apply" ]; then echo "## apply"; q sql/feed-collector.sql; fi
           if [ "$MODE" = "probe" ]; then
             for ex in hashkey bitmart coinex buda foxbit; do
