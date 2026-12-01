@@ -48,6 +48,7 @@ jobs:
             q "select r.id, r.status_code, r.error_msg, to_char(r.created,'HH24:MI:SS') c, left(r.content,160) body from net._http_response r where r.content like '%batch%' order by r.id desc limit 3"
             q "select count(*) filter (where sparkline is not null) with_spark, count(*) total from public.coins where market_cap_rank <= 300"
           fi
+          if [ "$MODE" = "sparksold" ]; then q "select private.sync_sparklines_binance(false, 0)"; fi
           if [ "$MODE" = "apply" ]; then echo "## apply"; q sql/feed-collector.sql; fi
           if [ "$MODE" = "probe" ]; then
             for ex in hashkey bitmart coinex buda foxbit; do
