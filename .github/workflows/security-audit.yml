@@ -117,6 +117,12 @@ jobs:
             sleep 540
             echo "## t2"; q "select extract(epoch from now()) ts, pg_current_wal_lsn()::text lsn"; q "$TQ"
           fi
+          if [ "$MODE" = "trimapply" ]; then echo "## trim apply"; q sql/write-trim.sql; fi
+          if [ "$MODE" = "trimrollback" ]; then echo "## trim rollback"; q sql/write-trim-rollback.sql; fi
+          if [ "$MODE" = "trimtest" ]; then
+            echo "## run it"; q "select private.sync_own_apply(true)"
+            q "select to_char(d.start_time,'HH24:MI:SS') t, d.status, round(extract(epoch from (d.end_time-d.start_time))::numeric,1) s, left(d.return_message,200) m from cron.job_run_details d join cron.job j on j.jobid=d.jobid where j.jobname='sync-own' order by d.start_time desc limit 4"
+          fi
           if [ "$MODE" = "apply" ]; then echo "## apply"; q sql/feed-collector.sql; fi
           if [ "$MODE" = "probe" ]; then
             for ex in hashkey bitmart coinex buda foxbit; do
