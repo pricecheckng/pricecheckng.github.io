@@ -38,11 +38,12 @@ Deno.serve(async (req) => {
   const { data: bt, error } = await sb.rpc("feed_p2p_batch", { p_batch: Number.isInteger(body?.batch) ? body.batch : null, p_apply: apply });
   if (error) return Response.json({ ok: false, err: error.message }, { status: 500 });
   const cur: string[] = bt?.currencies || [];
-  const out = await Promise.all(cur.map(async (c) => {
+  const out: string[] = [];
+  for (const c of cur) {
     const rows = await forCurrency(c);
     const { data, error: e2 } = await sb.rpc("feed_p2p_apply", { p_cur: c, p_rows: rows, p_apply: apply });
     const by: Record<string, number> = {}; for (const r of rows) by[r[0]] = (by[r[0]] || 0) + 1;
-    return e2 ? c + ":ERR " + e2.message : `${c}:${data}(${JSON.stringify(by)})`;
-  }));
+    out.push(e2 ? c + ":ERR " + e2.message : `${c}:${data}(${JSON.stringify(by)})`);
+  }
   return Response.json({ ok: true, batch: bt?.batch, of: bt?.nb, apply, result: out });
 });
