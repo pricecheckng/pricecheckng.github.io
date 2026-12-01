@@ -37,6 +37,17 @@ jobs:
             echo "## cron runs"; q "select to_char(d.start_time,'HH24:MI:SS') t, d.status, round(extract(epoch from (d.end_time-d.start_time))::numeric,2) s, left(d.return_message,60) m from cron.job_run_details d where d.jobid=4 order by d.start_time desc limit 5"
             echo "## responses"; q "select r.id, r.status_code, r.error_msg, to_char(r.created,'HH24:MI:SS') c, left(r.content,80) body from net._http_response r where r.content like '%push%' or r.content like '%sent%' order by r.id desc limit 5"
           fi
+          if [ "$MODE" = "sparksapply" ]; then echo "## sparks apply"; q sql/sparks.sql; fi
+          if [ "$MODE" = "sparkstest" ]; then
+            q "select extensions.http_set_curlopt('CURLOPT_TIMEOUT','60'); select (extensions.http(('POST','https://lbkpdepqymfjgmoouafv.supabase.co/functions/v1/pcn-sparks', array[extensions.http_header('x-cron-secret',(select decrypted_secret from vault.decrypted_secrets where name='push_cron_secret'))], 'application/json', '{\"apply\":false,\"batch\":0}')::extensions.http_request)).content"
+          fi
+          if [ "$MODE" = "sparksswitch" ]; then q sql/sparks-switch.sql; fi
+          if [ "$MODE" = "sparksrollback" ]; then q sql/sparks-rollback.sql; fi
+          if [ "$MODE" = "sparkscheck" ]; then
+            q "select to_char(d.start_time,'HH24:MI:SS') t, d.status, left(d.return_message,60) m from cron.job_run_details d where d.jobid=40 order by d.start_time desc limit 3"
+            q "select r.id, r.status_code, r.error_msg, to_char(r.created,'HH24:MI:SS') c, left(r.content,160) body from net._http_response r where r.content like '%batch%' order by r.id desc limit 3"
+            q "select count(*) filter (where sparkline is not null) with_spark, count(*) total from public.coins where market_cap_rank <= 300"
+          fi
           if [ "$MODE" = "apply" ]; then echo "## apply"; q sql/feed-collector.sql; fi
           if [ "$MODE" = "probe" ]; then
             for ex in hashkey bitmart coinex buda foxbit; do
