@@ -18,6 +18,13 @@ jobs:
           MODE: ${{ github.event.inputs.mode }}
         run: |
           q() { python3 -c 'import json,sys;print(json.dumps({"query":open(sys.argv[1]).read() if sys.argv[1].endswith(".sql") else sys.argv[1]}))' "$1" > /tmp/b.json; curl -s -X POST -H "Authorization: Bearer $T" -H "Content-Type: application/json" https://api.supabase.com/v1/projects/lbkpdepqymfjgmoouafv/database/query -d @/tmp/b.json; echo; }
+          if [ "$MODE" = "sbget" ]; then
+            q "select name, setting, unit from pg_settings where name in ('shared_buffers','work_mem','max_connections','effective_cache_size','maintenance_work_mem')"
+            curl -s -H "Authorization: Bearer $T" https://api.supabase.com/v1/projects/lbkpdepqymfjgmoouafv/config/database/postgres | head -c 800; echo
+          fi
+          if [ "$MODE" = "sbset" ]; then
+            curl -s -X PUT -H "Authorization: Bearer $T" -H "Content-Type: application/json" https://api.supabase.com/v1/projects/lbkpdepqymfjgmoouafv/config/database/postgres -d '{"shared_buffers":"64MB"}' | head -c 600; echo
+          fi
           if [ "$MODE" = "apply" ]; then echo "## apply"; q sql/feed-collector.sql; fi
           if [ "$MODE" = "probe" ]; then
             for ex in hashkey bitmart coinex buda foxbit; do
