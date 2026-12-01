@@ -98,7 +98,7 @@ jobs:
             q "select count(*) filter (where last_updated > now() - interval '10 minutes') fresh10, count(*) filter (where last_updated > now() - interval '20 minutes') fresh20, count(*) n from public.coins where market_cap_rank <= 250"
           fi
           if [ "$MODE" = "trigdiag" ]; then
-            q "select t.tgname, t.tgenabled, p.proname, left(regexp_replace(pg_get_functiondef(p.oid),'\\\\s+',' ','g'),900) def from pg_trigger t join pg_proc p on p.oid=t.tgfoid where t.tgrelid='public.coins'::regclass and not t.tgisinternal"
+            q "select t.tgname, t.tgenabled, p.proname, pg_get_functiondef(p.oid) def from pg_trigger t join pg_proc p on p.oid=t.tgfoid where t.tgrelid='public.coins'::regclass and not t.tgisinternal and p.proname in ('guard_price')"
           fi
           if [ "$MODE" = "apply" ]; then echo "## apply"; q sql/feed-collector.sql; fi
           if [ "$MODE" = "probe" ]; then
