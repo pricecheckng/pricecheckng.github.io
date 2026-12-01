@@ -467,7 +467,7 @@ const TFN = { '15m': '15m', '1h': '1h', '4h': '4h', '1d': '1D', '1w': '1W' };
 const syncTf = () => { document.querySelectorAll('#tfMenu .tf').forEach(b => b.classList.toggle('on', b.dataset.i === interval)); $('tfTxt').textContent = TFN[interval]; };
 syncTf();
 
-function fail(t) { const m = $('msg'); m.textContent = t; m.style.display = 'flex'; }
+function fail(t) { const m = $('msg'); m.textContent = t; m.style.display = 'flex'; if (!/^Loading/.test(t)) { try { $('px').textContent = '—'; $('px2').textContent = '—'; $('chg').textContent = ''; $('ebar').textContent = ''; ['h24','l24','vb','vu'].forEach(i => { $(i).textContent = '—'; }); prevP = null; } catch (_) {} } }
 const icoOk = {}, icoBad = new Set();
 /* ---- TradFi: stocks, ETFs, metals/commodities, indices, forex listed on crypto exchanges ---- */
 const TF = {};
@@ -927,7 +927,7 @@ function startPoll(my) {
 document.addEventListener('visibilitychange', () => { if (!document.hidden && source === 'binance' && !ws && !poll) startLive(token); });
 
 // ---------- load ----------
-async function load() {
+async function load(retry) {
   const my = ++token; stopLive(); liveState(false, 'connecting'); fail('Loading chart…'); setPair();
   if (!isDirect()) {
     try {
@@ -942,7 +942,7 @@ async function load() {
       source = exch; dayOpen = tk.open || null; setPair();
       $('px').classList.remove('hv'); setPrice(tk.last || cs[cs.length - 1].c); paint24(tk.high, tk.low, tk.vol, tk.qvol);
       $('msg').style.display = 'none'; startLive(my);
-    } catch (e) { try { console.warn('exchange load', e); } catch (_) {} if (my === token) { const m = String((e && e.message) || ''); fail(m === 'no candles' ? 'No trades yet on ' + LBL() + '. Pick another contract.' : /timeout|Failed to fetch|failed/i.test(m) ? EXN[exch] + ' cannot be reached from your network right now. Try Binance, Bybit, Gate, Bitget or Aster.' : 'Could not load ' + LBL() + ' on ' + EXN[exch] + '. Pick another pair and try again.' + (m ? ' (' + m.slice(0, 60) + ')' : '')); } }
+    } catch (e) { try { console.warn('exchange load', e); } catch (_) {} if (my === token && !retry && !/no candles/.test(String((e && e.message) || ''))) { fail('Loading chart…'); setTimeout(() => { if (my === token) load(true); }, 1200); return; } if (my === token) { const m = String((e && e.message) || ''); fail(m === 'no candles' ? 'No trades yet on ' + LBL() + '. Pick another contract.' : /timeout|Failed to fetch|failed/i.test(m) ? EXN[exch] + ' cannot be reached from your network right now. Try Binance, Bybit, Gate, Bitget or Aster.' : 'Could not load ' + LBL() + ' on ' + EXN[exch] + '. Pick another pair and try again.' + (m ? ' (' + m.slice(0, 60) + ')' : '')); } }
     return;
   }
   try {
