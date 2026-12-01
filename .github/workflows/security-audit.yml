@@ -140,7 +140,7 @@ jobs:
             echo "## ai_settings"; q "select key, left(value::text, 160) v from public.ai_settings order by key"
             echo "## function logs"
             SQL="select cast(timestamp as string) ts, event_message from function_logs where event_message not like '%booted%' and event_message not like '%shutdown%' order by timestamp desc limit 40"
-            curl -s -G -H "Authorization: Bearer $T" "https://api.supabase.com/v1/projects/lbkpdepqymfjgmoouafv/analytics/endpoints/logs.all" --data-urlencode "sql=$SQL" --data-urlencode "iso_timestamp_start=$(date -u -d '4 hours ago' +%Y-%m-%dT%H:%M:%SZ)" --data-urlencode "iso_timestamp_end=$(date -u +%Y-%m-%dT%H:%M:%SZ)" | head -c 6000; echo
+            curl -s -G -H "Authorization: Bearer $T" "https://api.supabase.com/v1/projects/lbkpdepqymfjgmoouafv/analytics/endpoints/logs" --data-urlencode "sql=$SQL" --data-urlencode "iso_timestamp_start=$(date -u -d '4 hours ago' +%Y-%m-%dT%H:%M:%SZ)" --data-urlencode "iso_timestamp_end=$(date -u +%Y-%m-%dT%H:%M:%SZ)" | head -c 6000; echo
           fi
           if [ "$MODE" = "apply" ]; then echo "## apply"; q sql/feed-collector.sql; fi
           if [ "$MODE" = "probe" ]; then
