@@ -111,6 +111,12 @@ jobs:
             q "select to_char(date_trunc('hour', last_updated),'MM-DD HH24') hr, count(*) n from public.coins where last_updated > now() - interval '3 hours' group by 1 order by 1"
             q "select (select count(*) from public.coins where last_updated > now() - interval '3 minutes') fresh3, (select count(*) from public.coins where last_updated > now() - interval '10 minutes') fresh10, (select count(*) from public.coins where last_updated > now() - interval '60 minutes') fresh60, (select count(*) from public.coins where last_updated > now() - interval '24 hours') fresh24h"
           fi
+          if [ "$MODE" = "tablerate" ]; then
+            T="select relname, n_tup_upd upd, n_tup_hot_upd hot, n_tup_ins ins, n_tup_del del from pg_stat_user_tables where schemaname in ('public','private') and (n_tup_upd > 100000 or n_tup_ins > 100000)"
+            echo "## t1"; q "select extract(epoch from now()) ts, pg_current_wal_lsn()::text lsn"; q "$T"
+            sleep 540
+            echo "## t2"; q "select extract(epoch from now()) ts, pg_current_wal_lsn()::text lsn"; q "$T"
+          fi
           if [ "$MODE" = "apply" ]; then echo "## apply"; q sql/feed-collector.sql; fi
           if [ "$MODE" = "probe" ]; then
             for ex in hashkey bitmart coinex buda foxbit; do
