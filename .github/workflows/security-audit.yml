@@ -49,6 +49,18 @@ jobs:
             q "select count(*) filter (where sparkline is not null) with_spark, count(*) total from public.coins where market_cap_rank <= 300"
           fi
           if [ "$MODE" = "sparksold" ]; then q "select private.sync_sparklines_binance(false, 0)"; fi
+          if [ "$MODE" = "p2papply" ]; then echo "## p2p apply"; q sql/p2p-world.sql; fi
+          if [ "$MODE" = "p2ptest" ]; then
+            q "select extensions.http_set_curlopt('CURLOPT_TIMEOUT','90'); select (extensions.http(('POST','https://lbkpdepqymfjgmoouafv.supabase.co/functions/v1/pcn-p2p', array[extensions.http_header('x-cron-secret',(select decrypted_secret from vault.decrypted_secrets where name='push_cron_secret'))], 'application/json', '{\"apply\":false,\"batch\":0}')::extensions.http_request)).content"
+            q "select private.sync_p2p_world(false, 0)"
+          fi
+          if [ "$MODE" = "p2pswitch" ]; then q sql/p2p-world-switch.sql; fi
+          if [ "$MODE" = "p2prollback" ]; then q sql/p2p-world-rollback.sql; fi
+          if [ "$MODE" = "p2pcheck" ]; then
+            q "select to_char(d.start_time,'HH24:MI:SS') t, d.status, left(d.return_message,60) m from cron.job_run_details d where d.jobid=212 order by d.start_time desc limit 3"
+            q "select r.id, r.status_code, r.error_msg, to_char(r.created,'HH24:MI:SS') c, left(r.content,300) body from net._http_response r where r.content like '%result%' order by r.id desc limit 2"
+            q "select count(*) rows, count(distinct currency) cur, to_char(max(updated_at),'HH24:MI') last from public.p2p_world"
+          fi
           if [ "$MODE" = "apply" ]; then echo "## apply"; q sql/feed-collector.sql; fi
           if [ "$MODE" = "probe" ]; then
             for ex in hashkey bitmart coinex buda foxbit; do
