@@ -29,7 +29,7 @@ jobs:
             q "select j.jobid, j.jobname, j.schedule, left(regexp_replace(j.command,'\\s+',' ','g'),150) cmd, (select round(avg(extract(epoch from (d.end_time-d.start_time)))::numeric,2) from cron.job_run_details d where d.jobid=j.jobid and d.start_time>now()-interval '3 hours') avg_s, (select count(*) from cron.job_run_details d where d.jobid=j.jobid and d.start_time>now()-interval '3 hours') runs from cron.job j where j.active order by 6 desc nulls last"
           fi
           if [ "$MODE" = "fdef" ]; then
-            q "select p.proname, pg_get_functiondef(p.oid) d from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='private' and p.proname in ('sync_p2p_world')"
+            q "select p.proname, pg_get_functiondef(p.oid) d from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='private' and p.proname in ('sync_spreads')"
           fi
           if [ "$MODE" = "pushapply" ]; then echo "## push apply"; q sql/pgnet-push.sql; fi
           if [ "$MODE" = "pushrollback" ]; then echo "## push rollback"; q sql/pgnet-push-rollback.sql; fi
