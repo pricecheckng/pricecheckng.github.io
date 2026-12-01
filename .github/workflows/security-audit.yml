@@ -100,6 +100,17 @@ jobs:
           if [ "$MODE" = "trigdiag" ]; then
             q "select t.tgname, t.tgenabled, p.proname, pg_get_functiondef(p.oid) def from pg_trigger t join pg_proc p on p.oid=t.tgfoid where t.tgrelid='public.coins'::regclass and not t.tgisinternal and p.proname in ('guard_price')"
           fi
+          if [ "$MODE" = "coinsstat" ]; then
+            S="select (select n_tup_upd from pg_stat_user_tables where relid='public.coins'::regclass) upd, (select n_tup_hot_upd from pg_stat_user_tables where relid='public.coins'::regclass) hot, (select n_dead_tup from pg_stat_user_tables where relid='public.coins'::regclass) dead, pg_current_wal_lsn()::text lsn, extract(epoch from now()) ts"
+            echo "## sample 1"; q "$S"
+            sleep 240
+            echo "## sample 2"; q "$S"
+            echo "## wal delta (bytes) and per-table writes"
+            q "select pg_size_pretty(pg_total_relation_size('public.coins')) coins_total, pg_size_pretty(pg_relation_size('public.coins')) coins_heap, (select count(*) from public.coins) rows, (select count(*) from public.coins where market_cap_rank <= 300) top300"
+            q "select relname, n_tup_upd, n_tup_hot_upd, n_tup_ins, n_tup_del from pg_stat_user_tables where schemaname in ('public','private') order by n_tup_upd desc limit 8"
+            q "select to_char(date_trunc('hour', last_updated),'MM-DD HH24') hr, count(*) n from public.coins where last_updated > now() - interval '3 hours' group by 1 order by 1"
+            q "select (select count(*) from public.coins where last_updated > now() - interval '3 minutes') fresh3, (select count(*) from public.coins where last_updated > now() - interval '10 minutes') fresh10, (select count(*) from public.coins where last_updated > now() - interval '60 minutes') fresh60, (select count(*) from public.coins where last_updated > now() - interval '24 hours') fresh24h"
+          fi
           if [ "$MODE" = "apply" ]; then echo "## apply"; q sql/feed-collector.sql; fi
           if [ "$MODE" = "probe" ]; then
             for ex in hashkey bitmart coinex buda foxbit; do
