@@ -142,6 +142,12 @@ jobs:
             SQL="select cast(timestamp as string) ts, event_message from function_edge_logs where event_message like '%pcn-chat2%' order by timestamp desc limit 40"
             curl -s -G -H "Authorization: Bearer $T" "https://api.supabase.com/v1/projects/lbkpdepqymfjgmoouafv/analytics/endpoints/logs" --data-urlencode "sql=$SQL" --data-urlencode "iso_timestamp_start=$(date -u -d '4 hours ago' +%Y-%m-%dT%H:%M:%SZ)" --data-urlencode "iso_timestamp_end=$(date -u +%Y-%m-%dT%H:%M:%SZ)" | head -c 6000; echo
           fi
+          if [ "$MODE" = "gemtest" ]; then
+            for m in gemini-3.5-flash gemini-3.1-flash-lite gemini-flash-latest gemini-3.8-flash gemini-2.5-flash; do
+              echo "## $m"
+              q "select extensions.http_set_curlopt('CURLOPT_TIMEOUT','60'); select r.status, round(extract(epoch from clock_timestamp()-now())::numeric,1) secs_since_txn_start, left(regexp_replace(r.content,'\\\\s+',' ','g'),260) body from (select (extensions.http(('POST','https://generativelanguage.googleapis.com/v1beta/models/$m:generateContent?key='||(select decrypted_secret from vault.decrypted_secrets where name='gemini_api_key'), array[]::extensions.http_header[], 'application/json', '{\"contents\":[{\"parts\":[{\"text\":\"Say OK in one word.\"}]}]}')::extensions.http_request)).*) r"
+            done
+          fi
           if [ "$MODE" = "apply" ]; then echo "## apply"; q sql/feed-collector.sql; fi
           if [ "$MODE" = "probe" ]; then
             for ex in hashkey bitmart coinex buda foxbit; do
