@@ -61,6 +61,20 @@ jobs:
             q "select r.id, r.status_code, r.error_msg, to_char(r.created,'HH24:MI:SS') c, left(r.content,300) body from net._http_response r where r.content like '%result%' order by r.id desc limit 2"
             q "select count(*) rows, count(distinct currency) cur, to_char(max(updated_at),'HH24:MI') last from public.p2p_world"
           fi
+          if [ "$MODE" = "spapply" ]; then echo "## spreads apply"; q sql/spreads.sql; fi
+          if [ "$MODE" = "sptest" ]; then
+            for g in 0 1 2; do
+              q "select extensions.http_set_curlopt('CURLOPT_TIMEOUT','90'); select (extensions.http(('POST','https://lbkpdepqymfjgmoouafv.supabase.co/functions/v1/pcn-spreads', array[extensions.http_header('x-cron-secret',(select decrypted_secret from vault.decrypted_secrets where name='push_cron_secret'))], 'application/json', '{\"apply\":false,\"group\":'||$g||'}')::extensions.http_request)).content"
+            done
+          fi
+          if [ "$MODE" = "spold" ]; then q "select private.sync_spreads()"; fi
+          if [ "$MODE" = "spswitch" ]; then q sql/spreads-switch.sql; fi
+          if [ "$MODE" = "sprollback" ]; then q sql/spreads-rollback.sql; fi
+          if [ "$MODE" = "spcheck" ]; then
+            q "select to_char(d.start_time,'HH24:MI:SS') t, d.status, left(d.return_message,60) m from cron.job_run_details d where d.jobid=64 order by d.start_time desc limit 3"
+            q "select r.id, r.status_code, to_char(r.created,'HH24:MI:SS') c, left(r.content,400) body from net._http_response r where r.content like '%valid_rows%' order by r.id desc limit 3"
+            q "select count(*) filter (where spread_pct is not null) with_spread, count(*) total from private.own_markets"
+          fi
           if [ "$MODE" = "apply" ]; then echo "## apply"; q sql/feed-collector.sql; fi
           if [ "$MODE" = "probe" ]; then
             for ex in hashkey bitmart coinex buda foxbit; do
