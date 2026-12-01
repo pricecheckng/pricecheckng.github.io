@@ -97,6 +97,9 @@ jobs:
             q "select to_char(d.start_time,'HH24:MI') t, d.status, left(d.return_message,50) m from cron.job_run_details d join cron.job j on j.jobid=d.jobid where j.jobname='sync-own' order by d.start_time desc limit 4"
             q "select count(*) filter (where last_updated > now() - interval '10 minutes') fresh10, count(*) filter (where last_updated > now() - interval '20 minutes') fresh20, count(*) n from public.coins where market_cap_rank <= 250"
           fi
+          if [ "$MODE" = "trigdiag" ]; then
+            q "select t.tgname, t.tgenabled, p.proname, left(regexp_replace(pg_get_functiondef(p.oid),'\\\\s+',' ','g'),900) def from pg_trigger t join pg_proc p on p.oid=t.tgfoid where t.tgrelid='public.coins'::regclass and not t.tgisinternal"
+          fi
           if [ "$MODE" = "apply" ]; then echo "## apply"; q sql/feed-collector.sql; fi
           if [ "$MODE" = "probe" ]; then
             for ex in hashkey bitmart coinex buda foxbit; do
