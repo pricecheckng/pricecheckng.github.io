@@ -135,6 +135,7 @@ jobs:
               sleep 18
             done
           fi
+          if [ "$MODE" = "walmark" ]; then q "select extract(epoch from now())::bigint ts, pg_current_wal_lsn()::text lsn"; fi
           if [ "$MODE" = "apply" ]; then echo "## apply"; q sql/feed-collector.sql; fi
           if [ "$MODE" = "probe" ]; then
             for ex in hashkey bitmart coinex buda foxbit; do
