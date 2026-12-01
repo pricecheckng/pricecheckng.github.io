@@ -12,7 +12,7 @@ jobs:
       - run: |
           cat > p.js <<'JS'
           const T = [
-            ['okx','wss://ws.okx.com:8443/ws/v5/public',JSON.stringify({op:'subscribe',args:[{channel:'tickers',instId:'BTC-USDT'}]})],
+            ['okx','wss://ws.okx.com/ws/v5/public',JSON.stringify({op:'subscribe',args:[{channel:'tickers',instId:'BTC-USDT'}]})],
             ['bybit','wss://stream.bybit.com/v5/public/spot',JSON.stringify({op:'subscribe',args:['tickers.BTCUSDT']})],
             ['gate','wss://api.gateio.ws/ws/v4/',JSON.stringify({time:Math.floor(Date.now()/1000),channel:'spot.tickers',event:'subscribe',payload:['BTC_USDT']})]
           ];
