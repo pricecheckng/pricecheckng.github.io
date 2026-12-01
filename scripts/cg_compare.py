@@ -10,11 +10,12 @@ def get(url, h=None):
         except urllib.error.HTTPError as e:
             if e.code == 429 and i < 3: time.sleep(40); continue
             raise
-ours = get(f"{URL}/rest/v1/coins?select=id,symbol,price_usd,change_24h_pct,last_updated,market_cap_rank&market_cap_rank=lte.250&order=market_cap_rank.asc&limit=250", {"apikey": KEY, "Authorization": "Bearer " + KEY})
+ours = get(f"{URL}/rest/v1/coins?select=id,symbol,price_usd,change_24h_pct,last_updated,market_cap_rank&market_cap_rank=lte.750&order=market_cap_rank.asc&limit=1000", {"apikey": KEY, "Authorization": "Bearer " + KEY})
 cg = {}
-for page in (1,):
+for page in (1, 2, 3):
     for c in get(f"https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=250&page={page}&price_change_percentage=24h"):
         cg[c["id"]] = c
+    time.sleep(15)
 now = datetime.datetime.now(datetime.timezone.utc)
 rows = []
 for o in ours:
@@ -28,12 +29,12 @@ print(f"coins compared: {len(rows)} of {len(ours)} (ours) / {len(cg)} (CoinGecko
 ds = [r[5] for r in rows]; ab = [abs(x) for x in ds]
 print(f"price difference ours vs CoinGecko: mean {statistics.mean(ds):+.3f}%  median {statistics.median(ds):+.3f}%  mean abs {statistics.mean(ab):.3f}%")
 print(f"ours HIGHER: {sum(1 for x in ds if x > 0.05)}   ours LOWER: {sum(1 for x in ds if x < -0.05)}   within 0.05%: {sum(1 for x in ds if abs(x) <= 0.05)}")
-for lim in (0.2, 0.5, 1, 2, 5):
+for lim in (0.2, 0.5, 1, 2, 5, 20):
     print(f"  off by more than {lim}%: {sum(1 for x in ab if x > lim)}")
 ages = [r[6] for r in rows if r[6] is not None]
 print(f"our data age (minutes): median {statistics.median(ages):.1f}  p90 {sorted(ages)[int(len(ages)*.9)]:.1f}  older than 10 min: {sum(1 for a in ages if a > 10)}")
 chs = [abs(r[7]) for r in rows if r[7] is not None]
 if chs: print(f"24h change difference (percentage points): median {statistics.median(chs):.2f}  over 2 pts: {sum(1 for x in chs if x > 2)}")
 print("\nbiggest differences (rank symbol ours coingecko diff% age_min):")
-for r in sorted(rows, key=lambda r: -abs(r[5]))[:15]:
+for r in sorted(rows, key=lambda r: -abs(r[5]))[:40]:
     print(f"{r[0]:>4} {r[2].upper():<8} {r[3]:<14.8g} {r[4]:<14.8g} {r[5]:+7.2f}% {('%.0f' % r[6]) if r[6] is not None else '-':>5}")
