@@ -1,5 +1,5 @@
 -- one-time correction of two coins that were stuck on another token's price (FunFair/FUNToken and SWARM ENGINE),
--- then retire the old 7-exchange price job and refresh prices every 10 minutes from the 44-exchange feed
+-- then retire the old 7-exchange price job and refresh prices every 5 minutes from the 44-exchange feed
 do $$
 declare ngn numeric; i int;
 begin
@@ -14,4 +14,4 @@ begin
   delete from private.own_markets where coin_id in ('funfair', 'swarm-engine');
 end $$;
 select cron.alter_job((select jobid from cron.job where jobname = 'sync-exchanges'), active := false);
-select cron.alter_job((select jobid from cron.job where jobname = 'sync-own'), schedule := '*/10 * * * *');
+select cron.alter_job((select jobid from cron.job where jobname = 'sync-own'), schedule := '*/5 * * * *');
