@@ -123,6 +123,12 @@ jobs:
             echo "## run it"; q "select private.sync_own_apply(true)"
             q "select to_char(d.start_time,'HH24:MI:SS') t, d.status, round(extract(epoch from (d.end_time-d.start_time))::numeric,1) s, left(d.return_message,200) m from cron.job_run_details d join cron.job j on j.jobid=d.jobid where j.jobname='sync-own' order by d.start_time desc limit 4"
           fi
+          if [ "$MODE" = "stmts" ]; then
+            SQ="select queryid::text qid, left(regexp_replace(query,'\\\\s+',' ','g'),110) qtext, calls, rows from pg_stat_statements where (query ilike 'update%coins%' or query ilike 'update public.coins%' or query ilike '%update public.coins%') and calls > 0"
+            echo "## s1"; q "select extract(epoch from now()) ts"; q "$SQ"
+            sleep 420
+            echo "## s2"; q "select extract(epoch from now()) ts"; q "$SQ"
+          fi
           if [ "$MODE" = "apply" ]; then echo "## apply"; q sql/feed-collector.sql; fi
           if [ "$MODE" = "probe" ]; then
             for ex in hashkey bitmart coinex buda foxbit; do
