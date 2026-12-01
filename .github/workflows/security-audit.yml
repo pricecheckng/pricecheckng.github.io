@@ -31,6 +31,12 @@ jobs:
           if [ "$MODE" = "fdef" ]; then
             q "select p.proname, pg_get_functiondef(p.oid) d from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='private' and p.proname in ('call_send_push','call_fast_alerts')"
           fi
+          if [ "$MODE" = "pushapply" ]; then echo "## push apply"; q sql/pgnet-push.sql; fi
+          if [ "$MODE" = "pushrollback" ]; then echo "## push rollback"; q sql/pgnet-push-rollback.sql; fi
+          if [ "$MODE" = "pushcheck" ]; then
+            echo "## cron runs"; q "select to_char(d.start_time,'HH24:MI:SS') t, d.status, round(extract(epoch from (d.end_time-d.start_time))::numeric,2) s, left(d.return_message,60) m from cron.job_run_details d where d.jobid=4 order by d.start_time desc limit 5"
+            echo "## responses"; q "select r.id, r.status_code, r.error_msg, to_char(r.created,'HH24:MI:SS') c, left(r.content,80) body from net._http_response r where r.content like '%push%' or r.content like '%sent%' order by r.id desc limit 5"
+          fi
           if [ "$MODE" = "apply" ]; then echo "## apply"; q sql/feed-collector.sql; fi
           if [ "$MODE" = "probe" ]; then
             for ex in hashkey bitmart coinex buda foxbit; do
