@@ -79,6 +79,10 @@ jobs:
             echo "## coins"; q "select id, symbol, name, price_usd, market_cap_usd, circulating_supply, to_char(last_updated,'HH24:MI') lu, tier, market_cap_rank rk from public.coins where upper(symbol) in ('FUN','SWARM','A7A5','BDX') order by market_cap_rank nulls last limit 12"
             echo "## own_markets"; q "select m.coin_id, m.exchange, m.price_usd, round(m.volume_usd) vol, to_char(m.updated_at,'HH24:MI') up from private.own_markets m join public.coins c on c.id=m.coin_id where upper(c.symbol) in ('FUN','SWARM','A7A5','BDX') and c.market_cap_rank <= 300 order by m.coin_id, m.volume_usd desc nulls last limit 40"
           fi
+          if [ "$MODE" = "pxdiag2" ]; then
+            echo "## same-symbol coins"; q "select upper(symbol) sym, id, name, price_usd, round(market_cap_usd) mcap, market_cap_rank rk, to_char(last_updated,'MM-DD HH24:MI') lu from public.coins where upper(symbol) in ('UP','VEREM','EUL','ELF','SWARM','FUN','A7A5','STRCX') and (market_cap_rank <= 1500 or market_cap_usd > 0) order by upper(symbol), market_cap_rank nulls last"
+            echo "## exchange rows"; q "select m.coin_id, m.exchange, m.price_usd, round(m.volume_usd) vol, to_char(m.updated_at,'HH24:MI') up from private.own_markets m where m.coin_id in (select id from public.coins where upper(symbol) in ('UP','VEREM','EUL','ELF','STRCX') and market_cap_rank <= 800) order by m.coin_id, m.volume_usd desc nulls last limit 50"
+          fi
           if [ "$MODE" = "apply" ]; then echo "## apply"; q sql/feed-collector.sql; fi
           if [ "$MODE" = "probe" ]; then
             for ex in hashkey bitmart coinex buda foxbit; do
