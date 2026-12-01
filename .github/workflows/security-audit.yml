@@ -83,6 +83,12 @@ jobs:
             echo "## same-symbol coins"; q "select upper(symbol) sym, id, name, price_usd, round(market_cap_usd) mcap, market_cap_rank rk, to_char(last_updated,'MM-DD HH24:MI') lu from public.coins where upper(symbol) in ('UP','VEREM','EUL','ELF','SWARM','FUN','A7A5','STRCX') and (market_cap_rank <= 1500 or market_cap_usd > 0) order by upper(symbol), market_cap_rank nulls last"
             echo "## exchange rows"; q "select m.coin_id, m.exchange, m.price_usd, round(m.volume_usd) vol, to_char(m.updated_at,'HH24:MI') up from private.own_markets m where m.coin_id in (select id from public.coins where upper(symbol) in ('UP','VEREM','EUL','ELF','STRCX') and market_cap_rank <= 800) order by m.coin_id, m.volume_usd desc nulls last limit 50"
           fi
+          if [ "$MODE" = "wmapply" ]; then echo "## wm apply"; q sql/own-stats-wm.sql; fi
+          if [ "$MODE" = "wmrollback" ]; then echo "## wm rollback"; q sql/own-stats-before-wm.sql; fi
+          if [ "$MODE" = "wmtest" ]; then
+            echo "## dry run"; q "select private.sync_own_apply(false)"
+            echo "## own_stats vs coins"; q "select s.symbol, s.id, round(s.price_med::numeric,6) own_wm, round(c.price_usd::numeric,6) coin_now, s.exchanges ex, round(s.volume_usd) vol from private.own_stats s join public.coins c on c.id=s.id where s.id in ('beldex','verified-emeralds','euler','aelf','bitcoin','ethereum','funfair','swarm-engine','strategy-pp-variable-xstock') order by s.symbol"
+          fi
           if [ "$MODE" = "apply" ]; then echo "## apply"; q sql/feed-collector.sql; fi
           if [ "$MODE" = "probe" ]; then
             for ex in hashkey bitmart coinex buda foxbit; do
