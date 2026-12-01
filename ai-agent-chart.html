@@ -966,7 +966,7 @@ async function load(retry) {
       const [cs, tk0] = await Promise.all([A.candles(symbol, interval).catch(e => { throw new Error('candles: ' + (e && e.message)); }), A.ticker(symbol).catch(() => null)]); if (my !== token) return;
       if (!cs.length) throw new Error('no candles');
       const tk = tk0 || window.PCNEX_derive(cs, interval);
-      chart.setData({ candles: cs, sma50: [], sma200: [], rsi14: [], levels: [] }, interval);
+      chart.setData({ candles: cs, sma50: [], sma200: [], rsi14: [], levels: (exAnalysis(cs).levels || []) }, interval);
       chart.tick(Object.assign({}, cs[cs.length - 1]));   // makes the chart work out the MA lines and RSI
       loadDrawings(); chart.setTool('cursor');
       lastD = { candles: cs, series: { sma50: [], sma200: [], rsi14: [] }, analysis: Object.assign(exAnalysis(cs), { price: tk.last, today: { open: tk.open, high: tk.high, low: tk.low, volume: tk.vol, qvol: tk.qvol } }), source: exch };
