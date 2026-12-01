@@ -919,7 +919,7 @@ function startExPoll(my) {
   poll = setInterval(tick, 5000);
   // live prices over a WebSocket for OKX, Bybit and Gate spot; the polling above stays on as the backup
   const cfg = mt === 'spot' && ({
-    okx: { u: 'wss://ws.okx.com:8443/ws/v5/public', sub: () => JSON.stringify({ op: 'subscribe', args: [{ channel: 'tickers', instId: sy + '-USDT' }] }), ping: () => 'ping', px: m => m && m.data && m.data[0] && m.data[0].last },
+    okx: { u: 'wss://ws.okx.com/ws/v5/public', sub: () => JSON.stringify({ op: 'subscribe', args: [{ channel: 'tickers', instId: sy + '-USDT' }] }), ping: () => 'ping', px: m => m && m.data && m.data[0] && m.data[0].last },
     bybit: { u: 'wss://stream.bybit.com/v5/public/spot', sub: () => JSON.stringify({ op: 'subscribe', args: ['tickers.' + sy + 'USDT'] }), ping: () => JSON.stringify({ op: 'ping' }), px: m => m && m.data && m.data.lastPrice },
     gate: { u: 'wss://api.gateio.ws/ws/v4/', sub: () => JSON.stringify({ time: Math.floor(Date.now() / 1000), channel: 'spot.tickers', event: 'subscribe', payload: [sy + '_USDT'] }), ping: () => JSON.stringify({ time: Math.floor(Date.now() / 1000), channel: 'spot.ping' }), px: m => m && m.event === 'update' && m.result && m.result.last }
   })[exch];
