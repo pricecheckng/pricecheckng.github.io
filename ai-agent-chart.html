@@ -917,11 +917,15 @@ function startExPoll(my) {
     } catch (_) { if (my === token) liveState(false, 'offline'); }
   };
   poll = setInterval(tick, 5000);
-  // live prices over a WebSocket for OKX, Bybit and Gate spot; the polling above stays on as the backup
-  const cfg = mt === 'spot' && ({
-    okx: { u: 'wss://ws.okx.com/ws/v5/public', sub: () => JSON.stringify({ op: 'subscribe', args: [{ channel: 'tickers', instId: sy + '-USDT' }] }), ping: () => 'ping', px: m => m && m.data && m.data[0] && m.data[0].last },
-    bybit: { u: 'wss://stream.bybit.com/v5/public/spot', sub: () => JSON.stringify({ op: 'subscribe', args: ['tickers.' + sy + 'USDT'] }), ping: () => JSON.stringify({ op: 'ping' }), px: m => m && m.data && m.data.lastPrice },
-    gate: { u: 'wss://api.gateio.ws/ws/v4/', sub: () => JSON.stringify({ time: Math.floor(Date.now() / 1000), channel: 'spot.tickers', event: 'subscribe', payload: [sy + '_USDT'] }), ping: () => JSON.stringify({ time: Math.floor(Date.now() / 1000), channel: 'spot.ping' }), px: m => m && m.event === 'update' && m.result && m.result.last }
+  // live prices over a WebSocket for OKX, Bybit and Gate (spot, perp, futures); the polling above stays on as the backup
+  const gs = (ch) => JSON.stringify({ time: Math.floor(Date.now() / 1000), channel: ch, event: 'subscribe', payload: [sy] });
+  const gp = (ch) => () => JSON.stringify({ time: Math.floor(Date.now() / 1000), channel: ch });
+  const spot = mt === 'spot', gfx = mt === 'perp' ? 'usdt' : mt === 'future' ? 'delivery/usdt' : null;
+  const cfg = ({
+    okx: { u: 'wss://ws.okx.com/ws/v5/public', sub: () => JSON.stringify({ op: 'subscribe', args: [{ channel: 'tickers', instId: spot ? sy + '-USDT' : sy }] }), ping: () => 'ping', px: m => m && m.data && m.data[0] && m.data[0].last },
+    bybit: { u: 'wss://stream.bybit.com/v5/public/' + (spot ? 'spot' : 'linear'), sub: () => JSON.stringify({ op: 'subscribe', args: ['tickers.' + (spot ? sy + 'USDT' : sy)] }), ping: () => JSON.stringify({ op: 'ping' }), px: m => m && m.data && m.data.lastPrice },
+    gate: spot ? { u: 'wss://api.gateio.ws/ws/v4/', sub: () => gs('spot.tickers').replace(sy, sy + '_USDT'), ping: gp('spot.ping'), px: m => m && m.event === 'update' && m.result && m.result.last }
+      : gfx ? { u: 'wss://fx-ws.gateio.ws/v4/ws/' + gfx, sub: () => gs('futures.tickers'), ping: gp('futures.ping'), px: m => m && m.event === 'update' && Array.isArray(m.result) && m.result[0] && m.result[0].last } : null
   })[exch];
   if (!cfg || !window.WebSocket) return;
   const open = (tries) => {
