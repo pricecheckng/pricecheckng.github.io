@@ -1,5 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
-const RUN_MS = 63000, TICK_MS = 2000, REFRESH_MS = 30000;   // was 6000: the alert list is asked for 5x less often
+const RUN_MS = 55000, TICK_MS = 2000, REFRESH_MS = 30000;   // was 6000: the alert list is asked for 5x less often
 const num = (v)=>v === null || v === undefined || v === "" ? NaN : Number(v);
 const chunk = (l, n)=>{
   const o = [];

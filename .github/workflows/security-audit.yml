@@ -272,6 +272,7 @@ jobs:
             echo "## by schema"; q "select n.nspname, pg_size_pretty(sum(pg_total_relation_size(c.oid))) sz from pg_class c join pg_namespace n on n.oid=c.relnamespace where c.relkind in ('r','m') group by 1 order by sum(pg_total_relation_size(c.oid)) desc limit 8"
             echo "## settings"; q "select name, setting, unit from pg_settings where name in ('max_wal_size','min_wal_size','wal_keep_size','wal_level','archive_mode')"
           fi
+          if [ "$MODE" = "iorelief" ]; then q sql/io-relief.sql; fi
           if [ "$MODE" = "restonly" ]; then
             for n in 1 2 3; do curl -s -m 25 -o /dev/null -w "anon coins %{http_code} %{time_total}s\n" -H "apikey: $PUBKEY" -H "Authorization: Bearer $PUBKEY" "https://lbkpdepqymfjgmoouafv.supabase.co/rest/v1/coins?select=id&limit=1"; done
             curl -s -m 25 -w "\nhealth %{http_code} %{time_total}s\n" -H "Authorization: Bearer $T" "https://api.supabase.com/v1/projects/lbkpdepqymfjgmoouafv/health?services=db&services=rest&services=auth" | cut -c1-400
