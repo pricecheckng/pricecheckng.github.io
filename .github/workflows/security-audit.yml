@@ -224,6 +224,10 @@ jobs:
           if [ "$MODE" = "retention" ]; then q sql/history-retention.sql; q "select jobname, schedule, active from cron.job where jobname='trim-history'"; q "select private.trim_history()"; fi
           if [ "$MODE" = "seedcheck" ]; then q "select id, symbol, name, kind, price_usd, market_cap_usd, volume_24h_usd, market_cap_rank, last_updated from coins where upper(symbol)='SEED' or id ilike '%seed%' order by market_cap_usd desc nulls last limit 8"; q "select coin_id, count(*) n, min(ts) first, max(ts) last from price_points where coin_id in (select id from coins where upper(symbol)='SEED') group by 1"; fi
           PUBKEY=sb_publishable_Ie4cYhH6WAuWzjG4Vb1qrA_O78ovUqJ
+          if [ "$MODE" = "restonly" ]; then
+            for n in 1 2 3; do curl -s -m 25 -o /dev/null -w "anon coins %{http_code} %{time_total}s\n" -H "apikey: $PUBKEY" -H "Authorization: Bearer $PUBKEY" "https://lbkpdepqymfjgmoouafv.supabase.co/rest/v1/coins?select=id&limit=1"; done
+            curl -s -m 25 -w "\nhealth %{http_code} %{time_total}s\n" -H "Authorization: Bearer $T" "https://api.supabase.com/v1/projects/lbkpdepqymfjgmoouafv/health?services=db&services=rest&services=auth" | cut -c1-400
+          fi
           if [ "$MODE" = "anoncheck" ]; then
             q "select count(*) total, count(*) filter (where last_updated > now()-interval '30 minutes') fresh30, max(last_updated) newest, now() from coins where market_cap_rank <= 100"
             q "select jobname, active, schedule from cron.job where jobname in ('sync-own','sync-top','sync-exchanges','pcn-collect','feed-apply')"
