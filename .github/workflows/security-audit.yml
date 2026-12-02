@@ -231,6 +231,13 @@ jobs:
             echo "## connections"; q "select state, usename, count(*) from pg_stat_activity group by 1,2 order by 3 desc"
             echo "## cron runs last 3h"; q "select j.jobname, j.schedule, count(*) runs, round(avg(extract(epoch from (d.end_time-d.start_time)))::numeric,2) avg_s, count(*) filter (where d.status='failed') failed from cron.job_run_details d join cron.job j on j.jobid=d.jobid where d.start_time>now()-interval '3 hours' group by 1,2 order by 3 desc limit 12"
           fi
+          if [ "$MODE" = "writes" ]; then
+            echo "## which versions are live"; q "select p.proname, position('is distinct from' in pg_get_functiondef(p.oid)) > 0 as has_skip_unchanged, length(pg_get_functiondef(p.oid)) len from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='private' and p.proname in ('sync_own_stats','sync_own_apply','feed_apply','sync_markets','sync_binance_apply')"
+            echo "## snapshot 1"; q "select relname, n_tup_upd upd, n_tup_hot_upd hot, n_dead_tup dead, now() t from pg_stat_user_tables where relname in ('coins','own_markets','own_stats','more_coins','coin_addr','price_points') order by relname"
+            sleep 120
+            echo "## snapshot 2 (2 minutes later)"; q "select relname, n_tup_upd upd, n_tup_hot_upd hot, n_dead_tup dead, now() t from pg_stat_user_tables where relname in ('coins','own_markets','own_stats','more_coins','coin_addr','price_points') order by relname"
+            echo "## triggers on coins"; q "select tgname, pg_get_triggerdef(oid) d from pg_trigger where tgrelid='public.coins'::regclass and not tgisinternal"
+          fi
           if [ "$MODE" = "restonly" ]; then
             for n in 1 2 3; do curl -s -m 25 -o /dev/null -w "anon coins %{http_code} %{time_total}s\n" -H "apikey: $PUBKEY" -H "Authorization: Bearer $PUBKEY" "https://lbkpdepqymfjgmoouafv.supabase.co/rest/v1/coins?select=id&limit=1"; done
             curl -s -m 25 -w "\nhealth %{http_code} %{time_total}s\n" -H "Authorization: Bearer $T" "https://api.supabase.com/v1/projects/lbkpdepqymfjgmoouafv/health?services=db&services=rest&services=auth" | cut -c1-400
