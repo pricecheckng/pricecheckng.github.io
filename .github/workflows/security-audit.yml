@@ -238,6 +238,11 @@ jobs:
             echo "## snapshot 2 (2 minutes later)"; q "select relname, n_tup_upd upd, n_tup_hot_upd hot, n_dead_tup dead, now() t from pg_stat_user_tables where relname in ('coins','own_markets','own_stats','more_coins','coin_addr','price_points') order by relname"
             echo "## triggers on coins"; q "select tgname, pg_get_triggerdef(oid) d from pg_trigger where tgrelid='public.coins'::regclass and not tgisinternal"
           fi
+          if [ "$MODE" = "fasrc" ]; then
+            echo "## fast_alert_targets"; q "select pg_get_functiondef('public.fast_alert_targets'::regproc)"
+            echo "## fast_alert_auth"; q "select left(pg_get_functiondef(p.oid),600) from pg_proc p where p.proname in ('fast_alert_fire','fast_alert_mark','fast_alert_done')"
+            echo "## function body"; curl -s -m 30 -H "Authorization: Bearer $T" "https://api.supabase.com/v1/projects/lbkpdepqymfjgmoouafv/functions/fast-alerts/body" | head -c 9000
+          fi
           if [ "$MODE" = "restonly" ]; then
             for n in 1 2 3; do curl -s -m 25 -o /dev/null -w "anon coins %{http_code} %{time_total}s\n" -H "apikey: $PUBKEY" -H "Authorization: Bearer $PUBKEY" "https://lbkpdepqymfjgmoouafv.supabase.co/rest/v1/coins?select=id&limit=1"; done
             curl -s -m 25 -w "\nhealth %{http_code} %{time_total}s\n" -H "Authorization: Bearer $T" "https://api.supabase.com/v1/projects/lbkpdepqymfjgmoouafv/health?services=db&services=rest&services=auth" | cut -c1-400
