@@ -167,6 +167,7 @@ jobs:
             echo "## cron log"; q "select count(*) rows, min(start_time) oldest from cron.job_run_details"
             echo "## cron cleanup jobs"; q "select jobid, jobname, schedule, left(command,90) cmd from cron.job where command ilike '%job_run_details%' or command ilike '%price_points%'"
           fi
+          if [ "$MODE" = "job33" ]; then echo "## job33"; q "select command from cron.job where jobid=33"; fi
           if [ "$MODE" = "apply" ]; then echo "## apply"; q sql/feed-collector.sql; fi
           if [ "$MODE" = "probe" ]; then
             for ex in hashkey bitmart coinex buda foxbit; do
