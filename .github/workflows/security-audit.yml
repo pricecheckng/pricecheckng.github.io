@@ -168,6 +168,8 @@ jobs:
             echo "## cron cleanup jobs"; q "select jobid, jobname, schedule, left(command,90) cmd from cron.job where command ilike '%job_run_details%' or command ilike '%price_points%'"
           fi
           if [ "$MODE" = "job33" ]; then echo "## job33"; q "select command from cron.job where jobid=33"; fi
+          if [ "$MODE" = "dropidx" ]; then echo "## drop dup index"; q "drop index if exists public.price_points_coin_ts"; q "select indexrelid::regclass idx, pg_size_pretty(pg_relation_size(indexrelid)) size from pg_index where indrelid='public.price_points'::regclass"; fi
+          if [ "$MODE" = "dropidxrollback" ]; then echo "## recreate index"; q "create index if not exists price_points_coin_ts on public.price_points using btree (coin_id, ts)"; fi
           if [ "$MODE" = "apply" ]; then echo "## apply"; q sql/feed-collector.sql; fi
           if [ "$MODE" = "probe" ]; then
             for ex in hashkey bitmart coinex buda foxbit; do
