@@ -205,6 +205,8 @@ jobs:
             echo "## fx_rates cols"; q "select column_name from information_schema.columns where table_name='fx_rates' order by ordinal_position"
             echo "## trimming jobs"; q "select jobname, schedule, left(regexp_replace(command,'\\s+',' ','g'),170) cmd from cron.job where command ~* 'delete from' order by 1"
           fi
+          if [ "$MODE" = "histapply" ]; then echo "## history apply"; q sql/history.sql; q "select private.snap_history()"; q "select (select count(*) from public.history_coins_daily) coins, (select count(*) from public.history_fx_daily) fx, (select count(*) from public.history_p2p_daily) p2p, (select min(day) from public.history_p2p_daily) p2p_from"; q "select jobname, schedule, active from cron.job where jobname='snap-history'"; fi
+          if [ "$MODE" = "histrollback" ]; then q sql/history-rollback.sql; fi
           if [ "$MODE" = "apply" ]; then echo "## apply"; q sql/feed-collector.sql; fi
           if [ "$MODE" = "probe" ]; then
             for ex in hashkey bitmart coinex buda foxbit; do
