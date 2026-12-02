@@ -6,10 +6,10 @@ const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SE
 const TURSO = (Deno.env.get("TURSO_URL") || "").replace(/^libsql:\/\//, "https://");
 const TOKEN = Deno.env.get("TURSO_WRITE_TOKEN") || "";
 
-type Arg = { type: "text" | "float" | "integer" | "null"; value?: string };
+type Arg = { type: "text" | "float" | "integer" | "null"; value?: string | number };
 const arg = (v: unknown): Arg => v === null || v === undefined || v === "" ? { type: "null" }
-  : typeof v === "number" ? (Number.isInteger(v) ? { type: "integer", value: String(v) } : { type: "float", value: String(v) })
-  : isNaN(Number(v)) || /[^0-9.eE+-]/.test(String(v)) ? { type: "text", value: String(v) } : { type: "float", value: String(v) };
+  : typeof v === "number" ? (Number.isInteger(v) ? { type: "integer", value: String(v) } : { type: "float", value: v })
+  : isNaN(Number(v)) || /[^0-9.eE+-]/.test(String(v)) ? { type: "text", value: String(v) } : { type: "float", value: Number(v) };
 
 async function pipeline(stmts: { sql: string; args?: Arg[] }[]): Promise<void> {
   const body = { requests: [...stmts.map((s) => ({ type: "execute", stmt: { sql: s.sql, args: s.args || [] } })), { type: "close" }] };
