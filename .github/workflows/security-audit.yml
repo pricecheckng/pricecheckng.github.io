@@ -186,6 +186,12 @@ jobs:
             echo "## dex responses"; q "select r.status_code, to_char(r.created,'HH24:MI:SS') c, left(coalesce(r.content,r.error_msg),160) body from net._http_response r where r.content like '%dexscreener%' or r.content like '%\"jobs\"%' order by r.id desc limit 3"
             echo "## dex fill"; q "select count(*) filled from private.dex_fill"
           fi
+          if [ "$MODE" = "mlapply" ]; then echo "## ml apply"; q sql/mirror-logos.sql; q sql/mirror-logos-switch.sql; q "select private.call_mirror_logos()"; fi
+          if [ "$MODE" = "mlrollback" ]; then q sql/mirror-logos-rollback.sql; fi
+          if [ "$MODE" = "mlcheck" ]; then
+            echo "## ml response"; q "select r.status_code, to_char(r.created,'HH24:MI:SS') c, left(coalesce(r.content,r.error_msg),160) body from net._http_response r order by r.id desc limit 4"
+            echo "## slow jobs 3h"; q "select j.jobname, count(*) runs, round(avg(extract(epoch from (d.end_time-d.start_time)))::numeric,1) avg_s, round(max(extract(epoch from (d.end_time-d.start_time)))::numeric,1) max_s from cron.job_run_details d join cron.job j using(jobid) where j.jobname in ('tag-news','mirror-logos','sync-news') and d.start_time>now()-interval '3 hours' group by 1"
+          fi
           if [ "$MODE" = "apply" ]; then echo "## apply"; q sql/feed-collector.sql; fi
           if [ "$MODE" = "probe" ]; then
             for ex in hashkey bitmart coinex buda foxbit; do
