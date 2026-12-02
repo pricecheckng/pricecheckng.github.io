@@ -264,6 +264,14 @@ jobs:
             q "select count(*) filter (where d.status='succeeded') ok, count(*) filter (where d.status='failed') failed from cron.job_run_details d join cron.job j on j.jobid=d.jobid where j.jobname='fast-alerts' and d.start_time>now()-interval '10 minutes'"
             q "select calls, round(mean_exec_time::numeric,1) mean_ms from pg_stat_statements where query ilike '%fast_alert_targets%' limit 3"
           fi
+          if [ "$MODE" = "disk" ]; then
+            echo "## db size"; q "select pg_size_pretty(pg_database_size(current_database())) db, now()"
+            echo "## wal"; q "select count(*) files, pg_size_pretty(coalesce(sum(size),0)) wal from pg_ls_waldir()"
+            echo "## slots"; q "select slot_name, active, pg_size_pretty(pg_wal_lsn_diff(pg_current_wal_lsn(), restart_lsn)) behind from pg_replication_slots"
+            echo "## biggest relations (incl. indexes)"; q "select n.nspname, c.relname, c.relkind, pg_size_pretty(pg_total_relation_size(c.oid)) total, pg_size_pretty(pg_relation_size(c.oid)) own from pg_class c join pg_namespace n on n.oid=c.relnamespace where c.relkind in ('r','m') order by pg_total_relation_size(c.oid) desc limit 14"
+            echo "## by schema"; q "select n.nspname, pg_size_pretty(sum(pg_total_relation_size(c.oid))) sz from pg_class c join pg_namespace n on n.oid=c.relnamespace where c.relkind in ('r','m') group by 1 order by sum(pg_total_relation_size(c.oid)) desc limit 8"
+            echo "## settings"; q "select name, setting, unit from pg_settings where name in ('max_wal_size','min_wal_size','wal_keep_size','wal_level','archive_mode')"
+          fi
           if [ "$MODE" = "restonly" ]; then
             for n in 1 2 3; do curl -s -m 25 -o /dev/null -w "anon coins %{http_code} %{time_total}s\n" -H "apikey: $PUBKEY" -H "Authorization: Bearer $PUBKEY" "https://lbkpdepqymfjgmoouafv.supabase.co/rest/v1/coins?select=id&limit=1"; done
             curl -s -m 25 -w "\nhealth %{http_code} %{time_total}s\n" -H "Authorization: Bearer $T" "https://api.supabase.com/v1/projects/lbkpdepqymfjgmoouafv/health?services=db&services=rest&services=auth" | cut -c1-400
