@@ -142,7 +142,8 @@ main>p,main>.warn,main>.links,main>.note{max-width:900px}
   <p class="note" id="upd"></p>
   <div id="inst"></div>
 
-  <h2>Last 24 hours (cost to buy 1 USDT)</h2>
+  <h2 id="rgT">Last 24 hours (cost to buy 1 USDT)</h2>
+  <div id="rg" style="display:flex;gap:6px;margin:0 0 8px;flex-wrap:wrap"></div>
   <div class="box"><svg id="spark" viewBox="0 0 300 90" preserveAspectRatio="none"></svg><div class="leg" id="leg"></div></div>
 </div>
 
@@ -191,7 +192,7 @@ function ago(t) {
   return m < 1 ? "just now" : m < 60 ? m + " min ago" : Math.round(m / 60) + " h ago";
 }
 
-function spark(h) {
+function spark(h, long) {
   const svg = $("spark"), leg = $("leg");
   const by = {};
   (h || []).filter((r) => r.side === "buy").forEach((r) => { (by[r.source] = by[r.source] || []).push({ t: new Date(r.at).getTime(), v: Number(r.typical) }); });
@@ -200,10 +201,10 @@ function spark(h) {
   const med = (a) => { const b = a.slice().sort((x, y) => x - y); return b[Math.floor(b.length / 2)]; };
   Object.keys(by).forEach((s) => {
     let a = by[s].slice().sort((x, y) => x.t - y.t);
-    if (mid > 0) a = a.filter((p) => Math.abs(p.v / mid - 1) <= (CUR === "NGN" ? 0.025 : 0.1));
+    if (!long && mid > 0) a = a.filter((p) => Math.abs(p.v / mid - 1) <= (CUR === "NGN" ? 0.025 : 0.1));
     // drop short dips and spikes: compare each point with the middle value of the points around it
     const W = 12;
-    a = a.filter((p, i) => { const win = a.slice(Math.max(0, i - W), i + W + 1).map((q) => q.v); return win.length < 5 || Math.abs(p.v / med(win) - 1) <= 0.01; });
+    if (!long) a = a.filter((p, i) => { const win = a.slice(Math.max(0, i - W), i + W + 1).map((q) => q.v); return win.length < 5 || Math.abs(p.v / med(win) - 1) <= 0.01; });
     if (a.length) by[s] = a; else delete by[s];
   });
   const all = Object.values(by).flat();
@@ -286,8 +287,48 @@ async function load() {
     const since = new Date(now - 24 * 3600 * 1000).toISOString();
     hist = await get(T_HIST() + "&side=eq.buy&at=gte." + encodeURIComponent(since) + "&order=at.asc&limit=1500");
   } catch (e) {}
+  LAST24 = hist;
+  RG = "24h";
   spark(hist);
+  paintRg();
+  probeRg();
 }
+// Longer ranges come from the saved daily history (second database). Buttons show once we hold enough days.
+let LAST24 = [], RG = "24h";
+const RGS = { "24h": 0, "7D": 7, "30D": 30, "90D": 90, "1Y": 365 };
+let RGAV = 0;   // days of saved history we hold
+function paintRg() {
+  const box = $("rg"); if (!box) return;
+  const ks = Object.keys(RGS).filter((k) => !RGS[k] || RGS[k] <= RGAV);
+  if (RGAV >= 3 && ks.length === 1) { RGS["All"] = RGAV; ks.push("All"); }
+  box.innerHTML = ks.map((k) =>
+    '<button type="button" data-rg="' + k + '" style="border:1px solid #cbd5d0;background:' + (k === RG ? "#16a34a" : "#fff") + ";color:" + (k === RG ? "#fff" : "inherit") + ';border-radius:99px;padding:3px 12px;font-size:.8rem;cursor:pointer">' + k + "</button>").join("");
+}
+async function probeRg() {
+  try {
+    const r = await fetch(SUPABASE_URL + "/functions/v1/pcn-history?type=p2p&cur=" + CUR + "&source=bybit&side=buy&days=800", { headers: { apikey: SUPABASE_KEY } });
+    const j = r.ok ? await r.json() : null;
+    RGAV = j && j.rows ? j.rows.length : 0;
+    delete RGS["All"];
+    paintRg();
+  } catch (e) {}
+}
+async function showRg(k) {
+  RG = k; paintRg();
+  const t = $("rgT");
+  if (!RGS[k]) { t.textContent = "Last 24 hours (cost to buy 1 USDT)"; spark(LAST24); return; }
+  t.textContent = "Last " + (k === "1Y" ? "1 year" : RGS[k] + " days") + " (daily average cost to buy 1 USDT)";
+  try {
+    const rows = [];
+    await Promise.all(Object.keys(COL).map(async (s) => {
+      const r = await fetch(SUPABASE_URL + "/functions/v1/pcn-history?type=p2p&cur=" + CUR + "&source=" + s + "&side=buy&days=" + RGS[k], { headers: { apikey: SUPABASE_KEY } });
+      const j = r.ok ? await r.json() : null;
+      (j && j.rows || []).forEach((x) => rows.push({ source: s, side: "buy", typical: x[1], at: x[0] + "T12:00:00Z" }));
+    }));
+    spark(rows, true);
+  } catch (e) {}
+}
+document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-rg]"); if (b) showRg(b.getAttribute("data-rg")); });
 let LIST = ["NGN"];
 const flag = (c) => { const cc = c === "EUR" ? "EU" : c.slice(0, 2); return String.fromCharCode(0xd83c, 0xdde6 + cc.charCodeAt(0) - 65, 0xd83c, 0xdde6 + cc.charCodeAt(1) - 65); };
 const esc = (t) => String(t).replace(/[&<>"]/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[m]));

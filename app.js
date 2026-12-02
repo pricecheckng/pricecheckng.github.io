@@ -2398,11 +2398,24 @@ const CHART_EX = { binance: 1, okx: 1, bybit: 1, gate: 1, mexc: 1 };
 // Fallback for assets no exchange lists (tokenized funds, stocks): the prices PriceCheck NG recorded itself.
 async function ownSeries(c, r) {
   const span = { "24h": 1, "1W": 7, "1M": 30 }[r];
+  // recent days: the live table (about 14 days, finer steps)
   let q = sb.from("price_points").select("ts,price").eq("coin_id", c.id).order("ts", { ascending: true }).limit(1500);
   if (span) q = q.gte("ts", new Date(Date.now() - span * 864e5).toISOString());
   const { data, error } = await q;
-  if (error || !Array.isArray(data)) return null;
-  const sr = data.map((o) => ({ t: Date.parse(o.ts), p: Number(o.price) })).filter((o) => isFinite(o.t) && o.p > 0);
+  let sr = (!error && Array.isArray(data) ? data : []).map((o) => ({ t: Date.parse(o.ts), p: Number(o.price) })).filter((o) => isFinite(o.t) && o.p > 0);
+  // longer ranges: add the saved history (4-hour points kept in the second database), older than the live rows
+  if (r === "1M" || r === "1Y" || r === "All") {
+    try {
+      const days = r === "1M" ? 31 : r === "1Y" ? 366 : 800;
+      const res = await fetch(SUPABASE_URL + "/functions/v1/pcn-history?type=points&id=" + encodeURIComponent(c.id) + "&days=" + days, { headers: { apikey: SUPABASE_KEY } });
+      const j = res.ok ? await res.json() : null;
+      if (j && Array.isArray(j.rows)) {
+        const cut = sr.length ? sr[0].t : Infinity;
+        const old = j.rows.map((x) => ({ t: Number(x[0]) * 1000, p: Number(x[1]) })).filter((o) => isFinite(o.t) && o.p > 0 && o.t < cut);
+        if (old.length) sr = old.concat(sr);
+      }
+    } catch (_) {}
+  }
   const px = Number(c.price_usd);
   if (px > 0 && sr.length) sr.push({ t: Date.now(), p: px });
   if (sr.length < 3) return null;
