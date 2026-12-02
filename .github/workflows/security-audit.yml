@@ -259,6 +259,11 @@ jobs:
               print(d[a:i+9000].decode('utf8','replace'))
           PY
           fi
+          if [ "$MODE" = "fasverify" ]; then
+            q "select r.id, r.status_code, to_char(r.created,'HH24:MI:SS') at, left(r.content,160) body from net._http_response r where r.content like '%applies%' order by r.id desc limit 5"
+            q "select count(*) filter (where d.status='succeeded') ok, count(*) filter (where d.status='failed') failed from cron.job_run_details d join cron.job j on j.jobid=d.jobid where j.jobname='fast-alerts' and d.start_time>now()-interval '10 minutes'"
+            q "select calls, round(mean_exec_time::numeric,1) mean_ms from pg_stat_statements where query ilike '%fast_alert_targets%' limit 3"
+          fi
           if [ "$MODE" = "restonly" ]; then
             for n in 1 2 3; do curl -s -m 25 -o /dev/null -w "anon coins %{http_code} %{time_total}s\n" -H "apikey: $PUBKEY" -H "Authorization: Bearer $PUBKEY" "https://lbkpdepqymfjgmoouafv.supabase.co/rest/v1/coins?select=id&limit=1"; done
             curl -s -m 25 -w "\nhealth %{http_code} %{time_total}s\n" -H "Authorization: Bearer $T" "https://api.supabase.com/v1/projects/lbkpdepqymfjgmoouafv/health?services=db&services=rest&services=auth" | cut -c1-400
