@@ -198,6 +198,13 @@ jobs:
           fi
           if [ "$MODE" = "tagapply" ]; then echo "## tag apply"; q sql/tag-news.sql; q "select private.tag_news()"; fi
           if [ "$MODE" = "tagrollback" ]; then q sql/tag-news-before.sql; fi
+          if [ "$MODE" = "histcheck" ]; then
+            echo "## history-like tables"; q "select c.relname, pg_size_pretty(pg_total_relation_size(c.oid)) size, c.reltuples::bigint est_rows from pg_class c join pg_namespace n on n.oid=c.relnamespace where c.relkind='r' and n.nspname in ('public','private') and (c.relname ~ 'hist|points|rate|p2p|spread|snap|daily') order by pg_total_relation_size(c.oid) desc"
+            echo "## cols p2p_world_history"; q "select column_name, data_type from information_schema.columns where table_name='p2p_world_history' order by ordinal_position"
+            echo "## p2p_world_history span"; q "select min(created_at) oldest, max(created_at) newest, count(*) from public.p2p_world_history" 
+            echo "## fx_rates cols"; q "select column_name from information_schema.columns where table_name='fx_rates' order by ordinal_position"
+            echo "## trimming jobs"; q "select jobname, schedule, left(regexp_replace(command,'\\s+',' ','g'),170) cmd from cron.job where command ~* 'delete from' order by 1"
+          fi
           if [ "$MODE" = "apply" ]; then echo "## apply"; q sql/feed-collector.sql; fi
           if [ "$MODE" = "probe" ]; then
             for ex in hashkey bitmart coinex buda foxbit; do
