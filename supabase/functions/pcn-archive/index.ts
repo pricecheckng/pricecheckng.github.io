@@ -72,7 +72,14 @@ Deno.serve(async (req) => {
     const prow = (pts || []) as unknown[][];
     const t = await loadPoints(prow);
     if (prow.length) await sb.rpc("history_points_done", { p_through: new Date(Math.max(...prow.map((r) => Number(r[1]))) * 1000).toISOString() });
-    return Response.json({ ok: true, days, coins: c, fx: f, p2p: p, points: t });
+    // keep a rolling 2 years in Turso too (oldest days go first, one day at a time)
+    await pipeline([
+      { sql: "delete from coins_daily where day < date('now','-2 years')" },
+      { sql: "delete from fx_daily where day < date('now','-2 years')" },
+      { sql: "delete from p2p_daily where day < date('now','-2 years')" },
+      { sql: "delete from points_4h where ts < cast(strftime('%s','now','-2 years') as integer)" },
+    ]);
+    return Response.json({ ok: true, days, coins: c, fx: f, p2p: p, points: t, retention: "2 years" });
   } catch (e) {
     return Response.json({ ok: false, err: String(e).slice(0, 300) }, { status: 500 });
   }

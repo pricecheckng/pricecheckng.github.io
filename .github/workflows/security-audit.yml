@@ -221,6 +221,7 @@ jobs:
           if [ "$MODE" = "ppcols" ]; then q "select column_name, data_type from information_schema.columns where table_name='price_points' and table_schema='public' order by ordinal_position"; q "select * from public.price_points order by ts desc limit 2"; fi
           if [ "$MODE" = "pointsapply" ]; then echo "## points apply"; q sql/history-points.sql; fi
           if [ "$MODE" = "pointsschedule" ]; then q sql/history-points-schedule.sql; q "select jobname, schedule, active from cron.job where jobname='trim-tokenized-points'"; q "select name, through from private.archive_state"; fi
+          if [ "$MODE" = "retention" ]; then q sql/history-retention.sql; q "select jobname, schedule, active from cron.job where jobname='trim-history'"; q "select private.trim_history()"; fi
           if [ "$MODE" = "pointsrollback" ]; then q sql/history-points-rollback.sql; fi
           if [ "$MODE" = "apply" ]; then echo "## apply"; q sql/feed-collector.sql; fi
           if [ "$MODE" = "probe" ]; then
