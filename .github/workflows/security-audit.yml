@@ -192,6 +192,10 @@ jobs:
             echo "## ml response"; q "select r.status_code, to_char(r.created,'HH24:MI:SS') c, left(coalesce(r.content,r.error_msg),160) body from net._http_response r order by r.id desc limit 4"
             echo "## slow jobs 3h"; q "select j.jobname, count(*) runs, round(avg(extract(epoch from (d.end_time-d.start_time)))::numeric,1) avg_s, round(max(extract(epoch from (d.end_time-d.start_time)))::numeric,1) max_s from cron.job_run_details d join cron.job j using(jobid) where j.jobname in ('tag-news','mirror-logos','sync-news') and d.start_time>now()-interval '3 hours' group by 1"
           fi
+          if [ "$MODE" = "newscols" ]; then
+            q "select column_name, data_type from information_schema.columns where table_schema='public' and table_name='news' order by ordinal_position"
+            q "select count(*) total, count(*) filter (where coin_ids is null) nulls, count(*) filter (where coin_ids = '{}') empty, count(*) filter (where coalesce(cardinality(coin_ids),0) > 0) tagged, min(published_at) oldest from public.news"
+          fi
           if [ "$MODE" = "apply" ]; then echo "## apply"; q sql/feed-collector.sql; fi
           if [ "$MODE" = "probe" ]; then
             for ex in hashkey bitmart coinex buda foxbit; do
