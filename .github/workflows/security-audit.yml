@@ -171,6 +171,14 @@ jobs:
           if [ "$MODE" = "dropidx" ]; then echo "## drop dup index"; q "drop index if exists public.price_points_coin_ts"; q "select indexrelid::regclass idx, pg_size_pretty(pg_relation_size(indexrelid)) size from pg_index where indrelid='public.price_points'::regclass"; fi
           if [ "$MODE" = "dropidxrollback" ]; then echo "## recreate index"; q "create index if not exists price_points_coin_ts on public.price_points using btree (coin_id, ts)"; fi
           if [ "$MODE" = "jobs4" ]; then q "select jobid, jobname, schedule, active, left(command,160) cmd from cron.job where jobname ~ 'binance|dex|news|logo'"; fi
+          if [ "$MODE" = "binanceapply" ]; then echo "## binance apply"; q sql/binance.sql; fi
+          if [ "$MODE" = "binanceswitch" ]; then q sql/binance-switch.sql; fi
+          if [ "$MODE" = "binancerollback" ]; then q sql/binance-rollback.sql; fi
+          if [ "$MODE" = "binancecheck" ]; then
+            echo "## binance runs"; q "select to_char(d.start_time,'HH24:MI:SS') t, d.status, left(d.return_message,60) m from cron.job_run_details d join cron.job j using(jobid) where j.jobname='sync-binance' order by d.start_time desc limit 5"
+            echo "## binance responses"; q "select r.status_code, to_char(r.created,'HH24:MI:SS') c, left(r.content,90) body from net._http_response r where r.content like '%pairs%' order by r.id desc limit 4"
+            echo "## freshness"; q "select count(*) filter (where last_updated>now()-interval '4 minutes') fresh4, count(*) filter (where last_updated>now()-interval '30 minutes') fresh30 from public.coins"
+          fi
           if [ "$MODE" = "apply" ]; then echo "## apply"; q sql/feed-collector.sql; fi
           if [ "$MODE" = "probe" ]; then
             for ex in hashkey bitmart coinex buda foxbit; do
