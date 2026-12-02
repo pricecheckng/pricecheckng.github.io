@@ -218,6 +218,7 @@ jobs:
             echo "## kinds"; q "select kind, count(*) from public.coins group by 1 order by 2 desc"
             echo "## price_points funcs"; q "select n.nspname||'.'||p.proname fn from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname in ('public','private') and p.prokind='f' and p.prosrc ilike '%price_points%' order by 1"
           fi
+          if [ "$MODE" = "ppcols" ]; then q "select column_name, data_type from information_schema.columns where table_name='price_points' and table_schema='public' order by ordinal_position"; q "select * from public.price_points order by ts desc limit 2"; fi
           if [ "$MODE" = "apply" ]; then echo "## apply"; q sql/feed-collector.sql; fi
           if [ "$MODE" = "probe" ]; then
             for ex in hashkey bitmart coinex buda foxbit; do
