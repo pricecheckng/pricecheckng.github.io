@@ -1,0 +1,13 @@
+name: Probe history reader (read-only)
+on:
+  workflow_dispatch:
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          B=$(grep -o "https://[a-z0-9]*\.supabase\.co" config.js | head -1)
+          echo "HRES points: $(curl -s -m 30 "$B/functions/v1/pcn-history?type=points&id=sitime-rstock&days=30" | head -c 300)"
+          echo "HRES count: $(curl -s -m 30 "$B/functions/v1/pcn-history?type=points&id=sitime-rstock&days=800" | grep -o '\],\[' | wc -l)"
