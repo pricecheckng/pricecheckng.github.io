@@ -196,6 +196,8 @@ jobs:
             q "select column_name, data_type from information_schema.columns where table_schema='public' and table_name='news' order by ordinal_position"
             q "select count(*) total, count(*) filter (where coin_ids is null) nulls, count(*) filter (where coin_ids = '{}') empty, count(*) filter (where coalesce(cardinality(coin_ids),0) > 0) tagged, min(published_at) oldest from public.news"
           fi
+          if [ "$MODE" = "tagapply" ]; then echo "## tag apply"; q sql/tag-news.sql; q "select private.tag_news()"; fi
+          if [ "$MODE" = "tagrollback" ]; then q sql/tag-news-before.sql; fi
           if [ "$MODE" = "apply" ]; then echo "## apply"; q sql/feed-collector.sql; fi
           if [ "$MODE" = "probe" ]; then
             for ex in hashkey bitmart coinex buda foxbit; do
