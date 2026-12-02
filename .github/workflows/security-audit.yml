@@ -243,6 +243,22 @@ jobs:
             echo "## fast_alert_auth"; q "select left(pg_get_functiondef(p.oid),600) from pg_proc p where p.proname in ('fast_alert_fire','fast_alert_mark','fast_alert_done')"
             echo "## function body"; curl -s -m 30 -H "Authorization: Bearer $T" "https://api.supabase.com/v1/projects/lbkpdepqymfjgmoouafv/functions/fast-alerts/body" | head -c 9000
           fi
+          if [ "$MODE" = "fasrc2" ]; then
+            echo "## health"; for n in 1 2; do curl -s -m 25 -o /dev/null -w "anon coins %{http_code} %{time_total}s\n" -H "apikey: $PUBKEY" -H "Authorization: Bearer $PUBKEY" "https://lbkpdepqymfjgmoouafv.supabase.co/rest/v1/coins?select=id&limit=1"; done
+            q "select pg_postmaster_start_time() started, now()"
+            q "select j.jobname, count(*) runs, count(*) filter (where d.status='failed') failed, round(avg(extract(epoch from (d.end_time-d.start_time)))::numeric,2) avg_s from cron.job_run_details d join cron.job j on j.jobid=d.jobid where d.start_time>now()-interval '1 hour' group by 1 order by 2 desc limit 6"
+            curl -s -m 40 -H "Authorization: Bearer $T" "https://api.supabase.com/v1/projects/lbkpdepqymfjgmoouafv/functions/fast-alerts/body" -o /tmp/fa.eszip
+            ls -l /tmp/fa.eszip
+            python3 - <<'PY'
+          import re
+          d=open('/tmp/fa.eszip','rb').read()
+          i=d.find(b'fast_alert_targets')
+          print("found at", i, "of", len(d))
+          if i>0:
+              a=d.rfind(b'import',0,i); a=max(0,i-6000) if a<0 or i-a>9000 else a
+              print(d[a:i+9000].decode('utf8','replace'))
+          PY
+          fi
           if [ "$MODE" = "restonly" ]; then
             for n in 1 2 3; do curl -s -m 25 -o /dev/null -w "anon coins %{http_code} %{time_total}s\n" -H "apikey: $PUBKEY" -H "Authorization: Bearer $PUBKEY" "https://lbkpdepqymfjgmoouafv.supabase.co/rest/v1/coins?select=id&limit=1"; done
             curl -s -m 25 -w "\nhealth %{http_code} %{time_total}s\n" -H "Authorization: Bearer $T" "https://api.supabase.com/v1/projects/lbkpdepqymfjgmoouafv/health?services=db&services=rest&services=auth" | cut -c1-400
