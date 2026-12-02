@@ -273,6 +273,16 @@ jobs:
             echo "## settings"; q "select name, setting, unit from pg_settings where name in ('max_wal_size','min_wal_size','wal_keep_size','wal_level','archive_mode')"
           fi
           if [ "$MODE" = "iorelief" ]; then q sql/io-relief.sql; fi
+          if [ "$MODE" = "iomeasure" ]; then
+            q "create temp table if not exists x as select 1" >/dev/null 2>&1
+            q "create table if not exists private.io_snap as select now() t, schemaname, relname, n_tup_ins i, n_tup_upd u, n_tup_del d, pg_current_wal_lsn() lsn from pg_stat_user_tables where false"
+            q "truncate private.io_snap; insert into private.io_snap select now(), schemaname, relname, n_tup_ins, n_tup_upd, n_tup_del, pg_current_wal_lsn() from pg_stat_user_tables"
+            sleep 300
+            echo "## writes in the last 5 minutes (top tables)"
+            q "select s.schemaname||'.'||s.relname tbl, (s.n_tup_ins-o.i) ins, (s.n_tup_upd-o.u) upd, (s.n_tup_del-o.d) del, (s.n_tup_ins-o.i)+(s.n_tup_upd-o.u)+(s.n_tup_del-o.d) total from pg_stat_user_tables s join private.io_snap o on o.schemaname=s.schemaname and o.relname=s.relname where (s.n_tup_ins-o.i)+(s.n_tup_upd-o.u)+(s.n_tup_del-o.d) > 0 order by total desc limit 12"
+            echo "## log written (WAL) in 5 min"; q "select pg_size_pretty(pg_wal_lsn_diff(pg_current_wal_lsn(), (select lsn from private.io_snap limit 1))) wal_5min"
+            q "drop table private.io_snap"
+          fi
           if [ "$MODE" = "restonly" ]; then
             for n in 1 2 3; do curl -s -m 25 -o /dev/null -w "anon coins %{http_code} %{time_total}s\n" -H "apikey: $PUBKEY" -H "Authorization: Bearer $PUBKEY" "https://lbkpdepqymfjgmoouafv.supabase.co/rest/v1/coins?select=id&limit=1"; done
             curl -s -m 25 -w "\nhealth %{http_code} %{time_total}s\n" -H "Authorization: Bearer $T" "https://api.supabase.com/v1/projects/lbkpdepqymfjgmoouafv/health?services=db&services=rest&services=auth" | cut -c1-400
