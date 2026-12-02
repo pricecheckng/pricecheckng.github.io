@@ -1,0 +1,57 @@
+// PCN history archive: copies the daily history rows from Supabase to Turso (the long-term store).
+// Runs once a day. The Turso token lives only in the secrets TURSO_URL / TURSO_WRITE_TOKEN.
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
+const TURSO = (Deno.env.get("TURSO_URL") || "").replace(/^libsql:\/\//, "https://");
+const TOKEN = Deno.env.get("TURSO_WRITE_TOKEN") || "";
+
+type Arg = { type: "text" | "float" | "integer" | "null"; value?: string };
+const arg = (v: unknown): Arg => v === null || v === undefined || v === "" ? { type: "null" }
+  : typeof v === "number" ? (Number.isInteger(v) ? { type: "integer", value: String(v) } : { type: "float", value: String(v) })
+  : isNaN(Number(v)) || /[^0-9.eE+-]/.test(String(v)) ? { type: "text", value: String(v) } : { type: "float", value: String(v) };
+
+async function pipeline(stmts: { sql: string; args?: Arg[] }[]): Promise<void> {
+  const body = { requests: [...stmts.map((s) => ({ type: "execute", stmt: { sql: s.sql, args: s.args || [] } })), { type: "close" }] };
+  const r = await fetch(TURSO + "/v2/pipeline", { method: "POST", headers: { Authorization: "Bearer " + TOKEN, "Content-Type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(30000) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error("turso http " + r.status + " " + JSON.stringify(j).slice(0, 200));
+  for (const x of j.results || []) if (x.type === "error") throw new Error("turso: " + JSON.stringify(x.error).slice(0, 200));
+}
+
+const SCHEMA = [
+  "create table if not exists coins_daily (coin_id text not null, day text not null, price_usd real, price_ngn real, market_cap_usd real, volume_24h_usd real, rank integer, primary key (coin_id, day)) without rowid",
+  "create table if not exists fx_daily (currency text not null, day text not null, per_usd real, primary key (currency, day)) without rowid",
+  "create table if not exists p2p_daily (currency text not null, source text not null, side text not null, day text not null, typical real, samples integer, primary key (currency, source, side, day)) without rowid",
+];
+
+async function load(table: string, sql: string, rows: unknown[][]): Promise<number> {
+  let n = 0;
+  for (let i = 0; i < rows.length; i += 200) {
+    const part = rows.slice(i, i + 200);
+    await pipeline(part.map((r) => ({ sql, args: r.map(arg) })));
+    n += part.length;
+  }
+  return n;
+}
+
+Deno.serve(async (req) => {
+  const secret = req.headers.get("x-cron-secret") || "";
+  const { data: ok } = await sb.rpc("fast_alert_auth", { p: secret });
+  if (ok !== true) return new Response("not allowed", { status: 401 });
+  if (!TURSO || !TOKEN) return Response.json({ ok: false, err: "TURSO_URL / TURSO_WRITE_TOKEN secrets are missing" }, { status: 500 });
+  try {
+    const body = await req.json().catch(() => ({}));
+    const days = Number.isInteger(body?.days) ? body.days : 3;   // last 3 days each run; the first run sends days=100000 for everything
+    await pipeline(SCHEMA.map((sql) => ({ sql })));
+    const { data, error } = await sb.rpc("history_export", { p_days: days });
+    if (error) return Response.json({ ok: false, err: error.message }, { status: 500 });
+    const d = data as { coins: unknown[][]; fx: unknown[][]; p2p: unknown[][] };
+    const c = await load("coins_daily", "insert or replace into coins_daily (coin_id, day, price_usd, price_ngn, market_cap_usd, volume_24h_usd, rank) values (?,?,?,?,?,?,?)", d.coins || []);
+    const f = await load("fx_daily", "insert or replace into fx_daily (currency, day, per_usd) values (?,?,?)", d.fx || []);
+    const p = await load("p2p_daily", "insert or replace into p2p_daily (currency, source, side, day, typical, samples) values (?,?,?,?,?,?)", d.p2p || []);
+    return Response.json({ ok: true, days, coins: c, fx: f, p2p: p });
+  } catch (e) {
+    return Response.json({ ok: false, err: String(e).slice(0, 300) }, { status: 500 });
+  }
+});
