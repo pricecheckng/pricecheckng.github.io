@@ -22,6 +22,7 @@ async function pipeline(stmts: { sql: string; args?: Arg[] }[]): Promise<void> {
 const SCHEMA = [
   "create table if not exists coins_daily (coin_id text not null, day text not null, price_usd real, price_ngn real, market_cap_usd real, volume_24h_usd real, rank integer, primary key (coin_id, day)) without rowid",
   "create table if not exists fx_daily (currency text not null, day text not null, per_usd real, primary key (currency, day)) without rowid",
+  "create table if not exists points_4h (coin_id text not null, ts integer not null, price real, primary key (coin_id, ts)) without rowid",
   "create table if not exists p2p_daily (currency text not null, source text not null, side text not null, day text not null, typical real, samples integer, primary key (currency, source, side, day)) without rowid",
 ];
 
@@ -31,6 +32,22 @@ async function load(table: string, sql: string, rows: unknown[][]): Promise<numb
     const part = rows.slice(i, i + 200);
     await pipeline(part.map((r) => ({ sql, args: r.map(arg) })));
     n += part.length;
+  }
+  return n;
+}
+
+// chart points of tokenized assets (no exchange has their history): many rows per statement keeps the copy quick
+async function loadPoints(rows: unknown[][]): Promise<number> {
+  const PER = 300, STMTS = 8;
+  let n = 0;
+  for (let i = 0; i < rows.length; i += PER * STMTS) {
+    const stmts: { sql: string; args: Arg[] }[] = [];
+    for (let j = i; j < Math.min(rows.length, i + PER * STMTS); j += PER) {
+      const part = rows.slice(j, j + PER);
+      stmts.push({ sql: "insert or replace into points_4h (coin_id, ts, price) values " + part.map(() => "(?,?,?)").join(","), args: part.flatMap((r) => [arg(r[0]), { type: "integer", value: String(r[1]) } as Arg, arg(r[2])]) });
+    }
+    await pipeline(stmts);
+    n += Math.min(rows.length - i, PER * STMTS);
   }
   return n;
 }
@@ -50,7 +67,12 @@ Deno.serve(async (req) => {
     const c = await load("coins_daily", "insert or replace into coins_daily (coin_id, day, price_usd, price_ngn, market_cap_usd, volume_24h_usd, rank) values (?,?,?,?,?,?,?)", d.coins || []);
     const f = await load("fx_daily", "insert or replace into fx_daily (currency, day, per_usd) values (?,?,?)", d.fx || []);
     const p = await load("p2p_daily", "insert or replace into p2p_daily (currency, source, side, day, typical, samples) values (?,?,?,?,?,?)", d.p2p || []);
-    return Response.json({ ok: true, days, coins: c, fx: f, p2p: p });
+    const { data: pts, error: e3 } = await sb.rpc("history_points_export", { p_days: days });
+    if (e3) return Response.json({ ok: false, err: e3.message }, { status: 500 });
+    const prow = (pts || []) as unknown[][];
+    const t = await loadPoints(prow);
+    if (prow.length) await sb.rpc("history_points_done", { p_through: new Date(Math.max(...prow.map((r) => Number(r[1]))) * 1000).toISOString() });
+    return Response.json({ ok: true, days, coins: c, fx: f, p2p: p, points: t });
   } catch (e) {
     return Response.json({ ok: false, err: String(e).slice(0, 300) }, { status: 500 });
   }

@@ -42,6 +42,10 @@ Deno.serve(async (req) => {
       const id = u.get("id") || ""; if (!/^[a-z0-9._-]{1,80}$/i.test(id)) return new Response(JSON.stringify({ error: "bad id" }), { status: 400, headers: { ...CORS, ...J } });
       cols = ["day", "price_usd", "price_ngn", "market_cap_usd", "volume_24h_usd", "rank"];
       rows = await q("select day, price_usd, price_ngn, market_cap_usd, volume_24h_usd, rank from coins_daily where coin_id = ? and day >= ? order by day", [txt(id), txt(since)]);
+    } else if (type === "points") {
+      const id = u.get("id") || ""; if (!/^[a-z0-9._-]{1,80}$/i.test(id)) return new Response(JSON.stringify({ error: "bad id" }), { status: 400, headers: { ...CORS, ...J } });
+      cols = ["ts", "price"];
+      rows = await q("select ts, price from points_4h where coin_id = ? and ts >= ? order by ts", [txt(id), { type: "integer", value: String(Math.floor(Date.now() / 1000) - days * 86400) }]);
     } else if (type === "fx") {
       const cur = (u.get("cur") || "").toUpperCase(); if (!/^[A-Z]{3,5}$/.test(cur)) return new Response(JSON.stringify({ error: "bad currency" }), { status: 400, headers: { ...CORS, ...J } });
       cols = ["day", "per_usd"];
@@ -52,7 +56,7 @@ Deno.serve(async (req) => {
       cols = ["day", "typical", "samples"];
       rows = await q("select day, typical, samples from p2p_daily where currency = ? and source = ? and side = ? and day >= ? order by day", [txt(cur), txt(source), txt(side), txt(since)]);
     } else {
-      return new Response(JSON.stringify({ error: "type must be coin, fx or p2p" }), { status: 400, headers: { ...CORS, ...J } });
+      return new Response(JSON.stringify({ error: "type must be coin, points, fx or p2p" }), { status: 400, headers: { ...CORS, ...J } });
     }
     const body = JSON.stringify({ cols, rows });
     if (rows.length) cache.set(key, { t: now, body });
