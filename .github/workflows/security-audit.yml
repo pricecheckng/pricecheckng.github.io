@@ -179,6 +179,13 @@ jobs:
             echo "## binance responses"; q "select r.status_code, to_char(r.created,'HH24:MI:SS') c, left(r.content,90) body from net._http_response r where r.content like '%pairs%' order by r.id desc limit 4"
             echo "## freshness"; q "select count(*) filter (where last_updated>now()-interval '4 minutes') fresh4, count(*) filter (where last_updated>now()-interval '30 minutes') fresh30 from public.coins"
           fi
+          if [ "$MODE" = "dexapply" ]; then echo "## dex apply"; q sql/dex.sql; fi
+          if [ "$MODE" = "dexswitch" ]; then q sql/dex-switch.sql; q "select private.call_dex()"; fi
+          if [ "$MODE" = "dexrollback" ]; then q sql/dex-rollback.sql; fi
+          if [ "$MODE" = "dexcheck" ]; then
+            echo "## dex responses"; q "select r.status_code, to_char(r.created,'HH24:MI:SS') c, left(coalesce(r.content,r.error_msg),160) body from net._http_response r where r.content like '%dexscreener%' or r.content like '%\"jobs\"%' order by r.id desc limit 3"
+            echo "## dex fill"; q "select count(*) filled from private.dex_fill"
+          fi
           if [ "$MODE" = "apply" ]; then echo "## apply"; q sql/feed-collector.sql; fi
           if [ "$MODE" = "probe" ]; then
             for ex in hashkey bitmart coinex buda foxbit; do
