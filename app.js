@@ -2506,7 +2506,10 @@ function initChart(c, sp, sec) {
     if (s && !cpWarm.has(c.id)) { cpWarm.add(c.id); Object.keys(CHART_RANGES).filter((k) => k !== V.r).forEach((k, i) => setTimeout(() => { getSeries(c, k, sp).catch(() => {}); }, 400 + i * 500)); }
     if (s && !s.dex && klCoin.get(c.id) && !exName) { exName = klCoin.get(c.id); paint(); }
     if (!s) {
-      $("#cpChart").innerHTML = `<p class="muted" style="margin:8px 0 0">This chart is not available for this coin.</p>`;
+      const stale = c.last_updated && Date.now() - new Date(c.last_updated).getTime() > 2 * 864e5;
+      $("#cpChart").innerHTML = stale
+        ? `<p class="muted" style="margin:8px 0 0">No live price for this coin right now. The last price we recorded was on ${esc(new Date(c.last_updated).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }))}, so the price shown above may be out of date and there is no chart.</p>`
+        : `<p class="muted" style="margin:8px 0 0">This chart is not available for this coin.</p>`;
       ["cpWk", "cpRead", "cpAxis", "cpLH"].forEach((id) => { const e = $("#" + id); if (e) e.innerHTML = ""; });
       return;
     }
