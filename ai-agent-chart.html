@@ -1152,19 +1152,25 @@ const getToken = () => { try { for (let i = 0; i < localStorage.length; i++) { c
 let _refreshing = null;
 function ensureFresh(force) {
   if (_refreshing) return _refreshing;
+  const work = async () => {
+    // read the stored session again inside the lock: the main app may have just renewed it
+    let key = null, v = null;
+    for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (/^sb-.*-auth-token$/.test(k)) { key = k; v = JSON.parse(localStorage.getItem(k)); break; } }
+    const se = v && (v.access_token ? v : v.currentSession);
+    if (!se || !se.access_token || !se.refresh_token) return;
+    let exp = 0; try { exp = JSON.parse(atob(se.access_token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).exp || 0; } catch (_) {}
+    if (exp - Date.now() / 1000 > 90 && !(force && force === se.access_token)) return;
+    const r = await fetch(SUPABASE_URL + '/auth/v1/token?grant_type=refresh_token', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SUPABASE_KEY }, body: JSON.stringify({ refresh_token: se.refresh_token }) });
+    if (!r.ok) return;
+    const n = await r.json(); if (!n || !n.access_token) return;
+    const ns = { ...se, access_token: n.access_token, refresh_token: n.refresh_token || se.refresh_token, expires_in: n.expires_in, expires_at: Math.floor(Date.now() / 1000) + (n.expires_in || 3600), token_type: n.token_type || se.token_type, user: n.user || se.user };
+    localStorage.setItem(key, JSON.stringify(v.access_token ? ns : { ...v, currentSession: ns }));
+  };
   _refreshing = (async () => {
     try {
-      let key = null, v = null;
-      for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (/^sb-.*-auth-token$/.test(k)) { key = k; v = JSON.parse(localStorage.getItem(k)); break; } }
-      const se = v && (v.access_token ? v : v.currentSession);
-      if (!se || !se.access_token || !se.refresh_token) return;
-      let exp = 0; try { exp = JSON.parse(atob(se.access_token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).exp || 0; } catch (_) {}
-      if (!force && exp - Date.now() / 1000 > 90) return;
-      const r = await fetch(SUPABASE_URL + '/auth/v1/token?grant_type=refresh_token', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SUPABASE_KEY }, body: JSON.stringify({ refresh_token: se.refresh_token }) });
-      if (!r.ok) return;
-      const n = await r.json(); if (!n || !n.access_token) return;
-      const ns = { ...se, access_token: n.access_token, refresh_token: n.refresh_token || se.refresh_token, expires_in: n.expires_in, expires_at: Math.floor(Date.now() / 1000) + (n.expires_in || 3600), token_type: n.token_type || se.token_type, user: n.user || se.user };
-      localStorage.setItem(key, JSON.stringify(v.access_token ? ns : { ...v, currentSession: ns }));
+      // same lock name the Supabase library uses, so the two never renew at the same moment
+      let key = null; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (/^sb-.*-auth-token$/.test(k)) { key = k; break; } }
+      if (key && navigator.locks && navigator.locks.request) await navigator.locks.request('lock:' + key, work); else await work();
     } catch (_) {} finally { _refreshing = null; }
   })();
   return _refreshing;
@@ -1691,7 +1697,7 @@ async function ask(q) {
   try {
     const call = t => fetch(SUPABASE_URL + '/functions/v1/pcn-chat2', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SUPABASE_KEY, Authorization: 'Bearer ' + t }, body: JSON.stringify({ question: q, mode: agMode, chart: ctxText, stream: true }) });
     let r = await call(tok);
-    if (r.status === 401) { await ensureFresh(true); const t2 = getToken(); if (t2 && t2 !== tok) r = await call(t2); }
+    if (r.status === 401) { await ensureFresh(tok); const t2 = getToken(); if (t2 && t2 !== tok) r = await call(t2); }
     let j = {};
     if (r.ok && /event-stream/.test(r.headers.get('Content-Type') || '')) {
       let full = '', buf = '', last = 0, lv = null;
