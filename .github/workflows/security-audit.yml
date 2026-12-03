@@ -369,6 +369,11 @@ jobs:
             q "select cron.alter_job((select jobid from cron.job where jobname='sync-own'), active := true)"
             q "select jobname, schedule, active from cron.job where jobname in ('feed-collect','sync-own')"
           fi
+          if [ "$MODE" = "hocheck" ]; then
+            echo "## project 2 pushes"; bash scripts/p2sql.sh "select to_char(d.start_time,'HH24:MI') t, d.status, left(d.return_message,330) m from cron.job_run_details d join cron.job j on j.jobid=d.jobid where j.jobname='handover-push' order by d.start_time desc limit 3"
+            echo "## main freshness"; q "select count(*) filter (where last_updated > now() - interval '10 minutes') fresh10, count(*) filter (where last_updated > now() - interval '60 minutes') fresh60, count(*) filter (where market_cap_rank <= 300 and last_updated > now() - interval '15 minutes') top300_fresh15, count(*) filter (where market_cap_rank <= 300) top300 from public.coins"
+            q "select to_char(max(updated_at),'HH24:MI:SS') last_market_row, count(*) filter (where updated_at > now() - interval '40 minutes') fresh_rows from private.own_markets"
+          fi
           if [ "$MODE" = "toastexp" ]; then q sql/toast-experiment.sql; fi
           if [ "$MODE" = "restonly" ]; then
             for n in 1 2 3; do curl -s -m 25 -o /dev/null -w "anon coins %{http_code} %{time_total}s\n" -H "apikey: $PUBKEY" -H "Authorization: Bearer $PUBKEY" "https://lbkpdepqymfjgmoouafv.supabase.co/rest/v1/coins?select=id&limit=1"; done
