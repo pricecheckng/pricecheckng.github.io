@@ -3,7 +3,7 @@
 -- Rollback: sql/handover-main-rollback.sql
 create or replace function public.prices_import(p_key text, p_coins jsonb, p_markets jsonb, p_fill_ids jsonb, p_apply boolean default false)
 returns jsonb language plpgsql security definer set search_path = 'public','private','vault' as $$
-declare k text; ngn numeric; u1 int := 0; u2 int := 0; u3 int := 0; um int := 0; nc int; nm int; gap int := 0; rk text;
+declare k text; ngn numeric; oc int := 0; og1 int := 0; og5 int := 0; u1 int := 0; u2 int := 0; u3 int := 0; um int := 0; nc int; nm int; gap int := 0; rk text;
 begin
   select decrypted_secret into k from vault.decrypted_secrets where name = 'api_snapshot_key';
   if k is null or p_key is distinct from k then raise exception 'forbidden' using errcode = '42501'; end if;
@@ -19,6 +19,8 @@ begin
     from jsonb_array_elements(coalesce(p_markets, '[]'::jsonb)) x;
   select count(*) into nm from tmp_im;
   select count(*) into gap from tmp_ic t join public.coins c on c.id = t.id where c.price_usd > 0 and t.price > 0 and abs(t.price / c.price_usd - 1) > 0.02;
+  select count(*), count(*) filter (where abs(t.price / o.price_med - 1) > 0.01), count(*) filter (where abs(t.price / o.price_med - 1) > 0.05)
+    into oc, og1, og5 from tmp_ic t join private.own_stats o on o.id = t.id where t.kind = 'o' and o.price_med > 0 and t.price > 0 and o.updated_at > now() - interval '30 minutes';
   begin
     perform set_config('pc.own', '1', true);
     -- coins priced from exchange data (same trimming rules as sync_own_apply)
@@ -28,6 +30,7 @@ begin
     get diagnostics u1 = row_count;
     update public.coins c set price_usd = t.price, price_ngn = case when ngn > 0 then t.price * ngn else c.price_ngn end, last_updated = now()
     from tmp_ic t where t.kind = 'o' and t.id = c.id and t.price > 0
+    and (c.last_updated is null or c.last_updated < now() - interval '10 minutes')
     and (c.last_updated is null or c.last_updated < now() - interval '60 minutes' or (c.price_usd is distinct from t.price and (coalesce(c.market_cap_rank, 99999) <= 300 or coalesce(c.price_usd, 0) <= 0 or abs(t.price / c.price_usd - 1) >= 0.001)));
     get diagnostics u3 = row_count;
     -- coins filled from Live Coin Watch
@@ -52,6 +55,6 @@ begin
     end if;
   exception when sqlstate 'P0099' then null;
   end;
-  return jsonb_build_object('apply', p_apply, 'coins_sent', nc, 'markets_sent', nm, 'gap_over_2pct', gap,
+  return jsonb_build_object('apply', p_apply, 'coins_sent', nc, 'markets_sent', nm, 'gap_over_2pct', gap, 'own_compared', oc, 'own_gap_over_1pct', og1, 'own_gap_over_5pct', og5,
     'vol_updated', u1, 'price_updated', u3, 'lcw_updated', u2, 'market_rows', um, 'ranks', rk);
 end $$;
