@@ -359,7 +359,7 @@ jobs:
           fi
           if [ "$MODE" = "hogo" ]; then
             echo "## schedule push in project 2"; bash scripts/p2sql.sh "select cron.schedule('handover-push', '3-59/5 * * * *', 'select private.push_main(true)')"
-            echo "## stop main collector + roll-up"; q "select jobname, active from cron.alter_job((select jobid from cron.job where jobname='feed-collect'), active := false) a, cron.job where jobid=(select jobid from cron.job where jobname='feed-collect')" 
+            echo "## stop main collector + roll-up"; q "select cron.alter_job((select jobid from cron.job where jobname='feed-collect'), active := false)"
             q "select cron.alter_job((select jobid from cron.job where jobname='sync-own'), active := false)"
             q "select jobname, schedule, active from cron.job where jobname in ('feed-collect','sync-own','recalc-ranks')"
           fi
