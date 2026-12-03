@@ -284,6 +284,7 @@ jobs:
             q "drop table private.io_snap"
           fi
           if [ "$MODE" = "unlogtest" ]; then q sql/unlogged-test-tables.sql; fi
+          if [ "$MODE" = "colsize" ]; then q sql/colsize.sql; fi
           if [ "$MODE" = "restonly" ]; then
             for n in 1 2 3; do curl -s -m 25 -o /dev/null -w "anon coins %{http_code} %{time_total}s\n" -H "apikey: $PUBKEY" -H "Authorization: Bearer $PUBKEY" "https://lbkpdepqymfjgmoouafv.supabase.co/rest/v1/coins?select=id&limit=1"; done
             curl -s -m 25 -w "\nhealth %{http_code} %{time_total}s\n" -H "Authorization: Bearer $T" "https://api.supabase.com/v1/projects/lbkpdepqymfjgmoouafv/health?services=db&services=rest&services=auth" | cut -c1-400
