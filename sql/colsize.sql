@@ -1,2 +1,1 @@
 select key, round(avg(length(value)))::int avg_chars, round(max(length(value)))::int max_chars from public.coins c, jsonb_each_text(to_jsonb(c)) where value is not null group by key order by 2 desc limit 12;
-select pg_size_pretty(pg_relation_size('public.coins')) heap, pg_size_pretty(pg_indexes_size('public.coins')) idx, (select count(*) from pg_indexes where tablename='coins' and schemaname='public') nidx;
