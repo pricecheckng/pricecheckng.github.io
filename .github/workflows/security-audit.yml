@@ -307,13 +307,6 @@ jobs:
             echo "## settings"; q "select name, setting, unit from pg_settings where name in ('shared_buffers','work_mem','maintenance_work_mem','effective_cache_size','max_connections','max_worker_processes','temp_buffers') order by 1"
             echo "## backends"; q "select backend_type, count(*) from pg_stat_activity group by 1 order by 2 desc"
           fi
-          if [ "$MODE" = "poolcfg" ]; then
-            REF=lbkpdepqymfjgmoouafv
-            echo "## postgrest config"; curl -s -m 30 -H "Authorization: Bearer $T" "https://api.supabase.com/v1/projects/$REF/postgrest" | cut -c1-500; echo
-            echo "## pooler config"; curl -s -m 30 -H "Authorization: Bearer $T" "https://api.supabase.com/v1/projects/$REF/config/database/pooler" | cut -c1-700; echo
-            echo "## postgres config"; curl -s -m 30 -H "Authorization: Bearer $T" "https://api.supabase.com/v1/projects/$REF/config/database/postgres" | cut -c1-700; echo
-            echo "## who holds connections"; q "select usename, application_name, state, count(*), round(avg(extract(epoch from now()-backend_start))) age_s from pg_stat_activity where backend_type='client backend' group by 1,2,3 order by 4 desc"
-          fi
           if [ "$MODE" = "restonly" ]; then
             for n in 1 2 3; do curl -s -m 25 -o /dev/null -w "anon coins %{http_code} %{time_total}s\n" -H "apikey: $PUBKEY" -H "Authorization: Bearer $PUBKEY" "https://lbkpdepqymfjgmoouafv.supabase.co/rest/v1/coins?select=id&limit=1"; done
             curl -s -m 25 -w "\nhealth %{http_code} %{time_total}s\n" -H "Authorization: Bearer $T" "https://api.supabase.com/v1/projects/lbkpdepqymfjgmoouafv/health?services=db&services=rest&services=auth" | cut -c1-400
