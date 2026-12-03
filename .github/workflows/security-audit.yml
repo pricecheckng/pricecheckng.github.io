@@ -317,6 +317,7 @@ jobs:
             python3 -c 'import json;d=json.load(open("/tmp/pr1.json"));print("db_pool now:", d.get("db_pool"), "| schema:", d.get("db_schema"), "| max_rows:", d.get("max_rows"))'
             rm -f /tmp/pr0.json /tmp/pr1.json /tmp/mask.txt
           fi
+          if [ "$MODE" = "proj2" ]; then bash scripts/proj2.sh; fi
           if [ "$MODE" = "restonly" ]; then
             for n in 1 2 3; do curl -s -m 25 -o /dev/null -w "anon coins %{http_code} %{time_total}s\n" -H "apikey: $PUBKEY" -H "Authorization: Bearer $PUBKEY" "https://lbkpdepqymfjgmoouafv.supabase.co/rest/v1/coins?select=id&limit=1"; done
             curl -s -m 25 -w "\nhealth %{http_code} %{time_total}s\n" -H "Authorization: Bearer $T" "https://api.supabase.com/v1/projects/lbkpdepqymfjgmoouafv/health?services=db&services=rest&services=auth" | cut -c1-400
