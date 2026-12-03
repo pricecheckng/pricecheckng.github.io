@@ -1,26 +1,24 @@
 {
- "when": "2026-12-01 23:33 UTC",
+ "when": "2026-12-03 04:35 UTC",
  "base": "https://pricecheckng.com.ng",
  "rows": [
   {
    "dbg": {
     "contrast": [
      "<b> :: Fix any of the following: Element has insufficient color contrast of 4.04 (foreground color: #308e66, background color: #ffffff, font size: 9.4pt (12.5px), font",
+     "<span class=\"ch mkt-dn\"> :: Fix any of the following: Element has insufficient color contrast of 4.35 (foreground color: #dc2626, background color: #f3f3f3, font size: 8.6pt (11.5px), font",
+     "<span class=\"ch mkt-dn\"> :: Fix any of the following: Element has insufficient color contrast of 4.35 (foreground color: #dc2626, background color: #f3f3f3, font size: 8.6pt (11.5px), font",
+     "<span class=\"ch mkt-dn\"> :: Fix any of the following: Element has insufficient color contrast of 4.35 (foreground color: #dc2626, background color: #f3f3f3, font size: 8.6pt (11.5px), font",
      "<button type=\"button\" class=\"mk-nc on\" role=\"radio\" aria-checked=\"true\" data-n=\"\"> :: Fix any of the following: Element has insufficient color contrast of 2.16 (foreground color: #14b866, background color: #d9f0e3, font size: 11.4pt (15.2px), fon",
-     "<span> :: Fix any of the following: Element has insufficient color contrast of 2.69 (foreground color: #96a09a, background color: #ffffff, font size: 8.6pt (11.52px), fon",
-     "<span> :: Fix any of the following: Element has insufficient color contrast of 2.69 (foreground color: #96a09a, background color: #ffffff, font size: 8.6pt (11.52px), fon",
-     "<span> :: Fix any of the following: Element has insufficient color contrast of 2.69 (foreground color: #96a09a, background color: #ffffff, font size: 8.6pt (11.52px), fon",
      "<span> :: Fix any of the following: Element has insufficient color contrast of 2.69 (foreground color: #96a09a, background color: #ffffff, font size: 8.6pt (11.52px), fon"
     ],
     "shifts": [
-     "<div id=\"lwrap\">",
      "<div id=\"list\" class=\"list\" aria-label=\"Coins\">",
-     "<div id=\"lwrap\">",
      "<div class=\"topr\">",
      "<b>"
     ],
     "label": [
-     "<a class=\"mkt-c\" href=\"fear-greed\" aria-label=\"Fear and Greed index 12\"> :: Fix any of the following: Text inside the element is not included in the accessible name"
+     "<a class=\"mkt-c\" href=\"fear-greed\" aria-label=\"Fear and Greed index 13\"> :: Fix any of the following: Text inside the element is not included in the accessible name"
     ]
    },
    "page": "/",
@@ -28,8 +26,8 @@
    "seo": 100,
    "a11y": 96,
    "bp": 89,
-   "lcp": "4.4 s",
-   "cls": "0.021",
+   "lcp": "4.3 s",
+   "cls": "0.005",
    "tbt": "0 ms",
    "issues": [
     "Browser errors were logged to the console",
@@ -92,10 +90,10 @@
    "dbg": {
     "contrast": [
      "<em> :: Fix any of the following: Element has insufficient color contrast of 3.89 (foreground color: #0b7d4d, background color: #d0e4dc, font size: 7.2pt (9.6px), font ",
-     "<em> :: Fix any of the following: Element has insufficient color contrast of 3.89 (foreground color: #0b7d4d, background color: #d0e4dc, font size: 7.2pt (9.6px), font "
+     "<em> :: Fix any of the following: Element has insufficient color contrast of 3.89 (foreground color: #0b7d4d, background color: #d0e4dc, font size: 7.2pt (9.6px), font ",
+     "<button type=\"button\" data-rg=\"24h\" style=\"border: 1px solid rgb(203, 213, 208); background: rgb(22, 163, 74); color: rgb(255, 255, 255); bo :: Fix any of the following: Element has insufficient color contrast of 3.29 (foreground color: #ffffff, background color: #16a34a, font size: 9.6pt (12.8px), font"
     ],
     "shifts": [
-     "<div id=\"sk\" aria-hidden=\"true\" hidden=\"\">",
      "<div id=\"sk\" aria-hidden=\"true\" hidden=\"\">"
     ],
     "label": [
@@ -108,7 +106,7 @@
    "a11y": 95,
    "bp": 100,
    "lcp": "2.8 s",
-   "cls": "0.053",
+   "cls": "0.032",
    "tbt": "0 ms",
    "issues": [
     "Largest Contentful Paint element",
@@ -128,19 +126,19 @@
     "label": []
    },
    "page": "/converter",
-   "perf": 94,
+   "perf": 99,
    "seo": 100,
    "a11y": 100,
    "bp": 100,
-   "lcp": "2.4 s",
-   "cls": "0.025",
+   "lcp": "1.7 s",
+   "cls": "0.029",
    "tbt": "0 ms",
    "issues": [
     "Eliminate render-blocking resources",
+    "Use efficient cache lifetimes",
     "Network dependency tree",
     "Render blocking requests",
-    "Serve static assets with an efficient cache policy",
-    "Serve images in next-gen formats"
+    "Serve static assets with an efficient cache policy"
    ]
   },
   {
