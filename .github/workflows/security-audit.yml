@@ -319,6 +319,7 @@ jobs:
           fi
           if [ "$MODE" = "proj2" ]; then bash scripts/proj2.sh; fi
           if [ "$MODE" = "proj2defs" ]; then bash scripts/proj2-defs.sh; fi
+          if [ "$MODE" = "mainsnapdef" ]; then q sql/p-main-def.sql | sed -E "s/eyJ[A-Za-z0-9_.-]{20,}/<redacted>/g; s/sb_(secret|publishable)_[A-Za-z0-9_-]+/<redacted>/g"; fi
           if [ "$MODE" = "restonly" ]; then
             for n in 1 2 3; do curl -s -m 25 -o /dev/null -w "anon coins %{http_code} %{time_total}s\n" -H "apikey: $PUBKEY" -H "Authorization: Bearer $PUBKEY" "https://lbkpdepqymfjgmoouafv.supabase.co/rest/v1/coins?select=id&limit=1"; done
             curl -s -m 25 -w "\nhealth %{http_code} %{time_total}s\n" -H "Authorization: Bearer $T" "https://api.supabase.com/v1/projects/lbkpdepqymfjgmoouafv/health?services=db&services=rest&services=auth" | cut -c1-400
