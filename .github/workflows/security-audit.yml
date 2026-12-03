@@ -339,6 +339,16 @@ jobs:
             q "select jobname, schedule, active, left(command,120) cmd from cron.job where command ilike '%sync_own%' or command ilike '%recalc%' or command ilike '%call_collect%' or jobname ilike '%collect%' or jobname ilike '%own%' order by 1"
             q "select pg_get_functiondef('private.recalc_ranks()'::regprocedure) d" > /tmp/d.json; python3 -c 'import json;print(json.load(open("/tmp/d.json"))[0]["d"])' | head -30
           fi
+          if [ "$MODE" = "hoapply" ]; then
+            echo "## main receiver"; q sql/handover-main.sql
+            echo "## lcw key"; bash scripts/copy-lcw-key.sh
+            echo "## project 2"; bash scripts/p2sql.sh sql/p2/handover-1.sql
+          fi
+          if [ "$MODE" = "hotest" ]; then
+            bash scripts/p2sql.sh "select private.sync_own_stats() a"
+            bash scripts/p2sql.sh "select private.push_main(false) dry_run"
+          fi
+          if [ "$MODE" = "horollback" ]; then q sql/handover-main-rollback.sql; bash scripts/p2sql.sh sql/p2/handover-rollback.sql; fi
           if [ "$MODE" = "toastexp" ]; then q sql/toast-experiment.sql; fi
           if [ "$MODE" = "restonly" ]; then
             for n in 1 2 3; do curl -s -m 25 -o /dev/null -w "anon coins %{http_code} %{time_total}s\n" -H "apikey: $PUBKEY" -H "Authorization: Bearer $PUBKEY" "https://lbkpdepqymfjgmoouafv.supabase.co/rest/v1/coins?select=id&limit=1"; done
