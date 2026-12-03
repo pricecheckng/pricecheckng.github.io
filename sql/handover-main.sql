@@ -45,6 +45,7 @@ begin
     on conflict (coin_id, exchange) do update set price_usd = excluded.price_usd, volume_usd = excluded.volume_usd, updated_at = excluded.updated_at;
     get diagnostics um = row_count;
     if p_apply then
+      delete from private.own_markets where updated_at < now() - interval '2 days';
       truncate private.own_fill;
       insert into private.own_fill (id, symbol, price, volume_usd, mcap, chg, price_now, mcap_now)
       select c.id, upper(c.symbol), c.price_usd, c.volume_24h_usd, c.market_cap_usd, c.change_24h_pct, c.price_usd, c.market_cap_usd

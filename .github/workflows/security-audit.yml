@@ -351,6 +351,24 @@ jobs:
           fi
           if [ "$MODE" = "horollback" ]; then q sql/handover-main-rollback.sql; bash scripts/p2sql.sh sql/p2/handover-rollback.sql; fi
           if [ "$MODE" = "gapdiag" ]; then bash scripts/p2sql.sh sql/p2/gapdiag.sql; fi
+          if [ "$MODE" = "hosend" ]; then
+            q sql/handover-main.sql
+            bash scripts/p2sql.sh "select private.sync_own_stats() a"
+            bash scripts/p2sql.sh "select private.push_main(true) first_send"
+            q "select count(*) filter (where last_updated > now() - interval '10 minutes') fresh10, count(*) filter (where last_updated > now() - interval '60 minutes') fresh60, count(*) n from public.coins"
+          fi
+          if [ "$MODE" = "hogo" ]; then
+            echo "## schedule push in project 2"; bash scripts/p2sql.sh "select cron.schedule('handover-push', '3-59/5 * * * *', 'select private.push_main(true)')"
+            echo "## stop main collector + roll-up"; q "select jobname, active from cron.alter_job((select jobid from cron.job where jobname='feed-collect'), active := false) a, cron.job where jobid=(select jobid from cron.job where jobname='feed-collect')" 
+            q "select cron.alter_job((select jobid from cron.job where jobname='sync-own'), active := false)"
+            q "select jobname, schedule, active from cron.job where jobname in ('feed-collect','sync-own','recalc-ranks')"
+          fi
+          if [ "$MODE" = "hoback" ]; then
+            bash scripts/p2sql.sh "select cron.unschedule('handover-push')"
+            q "select cron.alter_job((select jobid from cron.job where jobname='feed-collect'), active := true)"
+            q "select cron.alter_job((select jobid from cron.job where jobname='sync-own'), active := true)"
+            q "select jobname, schedule, active from cron.job where jobname in ('feed-collect','sync-own')"
+          fi
           if [ "$MODE" = "toastexp" ]; then q sql/toast-experiment.sql; fi
           if [ "$MODE" = "restonly" ]; then
             for n in 1 2 3; do curl -s -m 25 -o /dev/null -w "anon coins %{http_code} %{time_total}s\n" -H "apikey: $PUBKEY" -H "Authorization: Bearer $PUBKEY" "https://lbkpdepqymfjgmoouafv.supabase.co/rest/v1/coins?select=id&limit=1"; done
