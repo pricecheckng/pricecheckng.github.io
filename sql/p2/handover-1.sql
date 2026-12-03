@@ -74,6 +74,6 @@ begin
       select x->>0, x->>1, nullif(x->>2,'')::numeric, nullif(x->>3,'')::numeric, now() from jsonb_array_elements(mk) x
       on conflict (coin_id, exchange) do update set price = excluded.price, vol = excluded.vol, sent_at = excluded.sent_at;
   end if;
-  return 'sent coins ' || nc || ', markets ' || nm || ' -> ' || left(res, 400);
+  return 'sent coins ' || nc || ', markets ' || nm || ' -> ' || left(res, 1300);
 exception when others then return 'failed: ' || sqlerrm;
 end $$;

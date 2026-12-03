@@ -22,8 +22,9 @@ begin
   select count(*), count(*) filter (where abs(t.price / o.price_med - 1) > 0.01), count(*) filter (where abs(t.price / o.price_med - 1) > 0.05)
     into oc, og1, og5 from tmp_ic t join private.own_stats o on o.id = t.id where t.kind = 'o' and o.price_med > 0 and t.price > 0 and o.updated_at > now() - interval '30 minutes';
   select coalesce(jsonb_agg(jsonb_build_array(t.id, t.kind, t.price, c.price_usd, round(t.vol), c.market_cap_rank, to_char(c.last_updated, 'HH24:MI')) order by abs(t.price / c.price_usd - 1) desc), '[]'::jsonb) into bg
-    from tmp_ic t join public.coins c on c.id = t.id
+    from (select * from tmp_ic) t join public.coins c on c.id = t.id
     where c.price_usd > 0 and t.price > 0 and abs(t.price / c.price_usd - 1) > 0.05;
+  bg := (select coalesce(jsonb_agg(x), '[]'::jsonb) from (select x from jsonb_array_elements(bg) x limit 12) q);
   begin
     perform set_config('pc.own', '1', true);
     -- coins priced from exchange data (same trimming rules as sync_own_apply)
@@ -59,6 +60,6 @@ begin
     end if;
   exception when sqlstate 'P0099' then null;
   end;
-  return jsonb_build_object('apply', p_apply, 'coins_sent', nc, 'markets_sent', nm, 'gap_over_2pct', gap, 'big_gaps', bg, 'own_compared', oc, 'own_gap_over_1pct', og1, 'own_gap_over_5pct', og5,
+  return jsonb_build_object('apply', p_apply, 'coins_sent', nc, 'markets_sent', nm, 'gap_over_2pct', gap, 'big_gaps', bg, 'big_gap_count', (select count(*) from tmp_ic t join public.coins c on c.id = t.id where c.price_usd > 0 and t.price > 0 and abs(t.price / c.price_usd - 1) > 0.05), 'own_compared', oc, 'own_gap_over_1pct', og1, 'own_gap_over_5pct', og5,
     'vol_updated', u1, 'price_updated', u3, 'lcw_updated', u2, 'market_rows', um, 'ranks', rk);
 end $$;

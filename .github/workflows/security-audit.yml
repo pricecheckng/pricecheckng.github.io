@@ -344,9 +344,8 @@ jobs:
             echo "## lcw key"; bash scripts/copy-lcw-key.sh
             echo "## project 2"; bash scripts/p2sql.sh sql/p2/handover-1.sql
           fi
-          if [ "$MODE" = "hosql" ]; then q sql/handover-main.sql; fi
+          if [ "$MODE" = "hosql" ]; then q sql/handover-main.sql; bash scripts/p2sql.sh sql/p2/handover-1.sql; fi
           if [ "$MODE" = "hotest" ]; then
-            bash scripts/p2sql.sh "select private.sync_own_stats() a"
             bash scripts/p2sql.sh "select private.push_main(false) dry_run"
           fi
           if [ "$MODE" = "horollback" ]; then q sql/handover-main-rollback.sql; bash scripts/p2sql.sh sql/p2/handover-rollback.sql; fi
