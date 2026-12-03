@@ -6,4 +6,4 @@ select 'bucket' k, case when rk <= 300 then 'top300' when rk <= 1000 then '301-1
   count(*) filter (where gap > 0.02 and ex <= 2) over2_few_ex, round(percentile_cont(0.5) within group (order by gap)::numeric * 100, 3) med_gap_pct
 from g group by 2
 union all
-select 'top', id, ex::bigint, round(vol)::bigint, round(gap::numeric*100,1)::bigint, rk::bigint, null from (select * from g order by gap desc limit 8) t
+select 'top', id, ex, round(vol), round(gap::numeric*100,1), rk from (select * from g order by gap desc limit 8) t
