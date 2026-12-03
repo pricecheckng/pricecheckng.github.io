@@ -1,0 +1,1 @@
+select p.proname, (regexp_matches(p.prosrc, '[^\n]{0,70}last_updated[^\n]{0,90}', 'g'))[1] as line from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname in ('public','private') and p.prosrc ilike '%last_updated%' and p.prosrc ilike '%interval%' and p.proname not in ('sync_own_apply','sync_own_stats','feed_dex_apply') order by 1 limit 30;
