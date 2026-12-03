@@ -3,7 +3,7 @@
 -- Rollback: sql/handover-main-rollback.sql
 create or replace function public.prices_import(p_key text, p_coins jsonb, p_markets jsonb, p_fill_ids jsonb, p_apply boolean default false)
 returns jsonb language plpgsql security definer set search_path = 'public','private','vault' as $$
-declare k text; ngn numeric; oc int := 0; og1 int := 0; og5 int := 0; u1 int := 0; u2 int := 0; u3 int := 0; um int := 0; nc int; nm int; gap int := 0; rk text;
+declare k text; ngn numeric; bg jsonb; oc int := 0; og1 int := 0; og5 int := 0; u1 int := 0; u2 int := 0; u3 int := 0; um int := 0; nc int; nm int; gap int := 0; rk text;
 begin
   select decrypted_secret into k from vault.decrypted_secrets where name = 'api_snapshot_key';
   if k is null or p_key is distinct from k then raise exception 'forbidden' using errcode = '42501'; end if;
@@ -21,6 +21,9 @@ begin
   select count(*) into gap from tmp_ic t join public.coins c on c.id = t.id where c.price_usd > 0 and t.price > 0 and abs(t.price / c.price_usd - 1) > 0.02;
   select count(*), count(*) filter (where abs(t.price / o.price_med - 1) > 0.01), count(*) filter (where abs(t.price / o.price_med - 1) > 0.05)
     into oc, og1, og5 from tmp_ic t join private.own_stats o on o.id = t.id where t.kind = 'o' and o.price_med > 0 and t.price > 0 and o.updated_at > now() - interval '30 minutes';
+  select coalesce(jsonb_agg(jsonb_build_array(t.id, t.price, o.price_med, o.exchanges, round(o.volume_usd), c.market_cap_rank) order by abs(t.price / o.price_med - 1) desc), '[]'::jsonb) into bg
+    from (select * from tmp_ic) t join private.own_stats o on o.id = t.id join public.coins c on c.id = t.id
+    where t.kind = 'o' and o.price_med > 0 and t.price > 0 and o.updated_at > now() - interval '30 minutes' and abs(t.price / o.price_med - 1) > 0.05;
   begin
     perform set_config('pc.own', '1', true);
     -- coins priced from exchange data (same trimming rules as sync_own_apply)
@@ -56,6 +59,6 @@ begin
     end if;
   exception when sqlstate 'P0099' then null;
   end;
-  return jsonb_build_object('apply', p_apply, 'coins_sent', nc, 'markets_sent', nm, 'gap_over_2pct', gap, 'own_compared', oc, 'own_gap_over_1pct', og1, 'own_gap_over_5pct', og5,
+  return jsonb_build_object('apply', p_apply, 'coins_sent', nc, 'markets_sent', nm, 'gap_over_2pct', gap, 'big_gaps', bg, 'own_compared', oc, 'own_gap_over_1pct', og1, 'own_gap_over_5pct', og5,
     'vol_updated', u1, 'price_updated', u3, 'lcw_updated', u2, 'market_rows', um, 'ranks', rk);
 end $$;
