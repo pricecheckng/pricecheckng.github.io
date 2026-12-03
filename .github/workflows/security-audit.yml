@@ -329,6 +329,7 @@ jobs:
             bash scripts/p2sql.sh "select jobname, status, left(return_message,100) msg, to_char(start_time,'HH24:MI:SS') st from cron.job_run_details d join cron.job j using(jobid) order by start_time desc limit 6"
           fi
           if [ "$MODE" = "shadowcmp" ]; then bash scripts/p2compare.sh; fi
+          if [ "$MODE" = "shadowoff" ]; then bash scripts/p2sql.sh sql/p2/shadow-rollback.sql; fi
           if [ "$MODE" = "restonly" ]; then
             for n in 1 2 3; do curl -s -m 25 -o /dev/null -w "anon coins %{http_code} %{time_total}s\n" -H "apikey: $PUBKEY" -H "Authorization: Bearer $PUBKEY" "https://lbkpdepqymfjgmoouafv.supabase.co/rest/v1/coins?select=id&limit=1"; done
             curl -s -m 25 -w "\nhealth %{http_code} %{time_total}s\n" -H "Authorization: Bearer $T" "https://api.supabase.com/v1/projects/lbkpdepqymfjgmoouafv/health?services=db&services=rest&services=auth" | cut -c1-400
