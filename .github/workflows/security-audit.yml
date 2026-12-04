@@ -307,13 +307,14 @@ jobs:
             echo "## settings"; q "select name, setting, unit from pg_settings where name in ('shared_buffers','work_mem','maintenance_work_mem','effective_cache_size','max_connections','max_worker_processes','temp_buffers') order by 1"
             echo "## backends"; q "select backend_type, count(*) from pg_stat_activity group by 1 order by 2 desc"
           fi
-          if [ "$MODE" = "poolset" ] || [ "$MODE" = "poolunset" ]; then
+          if [ "$MODE" = "poolset" ] || [ "$MODE" = "poolunset" ] || [ "$MODE" = "pool11" ]; then
             REF=lbkpdepqymfjgmoouafv
-            V=6; [ "$MODE" = "poolunset" ] && V=null
+            V=6; [ "$MODE" = "poolunset" ] && V=null; [ "$MODE" = "pool11" ] && V=11
             curl -s -m 30 -H "Authorization: Bearer $T" "https://api.supabase.com/v1/projects/$REF/postgrest" -o /tmp/pr0.json
             python3 -c 'import json;print(json.load(open("/tmp/pr0.json")).get("jwt_secret",""))' > /tmp/mask.txt; echo "::add-mask::$(cat /tmp/mask.txt)"
             code=$(curl -s -m 60 -o /tmp/pr1.json -w "%{http_code}" -X PATCH -H "Authorization: Bearer $T" -H "Content-Type: application/json" -d "{\"db_pool\": $V}" "https://api.supabase.com/v1/projects/$REF/postgrest")
             echo "PATCH status: $code"
+            [ "$code" != "200" ] && python3 -c 'import json;d=json.load(open("/tmp/pr1.json"));print("error:", str(d.get("message", d))[:300])'
             python3 -c 'import json;d=json.load(open("/tmp/pr1.json"));print("db_pool now:", d.get("db_pool"), "| schema:", d.get("db_schema"), "| max_rows:", d.get("max_rows"))'
             rm -f /tmp/pr0.json /tmp/pr1.json /tmp/mask.txt
           fi
