@@ -36,6 +36,10 @@ p{margin:0 0 10px}
 .btn{display:inline-block;background:var(--g);color:#fff;text-decoration:none;font-weight:700;padding:11px 16px;border-radius:12px;margin:4px 8px 4px 0}
 .btn.alt{background:transparent;color:var(--g);border:1px solid var(--g)}
 .warn{font-size:13px;color:var(--mu)}
+.hv{display:grid;gap:10px}
+.hr{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px}
+.hr small{display:block;color:var(--mu);font-size:12px}
+.pill{display:inline-block;color:#fff;font-weight:700;font-size:13px;padding:3px 10px;border-radius:999px;white-space:nowrap}
 </style>
 <script src="/theme.js"></script>
 <script src="/i18n.js" defer></script></head>
@@ -53,6 +57,16 @@ p{margin:0 0 10px}
     <div class="lab" id="l">Loading…</div>
     <div class="cmp"><span>Yesterday <b id="y">--</b></span></div>
     <div class="sub" id="u"></div>
+  </div>
+
+  <div class="card" id="hist" hidden>
+    <h2>Historical values</h2>
+    <div class="hv" id="histRows"></div>
+  </div>
+
+  <div class="card" id="yr" hidden>
+    <h2>Yearly high and low</h2>
+    <div class="hv" id="yrRows"></div>
   </div>
 
   <div class="card">
@@ -102,6 +116,26 @@ function ago(t){ const m = Math.round((Date.now() - new Date(t)) / 60000); retur
     if (d.fng_at) $('u').textContent = 'Updated ' + ago(d.fng_at);
     $('wa').href = 'https://wa.me/?text=' + encodeURIComponent(`Crypto Fear & Greed today: ${v} (${d.fng_label}). Check it free on PriceCheck NG: https://pricecheckng.com.ng/fear-greed`);
   } catch (e) { $('l').textContent = 'Not available right now. Try again soon.'; }
+})();
+
+/* history: yesterday, last week, last month and the yearly high/low (daily values from alternative.me) */
+(async () => {
+  try {
+    const r = await fetch('https://api.alternative.me/fng/?limit=366');
+    const list = ((await r.json()).data || []).map(x => ({ v: +x.value, t: +x.timestamp * 1000 })).filter(x => isFinite(x.v));
+    if (list.length < 31) throw 0;
+    const name = v => v < 25 ? 'Extreme Fear' : v < 45 ? 'Fear' : v < 56 ? 'Neutral' : v < 75 ? 'Greed' : 'Extreme Greed';
+    const pill = v => `<span class="pill" style="background:${colorFor(v)}">${name(v)} · ${v}</span>`;
+    const day = t => new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+    const row = (label, x) => `<div class="hr"><span>${label}</span>${pill(x.v)}</div>`;
+    $('histRows').innerHTML = row('Yesterday', list[1]) + row('Last week', list[7]) + row('Last month', list[30]);
+    $('hist').hidden = false;
+    const year = list.slice(0, 365);
+    const hi = year.reduce((a, b) => (b.v > a.v ? b : a)), lo = year.reduce((a, b) => (b.v < a.v ? b : a));
+    const rowD = (label, x) => `<div class="hr"><span>${label}<small>${day(x.t)}</small></span>${pill(x.v)}</div>`;
+    $('yrRows').innerHTML = rowD('Yearly high', hi) + rowD('Yearly low', lo);
+    $('yr').hidden = false;
+  } catch (e) { /* the cards stay hidden if the history cannot load */ }
 })();
 </script>
 </body>
