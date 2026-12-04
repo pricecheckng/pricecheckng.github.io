@@ -39,6 +39,14 @@ p{margin:0 0 10px}
 .hv{display:grid;gap:10px}
 .hr{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px}
 .hr small{display:block;color:var(--mu);font-size:12px}
+.ch-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.ch-top h2{margin:0}
+.rg{display:flex;gap:4px;background:rgba(127,127,127,.12);border-radius:10px;padding:3px}
+.rg button{border:0;background:transparent;color:var(--mu);font:inherit;font-size:13px;font-weight:700;padding:4px 10px;border-radius:8px;cursor:pointer}
+.rg button.on{background:var(--card);color:var(--tx);box-shadow:0 1px 2px rgba(0,0,0,.15)}
+.lg{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--mu);margin-bottom:6px}
+.lg i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:5px}
+#fgc{width:100%;height:260px;display:block;touch-action:pan-y}
 .pill{display:inline-block;color:#fff;font-weight:700;font-size:13px;padding:3px 10px;border-radius:999px;white-space:nowrap}
 </style>
 <script src="/theme.js"></script>
@@ -67,6 +75,12 @@ p{margin:0 0 10px}
   <div class="card" id="yr" hidden>
     <h2>Yearly high and low</h2>
     <div class="hv" id="yrRows"></div>
+  </div>
+
+  <div class="card" id="chartCard" hidden>
+    <div class="ch-top"><h2>Fear &amp; Greed chart</h2><div class="rg" id="rg"><button data-d="30">30D</button><button data-d="365" class="on">1Y</button><button data-d="1000">3Y</button></div></div>
+    <div class="lg"><span><i style="background:linear-gradient(90deg,#e5484d,#c9a400,#12a150)"></i>Fear &amp; Greed index</span><span><i style="background:#8a96a0"></i>Bitcoin price</span></div>
+    <canvas id="fgc"></canvas>
   </div>
 
   <div class="card">
@@ -121,9 +135,10 @@ function ago(t){ const m = Math.round((Date.now() - new Date(t)) / 60000); retur
 /* history: yesterday, last week, last month and the yearly high/low (daily values from alternative.me) */
 (async () => {
   try {
-    const r = await fetch('https://api.alternative.me/fng/?limit=366');
+    const r = await fetch('https://api.alternative.me/fng/?limit=1100');
     const list = ((await r.json()).data || []).map(x => ({ v: +x.value, t: +x.timestamp * 1000 })).filter(x => isFinite(x.v));
     if (list.length < 31) throw 0;
+    window.__fng = list;
     const name = v => v < 25 ? 'Extreme Fear' : v < 45 ? 'Fear' : v < 56 ? 'Neutral' : v < 75 ? 'Greed' : 'Extreme Greed';
     const pill = v => `<span class="pill" style="background:${colorFor(v)}">${name(v)} · ${v}</span>`;
     const day = t => new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
@@ -136,6 +151,77 @@ function ago(t){ const m = Math.round((Date.now() - new Date(t)) / 60000); retur
     $('yrRows').innerHTML = rowD('Yearly high', hi) + rowD('Yearly low', lo);
     $('yr').hidden = false;
   } catch (e) { /* the cards stay hidden if the history cannot load */ }
+})();
+
+/* chart: index line (coloured by mood) with the Bitcoin price behind it; drag or touch to read a day */
+(async () => {
+  try {
+    const cv = $('fgc'), card = $('chartCard');
+    let fng = null, btc = null, days = 365, hover = -1;
+    for (let i = 0; i < 40 && !window.__fng; i++) await new Promise(r => setTimeout(r, 150));
+    fng = (window.__fng || []).slice().reverse();
+    if (fng.length < 31) return;
+    const dk = t => Math.floor(t / 86400000);
+    try {
+      const kr = await fetch('https://data-api.binance.vision/api/v3/klines?symbol=BTCUSDT&interval=1d&limit=1000');
+      btc = new Map((await kr.json()).map(k => [dk(+k[0]), +k[4]]));
+    } catch (e) { btc = new Map(); }
+    const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+    const name = v => v < 25 ? 'Extreme Fear' : v < 45 ? 'Fear' : v < 56 ? 'Neutral' : v < 75 ? 'Greed' : 'Extreme Greed';
+    const fmtP = v => v >= 1000 ? '$' + Math.round(v).toLocaleString('en-US') : '$' + v.toFixed(2);
+    let pts = [], W = 0, H = 0, L = 34, R = 46, T = 8, B = 22;
+    const X = i => L + (pts.length < 2 ? 0 : i * (W - L - R) / (pts.length - 1));
+    function draw() {
+      const dpr = window.devicePixelRatio || 1, cssW = cv.clientWidth, cssH = cv.clientHeight;
+      cv.width = Math.round(cssW * dpr); cv.height = Math.round(cssH * dpr);
+      const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); W = cssW; H = cssH;
+      pts = fng.slice(-days).map(x => ({ v: x.v, t: x.t, p: btc.get(dk(x.t)) }));
+      const tx = css('--tx'), mu = css('--mu'), bd = css('--bd');
+      const Y = v => T + (100 - v) / 100 * (H - T - B);
+      // mood bands
+      c.fillStyle = 'rgba(229,72,77,.10)'; c.fillRect(L, Y(25), W - L - R, Y(0) - Y(25));
+      c.fillStyle = 'rgba(18,161,80,.10)'; c.fillRect(L, Y(100), W - L - R, Y(75) - Y(100));
+      c.font = '11px system-ui,sans-serif'; c.fillStyle = mu; c.strokeStyle = bd; c.lineWidth = 1; c.textAlign = 'right';
+      [0, 25, 50, 75, 100].forEach(v => { c.beginPath(); c.moveTo(L, Y(v)); c.lineTo(W - R, Y(v)); c.stroke(); c.fillText(v, L - 6, Y(v) + 4); });
+      // bitcoin price line (right axis)
+      const ps = pts.map(x => x.p).filter(v => v > 0);
+      if (ps.length > 2) {
+        let lo = Math.min(...ps), hi = Math.max(...ps); const pad = (hi - lo) * 0.08 || 1; lo -= pad; hi += pad;
+        const PY = v => T + (hi - v) / (hi - lo) * (H - T - B);
+        c.strokeStyle = '#8a96a0'; c.lineWidth = 1.5; c.beginPath(); let st = false;
+        pts.forEach((x, i) => { if (!(x.p > 0)) { st = false; return; } st ? c.lineTo(X(i), PY(x.p)) : c.moveTo(X(i), PY(x.p)); st = true; });
+        c.stroke();
+        c.fillStyle = mu; c.textAlign = 'left';
+        [lo + pad, (lo + hi) / 2, hi - pad].forEach(v => c.fillText(v >= 1000 ? '$' + Math.round(v / 1000) + 'k' : '$' + Math.round(v), W - R + 6, PY(v) + 4));
+      }
+      // index line coloured by mood
+      c.lineWidth = 2; c.lineJoin = 'round';
+      for (let i = 1; i < pts.length; i++) {
+        c.strokeStyle = colorFor((pts[i - 1].v + pts[i].v) / 2);
+        c.beginPath(); c.moveTo(X(i - 1), Y(pts[i - 1].v)); c.lineTo(X(i), Y(pts[i].v)); c.stroke();
+      }
+      // x labels
+      c.fillStyle = mu; c.textAlign = 'center';
+      const fmtD = t => new Date(t).toLocaleDateString('en-US', days <= 30 ? { month: 'short', day: 'numeric', timeZone: 'UTC' } : { month: 'short', year: '2-digit', timeZone: 'UTC' });
+      [0, 0.5, 1].forEach(f => { const i = Math.round(f * (pts.length - 1)); c.fillText(fmtD(pts[i].t), Math.min(Math.max(X(i), L + 24), W - R - 24), H - 6); });
+      // hover
+      if (hover >= 0 && pts[hover]) {
+        const x = X(hover), p = pts[hover];
+        c.strokeStyle = tx; c.globalAlpha = .5; c.setLineDash([3, 3]); c.beginPath(); c.moveTo(x, T); c.lineTo(x, H - B); c.stroke(); c.setLineDash([]); c.globalAlpha = 1;
+        c.fillStyle = colorFor(p.v); c.beginPath(); c.arc(x, Y(p.v), 4, 0, 7); c.fill();
+        const lines = [new Date(p.t).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }), name(p.v) + ' · ' + p.v].concat(p.p > 0 ? ['Bitcoin ' + fmtP(p.p)] : []);
+        const bw = 132, bh = 14 * lines.length + 10; let bx = x + 10; if (bx + bw > W - 4) bx = x - bw - 10; if (bx < 4) bx = 4;
+        c.fillStyle = css('--card'); c.strokeStyle = bd; c.beginPath(); c.roundRect ? c.roundRect(bx, T + 4, bw, bh, 8) : c.rect(bx, T + 4, bw, bh); c.fill(); c.stroke();
+        c.textAlign = 'left'; lines.forEach((t, k) => { c.fillStyle = k === 1 ? colorFor(p.v) : tx; c.font = (k === 1 ? '700 ' : '') + '12px system-ui,sans-serif'; c.fillText(t, bx + 8, T + 4 + 16 + k * 14); });
+      }
+    }
+    const at = e => { const r = cv.getBoundingClientRect(), x = (e.touches ? e.touches[0].clientX : e.clientX) - r.left; hover = Math.max(0, Math.min(pts.length - 1, Math.round((x - L) / (W - L - R) * (pts.length - 1)))); draw(); };
+    cv.addEventListener('pointermove', at); cv.addEventListener('pointerdown', at);
+    cv.addEventListener('pointerleave', () => { hover = -1; draw(); });
+    $('rg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; days = +b.dataset.d; hover = -1; $('rg').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); draw(); });
+    window.addEventListener('resize', draw);
+    card.hidden = false; draw();
+  } catch (e) { /* the chart stays hidden if the data cannot load */ }
 })();
 </script>
 </body>
