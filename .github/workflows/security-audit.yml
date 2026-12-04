@@ -380,6 +380,12 @@ jobs:
             echo "## main: cost of those requests"; q "select left(query,70) qry, calls, round(mean_exec_time::numeric,1) mean_ms, round(total_exec_time::numeric/1000) total_s, shared_blks_hit+shared_blks_read blks, round(rows::numeric/greatest(calls,1)) rows_per_call from pg_stat_statements where query ilike '%api_snapshot%' or query ilike '%shadow_ref_export%' or query ilike '%prices_import%' order by total_exec_time desc limit 6"
             q "select pg_size_pretty(pg_column_size(public.api_snapshot((select decrypted_secret from vault.decrypted_secrets where name='api_snapshot_key')))::bigint) snapshot_size"
           fi
+          if [ "$MODE" = "llamacheck" ]; then
+            curl -s -m 30 https://api.llama.fi/v2/chains -o /tmp/ch.json; python3 -c "import json;d=json.load(open('/tmp/ch.json'));print('chains',len(d));print(d[0]);print(sorted(d,key=lambda c:-(c.get('tvl') or 0))[:2])"
+            curl -s -m 30 "https://api.llama.fi/overview/dexs/Ethereum?excludeTotalDataChart=true&excludeTotalDataChartBreakdown=true" -o /tmp/d1.json; python3 -c "import json;d=json.load(open('/tmp/d1.json'));print({k:v for k,v in d.items() if k not in ('protocols','allChains')}); print('protocols',len(d.get('protocols',[])))"
+            curl -s -m 30 -D- -o /dev/null -w "time %{time_total}\n" "https://api.llama.fi/overview/dexs/Solana?excludeTotalDataChart=true&excludeTotalDataChartBreakdown=true" | grep -i "HTTP/\|time\|access-control"
+            curl -s -m 30 "https://api.llama.fi/overview/dexs?excludeTotalDataChart=true&excludeTotalDataChartBreakdown=true" -o /tmp/d2.json; python3 -c "import json;d=json.load(open('/tmp/d2.json'));print([k for k in d.keys()]);print('allChains',len(d.get('allChains',[])));print({k:v for k,v in d['protocols'][0].items() if k in ('name','total24h','total7d','change_7d','chains')})"
+          fi
           if [ "$MODE" = "tgcheck" ]; then
             q "select j.jobname, j.active, count(*) filter (where d.status='succeeded') ok, count(*) filter (where d.status<>'succeeded') failed, to_char(max(d.start_time),'DD HH24:MI') last_run from cron.job j left join cron.job_run_details d on d.jobid=j.jobid and d.start_time > now() - interval '24 hours' where j.jobname ilike '%telegram%' or j.jobname ilike '%daily-pulse%' or j.jobname ilike '%fast%' group by 1,2 order by 1"
             q "select (select count(*) from public.notifications where created_at > now() - interval '24 hours') notifs_24h, (select to_char(max(created_at),'DD HH24:MI') from public.notifications) last_notif"
