@@ -25,10 +25,10 @@ h1{font-size:22px;line-height:1.25;margin:10px 0 4px}
 .cc{flex:0 0 172px;scroll-snap-align:start;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:10px 12px;text-decoration:none;color:var(--tx);display:block}
 .cc .n{display:flex;align-items:center;gap:6px;font-weight:700;font-size:14px}
 .cc .n img{width:20px;height:20px;border-radius:50%}
-.cc .r{display:flex;justify-content:space-between;align-items:baseline;gap:6px;margin-top:4px}
+.cc .r{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px;margin-top:4px}
 .cc .p{font-size:17px;font-weight:800}
 .cc .c{font-size:13px;font-weight:700;white-space:nowrap}
-.cc{transition:background-color .5s}.cc.fu{background:rgba(18,161,80,.16);transition:none}.cc.fd{background:rgba(229,72,77,.16);transition:none}
+.lf-u{animation:lfu 1.1s ease-out}.lf-d{animation:lfd 1.1s ease-out}@keyframes lfu{0%,55%{color:#16c784}100%{color:inherit}}@keyframes lfd{0%,55%{color:#ea3943}100%{color:inherit}}
 .cc svg{display:block;width:100%;height:34px;margin-top:4px}
 .ovg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
 .ovg .card{margin:0;padding:12px 14px}
@@ -189,7 +189,19 @@ $('rng').addEventListener('click', e => {
   /* live prices from the Binance public stream: the card price and 24h change tick like the home page */
   const EPS = ['wss://stream.binance.com:443/stream', 'wss://data-stream.binance.vision/stream'];
   let ws = null, epi = 0, retry = 0, timer = null, stopped = false;
-  const fmtP = v => { v = +v; return '$' + (v >= 1000 ? v.toLocaleString('en-US', { maximumFractionDigits: 0 }) : v >= 1 ? v.toFixed(2) : v.toFixed(4)); };
+  const fmtP = v => { v = +v; const a = Math.abs(v); return '$' + v.toLocaleString('en-US', a >= 1 ? { minimumFractionDigits: 2, maximumFractionDigits: 2 } : { maximumFractionDigits: a >= 0.01 ? 4 : 8 }); };
+  const pend = {}; let pt = null;
+  function flash(el, dir) { el.classList.remove('lf-u', 'lf-d'); void el.offsetWidth; el.classList.add(dir > 0 ? 'lf-u' : 'lf-d'); }
+  function paint() {
+    pt = null;
+    for (const k in pend) {
+      const el = document.querySelector('#ovCoins .cc[data-s="' + k + '"]'); if (!el) continue;
+      const pe = el.querySelector('.p'), c = pend[k], prev = pe.dataset.v ? +pe.dataset.v : NaN;
+      if (prev === c) continue;
+      pe.textContent = fmtP(c); pe.dataset.v = c;
+      if (isFinite(prev)) flash(pe, c > prev ? 1 : -1);
+    }
+  }
   function live() {
     const els = [...document.querySelectorAll('#ovCoins .cc[data-s]')]; if (!els.length || !window.WebSocket) return;
     const syms = els.map(e => e.dataset.s.toLowerCase());
@@ -202,10 +214,9 @@ $('rng').addEventListener('click', e => {
         const d = m && m.data; if (!d || !d.s) return;
         const el = document.querySelector('#ovCoins .cc[data-s="' + d.s + '"]'); if (!el) return;
         const c = +d.c, o = +d.o; if (!(c > 0)) return;
-        const pe = el.querySelector('.p'), ce = el.querySelector('.c'), prev = pe.dataset.v ? +pe.dataset.v : NaN;
-        pe.textContent = fmtP(c); pe.dataset.v = c;
+        const ce = el.querySelector('.c');
         if (o > 0) { const pc = (c / o - 1) * 100; ce.textContent = (pc >= 0 ? '\u25B2 ' : '\u25BC ') + Math.abs(pc).toFixed(2) + '%'; ce.className = 'c ' + (pc >= 0 ? 'up' : 'dn'); }
-        if (isFinite(prev) && prev !== c) { el.classList.remove('fu', 'fd'); void el.offsetWidth; el.classList.add(c > prev ? 'fu' : 'fd'); setTimeout(() => el.classList.remove('fu', 'fd'), 350); }
+        pend[d.s] = c; if (!pt) pt = setTimeout(paint, 3200);
       };
       ws.onclose = ws.onerror = () => { if (!ws) return; ws = null; epi++; if (!stopped) { clearTimeout(timer); timer = setTimeout(open, Math.min(15000, 1500 * ++retry)); } };
     };
@@ -224,7 +235,7 @@ $('rng').addEventListener('click', e => {
     ]);
     const order = ['bitcoin', 'ethereum', 'binancecoin', 'solana', 'ripple'];
     const by = Object.fromEntries(coins.map(c => [c.id, c]));
-    const money = v => { v = +v; return '$' + (v >= 1000 ? v.toLocaleString('en-US', { maximumFractionDigits: 0 }) : v >= 1 ? v.toFixed(2) : v.toFixed(4)); };
+    const money = v => { v = +v; const a = Math.abs(v); return '$' + v.toLocaleString('en-US', a >= 1 ? { minimumFractionDigits: 2, maximumFractionDigits: 2 } : { maximumFractionDigits: a >= 0.01 ? 4 : 8 }); };
     const spark = (arr, up) => {
       const a = (Array.isArray(arr) ? arr : []).map(Number).filter(v => isFinite(v) && v > 0); if (a.length < 3) return '';
       const lo = Math.min(...a), hi = Math.max(...a), W = 120, Hh = 34, col = up ? '#12a150' : '#e5484d';
@@ -234,7 +245,7 @@ $('rng').addEventListener('click', e => {
     const cards = order.map(id => by[id]).filter(c => c && +c.price_usd > 0).map(c => {
       const ch = +c.change_24h_pct, sp = (Array.isArray(c.sparkline) ? c.sparkline : []).map(Number);
       const up7 = sp.length > 2 ? sp[sp.length - 1] >= sp[0] : ch >= 0;
-      return `<a class="cc" href="./#coin/${c.id}" data-s="${String(c.symbol || '').toUpperCase()}USDT"><div class="n">${c.image_url ? `<img src="${c.image_url}" alt="" loading="lazy">` : ''}${String(c.symbol || '').toUpperCase()}</div><div class="r"><span class="p">${money(c.price_usd)}</span><span class="c ${ch >= 0 ? 'up' : 'dn'}">${isFinite(ch) ? (ch >= 0 ? '\u25B2 ' : '\u25BC ') + Math.abs(ch).toFixed(2) + '%' : ''}</span></div>${spark(c.sparkline, up7)}</a>`;
+      return `<a class="cc" href="./#coin/${c.id}" data-s="${String(c.symbol || '').toUpperCase()}USDT"><div class="n">${c.image_url ? `<img src="${c.image_url}" alt="" loading="lazy">` : ''}${String(c.symbol || '').toUpperCase()}</div><div class="r"><span class="p" data-v="${c.price_usd}">${money(c.price_usd)}</span><span class="c ${ch >= 0 ? 'up' : 'dn'}">${isFinite(ch) ? (ch >= 0 ? '\u25B2 ' : '\u25BC ') + Math.abs(ch).toFixed(2) + '%' : ''}</span></div>${spark(c.sparkline, up7)}</a>`;
     }).join('');
     if (cards) { $('ovCoins').innerHTML = cards; $('ovCoins').hidden = false; live(); }
     let g = '';
