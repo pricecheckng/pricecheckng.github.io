@@ -385,6 +385,10 @@ jobs:
             q "select (select count(*) from public.notifications where created_at > now() - interval '24 hours') notifs_24h, (select to_char(max(created_at),'DD HH24:MI') from public.notifications) last_notif"
             q "select to_char(created_at,'DD HH24:MI') at, left(headline,70) headline from public.market_summary order by created_at desc limit 2"
           fi
+          if [ "$MODE" = "mhcols" ]; then
+            q "select column_name, data_type from information_schema.columns where table_schema='public' and table_name='market_history' order by ordinal_position"
+            q "select count(*) n, min(at) first, max(at) last, count(volume_24h) with_volume from public.market_history" || true
+          fi
           if [ "$MODE" = "toastexp" ]; then q sql/toast-experiment.sql; fi
           if [ "$MODE" = "restonly" ]; then
             for n in 1 2 3; do curl -s -m 25 -o /dev/null -w "anon coins %{http_code} %{time_total}s\n" -H "apikey: $PUBKEY" -H "Authorization: Bearer $PUBKEY" "https://lbkpdepqymfjgmoouafv.supabase.co/rest/v1/coins?select=id&limit=1"; done
