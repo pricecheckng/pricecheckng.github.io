@@ -19,8 +19,6 @@
     '.mkt-gw{position:relative;width:58px;height:32px}.mkt-g{display:block;width:58px;height:32px}.mkt-g path{fill:none;stroke-width:5}.mkt-gw b{position:absolute;left:0;right:0;bottom:0;text-align:center;font-size:15px;line-height:15px}' +
     '.mkt-tip{margin-top:10px;padding:10px 12px;border-radius:12px;font-size:13px;line-height:1.45;background:rgba(127,127,127,.09)}' +
     '.mkt-tip b{display:block;margin-bottom:2px;font-size:13px}' +
-    '.mkt-tip .mkt-tl{display:inline-block;margin-top:6px;font-weight:600;color:#0b7a4b;text-decoration:none}' +
-    'html.dk .mkt-tip .mkt-tl{color:#2fd68a}' +
     '.mkt-up{color:#15803d}.mkt-dn{color:#dc2626}' +
     'html.dk .mkt-up{color:#3ddc97}html.dk .mkt-dn{color:#ff6b6b}' +
     '.mkt-tk{height:26px;overflow:hidden;margin:0 0 6px;font-size:12.5px}.mkt-tkin{transition:transform .45s ease}' +
@@ -48,6 +46,7 @@
     return o + '<circle cx="' + d[0].toFixed(2) + '" cy="' + d[1].toFixed(2) + '" r="3.6" fill="#fff" stroke="#667" stroke-width="1"/></svg>';
   }
   function card(k, label, val, extra) {
+    if (k === 'cap' || k === 'vol' || k === 'dom') return '<a class="mkt-c" href="market-chart"><small>' + label + '</small><b>' + val + '</b>' + (extra || '<span class="ch">&nbsp;</span>') + '</a>';
     return '<button type="button" class="mkt-c' + (openKey === k ? ' on' : '') + '" data-k="' + k + '" aria-expanded="' + (openKey === k) + '"><small>' + label + '</small><b>' + val + '</b>' + (extra || '<span class="ch">&nbsp;</span>') + '</button>';
   }
   /* rolling ticker above the search box (like CoinMarketCap): coins, exchanges, market cap, volume, dominance, Fear & Greed */
@@ -197,7 +196,7 @@
       h += card('fng', 'Fear & Greed', '-');
     }
     h += '</div>';
-    if (openKey && TIPS[openKey]) h += '<div class="mkt-tip"><b>' + TIPS[openKey][0] + '</b>' + TIPS[openKey][1] + '<a class="mkt-tl" href="market-chart">View market chart \u2192</a></div>';
+    if (openKey && TIPS[openKey]) h += '<div class="mkt-tip"><b>' + TIPS[openKey][0] + '</b>' + TIPS[openKey][1] + '</div>';
     return h;
   }
   function inject() {
