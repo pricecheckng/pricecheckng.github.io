@@ -62,6 +62,7 @@ p{margin:0 0 10px}
 .btn.alt{background:transparent;color:var(--g);border:1px solid var(--g)}
 .warn{font-size:13px;color:var(--mu);margin-top:14px}
 .stats{display:grid;grid-template-columns:1fr;gap:12px;margin-bottom:12px}.stats .card{margin:0}.stats h2{font-size:15px;margin:0 0 8px}.sr{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--bd);font-size:14px}.sr:first-of-type{border-top:0}.sr span{color:var(--mu)}.sr small{display:block;font-size:11px}.sr b{font-weight:800}
+.chn{overflow-x:auto}.chn table{width:100%;border-collapse:collapse;font-size:14px}.chn th{color:var(--mu);font-weight:700;text-align:right;padding:6px 8px;font-size:12px}.chn td{padding:9px 8px;border-top:1px solid var(--bd);text-align:right;white-space:nowrap}.chn th:nth-child(-n+2),.chn td:nth-child(-n+2){text-align:left}.chn td:first-child{color:var(--mu);width:28px}.chn td b{font-weight:800}
 .faq details{border-top:1px solid var(--bd);padding:10px 0}.faq summary{cursor:pointer;font-weight:700}.faq p{margin:8px 0 0;color:var(--mu);font-size:14px}
 @media (min-width:900px){.stats{grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:16px}}
 @media (min-width:900px){
@@ -101,6 +102,9 @@ h3{font-size:1.3rem;margin-top:32px}
   <p><b>24h trading volume</b> is how much crypto was bought and sold in the last 24 hours. High volume means the market is busy.</p>
   <p><b>Bitcoin dominance</b> is Bitcoin's share of that total. When dominance rises, Bitcoin is doing better than other coins. When it falls, other coins (altcoins) are catching up.</p>
   <p><b>Fear &amp; Greed</b> is a mood score from 0 (extreme fear) to 100 (extreme greed).</p>
+  <h3>Top blockchains by DeFi value</h3>
+  <div class="card chn" id="chn"><div class="note">Loading blockchains…</div></div>
+  <p class="warn" id="chnNote" hidden>TVL (total value locked) is the money held in apps on each blockchain. Source: DefiLlama.</p>
   <h3>Crypto market FAQ</h3>
   <div class="card faq"><details><summary>What is crypto market cap?</summary><p>Market cap is the combined value of all cryptocurrencies. It is the price of each coin multiplied by how many coins are in circulation, added together. It shows how much money is in crypto.</p></details><details><summary>What does 24h trading volume mean?</summary><p>It is the total value of crypto bought and sold in the last 24 hours. High volume means the market is busy and prices can move faster.</p></details><details><summary>What is Bitcoin dominance?</summary><p>It is Bitcoin's share of the total crypto market cap. When it rises, Bitcoin is doing better than other coins. When it falls, other coins are catching up.</p></details><details><summary>How often is this data updated?</summary><p>The charts use our own market data, saved every hour. The coin prices at the top tick live.</p></details><details><summary>Is this financial advice?</summary><p>No. It is for information only. Crypto is risky and you can lose money.</p></details></div>
   <a class="btn" href="pulse">Today's market summary</a>
@@ -292,6 +296,28 @@ $('rng').addEventListener('click', e => {
   } catch (e) { /* the overview stays hidden if the data cannot load */ }
 })();
 load();
+
+(function(){
+  const box = document.getElementById('chn'); if (!box) return;
+  let done = false;
+  const usd = v => v >= 1e9 ? '$' + (v/1e9).toFixed(2) + 'B' : '$' + (v/1e6).toFixed(1) + 'M';
+  const esc = t => String(t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+  async function go(){
+    if (done) return; done = true;
+    try {
+      const r = await fetch('https://api.llama.fi/v2/chains'); if (!r.ok) throw 0;
+      const j = (await r.json()).filter(c => +c.tvl > 0).sort((a,b) => b.tvl - a.tvl);
+      if (j.length < 5) throw 0;
+      const tot = j.reduce((a,c) => a + +c.tvl, 0);
+      box.innerHTML = '<table><thead><tr><th>#</th><th>Blockchain</th><th>TVL</th><th>Share</th></tr></thead><tbody>' + j.slice(0, 25).map((c, i) => `<tr><td>${i+1}</td><td><b>${esc(c.name)}</b>${c.tokenSymbol ? ' <span style="color:var(--mu)">' + esc(c.tokenSymbol) + '</span>' : ''}</td><td>${usd(+c.tvl)}</td><td>${(c.tvl/tot*100).toFixed(1)}%</td></tr>`).join('') + '</tbody></table>';
+      document.getElementById('chnNote').hidden = false;
+    } catch (e) {
+      box.parentNode.querySelectorAll('#chn,#chnNote').forEach(x => x.remove());
+      const h = [...document.querySelectorAll('h3')].find(x => x.textContent.indexOf('Top blockchains') === 0); if (h) h.remove();
+    }
+  }
+  if ('IntersectionObserver' in window) { const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); go(); } }, { rootMargin: '300px' }); io.observe(box); } else go();
+})();
 </script>
 </body>
 </html>
