@@ -47,8 +47,16 @@ p{margin:0 0 10px}
 .lg{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--mu);margin-bottom:6px}
 .lg i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:5px}
 #fgc{width:100%;height:260px;display:block;touch-action:pan-y}
+.faq details{border-top:1px solid var(--bd);padding:10px 0}
+.faq details:first-of-type{border-top:0}
+.faq summary{cursor:pointer;font-weight:700;font-size:15px;list-style:none;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font-size:20px;font-weight:400;color:var(--mu);flex:none}
+.faq details[open] summary::after{content:"\2212"}
+.faq details p{margin:8px 0 0;color:var(--mu);font-size:14px}
 .pill{display:inline-block;color:#fff;font-weight:700;font-size:13px;padding:3px 10px;border-radius:999px;white-space:nowrap}
 </style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is the Crypto Fear & Greed Index?", "acceptedAnswer": {"@type": "Answer", "text": "It is a single number from 0 to 100 that shows the mood of the crypto market. Low numbers mean people are scared and selling. High numbers mean people are greedy and buying fast."}}, {"@type": "Question", "name": "How is the index calculated?", "acceptedAnswer": {"@type": "Answer", "text": "Its publisher, Alternative.me, combines several signals into one score: price swings (volatility), market momentum and trading volume, social media activity, Bitcoin's share of the market (dominance) and search trends. Volatility and momentum carry the most weight. We show the number as published and do not change it."}}, {"@type": "Question", "name": "How do I read the number?", "acceptedAnswer": {"@type": "Answer", "text": "0 to 24 is Extreme Fear, 25 to 44 is Fear, 45 to 55 is Neutral, 56 to 74 is Greed and 75 to 100 is Extreme Greed. The colour on the gauge and chart follows the same bands."}}, {"@type": "Question", "name": "Is it a signal to buy or sell?", "acceptedAnswer": {"@type": "Answer", "text": "No. It only describes the mood. Some traders get careful when everyone is extremely greedy and look more closely at the market when everyone is extremely fearful, but the mood can stay extreme for weeks. Use it together with the price chart and your own research."}}, {"@type": "Question", "name": "How often does it update?", "acceptedAnswer": {"@type": "Answer", "text": "The index is published once a day. This page checks for the newest value whenever you open it and shows how long ago it was updated."}}, {"@type": "Question", "name": "Why is the number different on other websites?", "acceptedAnswer": {"@type": "Answer", "text": "Different websites use different formulas. For example, CoinMarketCap publishes its own index, so its number can be higher or lower than the one here. The numbers on this page come from Alternative.me."}}]}</script>
 <script src="/theme.js"></script>
 <script src="/i18n.js" defer></script></head>
 <body>
@@ -101,6 +109,16 @@ p{margin:0 0 10px}
     <a class="btn" href="./#coin/bitcoin">See Bitcoin price</a>
     <a class="btn alt" href="p2p">USDT in naira</a>
     <a class="btn alt" id="wa" href="#" target="_blank" rel="noopener">Share on WhatsApp</a>
+  </div>
+
+  <div class="card faq">
+    <h2>Fear &amp; Greed FAQ</h2>
+    <details><summary>What is the Crypto Fear &amp; Greed Index?</summary><p>It is a single number from 0 to 100 that shows the mood of the crypto market. Low numbers mean people are scared and selling. High numbers mean people are greedy and buying fast.</p></details>
+    <details><summary>How is the index calculated?</summary><p>Its publisher, Alternative.me, combines several signals into one score: price swings (volatility), market momentum and trading volume, social media activity, Bitcoin&#x27;s share of the market (dominance) and search trends. Volatility and momentum carry the most weight. We show the number as published and do not change it.</p></details>
+    <details><summary>How do I read the number?</summary><p>0 to 24 is Extreme Fear, 25 to 44 is Fear, 45 to 55 is Neutral, 56 to 74 is Greed and 75 to 100 is Extreme Greed. The colour on the gauge and chart follows the same bands.</p></details>
+    <details><summary>Is it a signal to buy or sell?</summary><p>No. It only describes the mood. Some traders get careful when everyone is extremely greedy and look more closely at the market when everyone is extremely fearful, but the mood can stay extreme for weeks. Use it together with the price chart and your own research.</p></details>
+    <details><summary>How often does it update?</summary><p>The index is published once a day. This page checks for the newest value whenever you open it and shows how long ago it was updated.</p></details>
+    <details><summary>Why is the number different on other websites?</summary><p>Different websites use different formulas. For example, CoinMarketCap publishes its own index, so its number can be higher or lower than the one here. The numbers on this page come from Alternative.me.</p></details>
   </div>
 
   <p class="warn">Source: alternative.me Fear &amp; Greed Index, updated daily. This is for information only and is not financial advice. Crypto is risky and you can lose money.</p>
