@@ -3494,7 +3494,7 @@ function paintPortfolio() {
     </div>
     </div>`;
   paintPortfolioHistory(pf.total);
-  $("#pfAdd").onclick = () => holdingSheet();
+  $("#pfAdd").onclick = () => addChooser();
   $("#pfAlertBtn").onclick = () => portfolioAlertSheet();
 }
 
@@ -3841,6 +3841,17 @@ function walletSheet() {
   };
 }
 
+/* "+ Add holding" when the portfolio already has coins: same three choices as the empty portfolio */
+function addChooser() {
+  const d = document.createElement("div");
+  d.innerHTML = pfStartHtml();
+  const opts = (d.querySelector(".pf-start") || {}).outerHTML || "";
+  openSheet(`
+    <div class="sheet-head"><span></span><div><h2 id="sheetTitle">Add to your portfolio</h2></div><button class="x" type="button" data-close aria-label="Close">×</button></div>
+    ${opts.replace('id="pfAdd"', 'id="chAdd"').replace('id="pfWallet"', 'id="chWallet"')}`);
+  $("#chAdd").onclick = () => holdingSheet();
+  $("#chWallet").onclick = () => walletSheet();
+}
 function holdingSheet(row, preset) {
   const edit = !!row;
   let coin = row ? row.coins : preset || null;
