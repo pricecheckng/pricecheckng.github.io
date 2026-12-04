@@ -20,6 +20,27 @@ a{color:var(--g)}
 .top a{text-decoration:none;font-weight:700}
 h1{font-size:22px;line-height:1.25;margin:10px 0 4px}
 .sub{color:var(--mu);font-size:13px;margin:0 0 12px}
+.ovc{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding:0 14px;margin:0 -14px 12px;padding:2px 14px 4px;scrollbar-width:none}
+.ovc::-webkit-scrollbar{display:none}
+.cc{flex:0 0 150px;scroll-snap-align:start;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:10px 12px;text-decoration:none;color:var(--tx);display:block}
+.cc .n{display:flex;align-items:center;gap:6px;font-weight:700;font-size:14px}
+.cc .n img{width:20px;height:20px;border-radius:50%}
+.cc .p{font-size:17px;font-weight:800;margin-top:4px}
+.cc .c{font-size:13px;font-weight:700}
+.cc svg{display:block;width:100%;height:34px;margin-top:4px}
+.ovg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.ovg .card{margin:0;padding:12px 14px}
+.ovg .wide{grid-column:1/-1}
+.ovg h2{font-size:14px;margin:0 0 6px;color:var(--mu);font-weight:700}
+.dbar{display:flex;height:8px;border-radius:6px;overflow:hidden;margin:8px 0 6px}
+.dl{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;font-weight:700}
+.dl i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+.fgm{display:block;text-decoration:none;color:inherit}
+.fgm svg{display:block;width:90px;margin:0 auto}
+.fgm .v{text-align:center;font-size:24px;font-weight:800;line-height:1}
+.fgm .l{text-align:center;font-size:12px;color:var(--mu)}
+.gv{font-size:24px;font-weight:800}
+@media (min-width:900px){.ovc{margin:0 0 16px;padding:2px 0 4px}.cc{flex:1 0 190px}.ovg{grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:16px}.ovg .wide{grid-column:auto}}
 .rng{display:flex;gap:8px;margin:0 0 12px}
 .rng button{flex:1;background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:9px 0;font:inherit;font-size:14px;font-weight:700;color:var(--mu);cursor:pointer}
 .rng button.on{background:var(--g);border-color:var(--g);color:#fff}
@@ -59,6 +80,8 @@ h3{font-size:1.3rem;margin-top:32px}
   <div class="top"><a href="./">← PriceCheck NG</a></div>
   <h1>Crypto Market Cap Chart</h1>
   <p class="sub" id="upd">Total crypto market cap, 24h volume, Bitcoin dominance and Fear &amp; Greed over time. Updated every hour.</p>
+  <div class="ovc" id="ovCoins" hidden></div>
+  <div class="ovg" id="ovGrid" hidden></div>
   <div class="rng" id="rng">
     <button data-h="24">24H</button>
     <button data-h="168" class="on">7D</button>
@@ -158,6 +181,51 @@ $('rng').addEventListener('click', e => {
   document.querySelectorAll('#rng button').forEach(x => x.classList.toggle('on', x === b));
   load();
 });
+
+/* overview row: big coins with a 7-day mini line, Fear & Greed, ETH gas and the Bitcoin / Ethereum / others split */
+(async () => {
+  try {
+    const jget = async (u, opt) => { const r = await fetch(SUPABASE_URL + '/rest/v1/' + u, Object.assign({ headers: H }, opt || {})); if (!r.ok) throw 0; return r.json(); };
+    const [coins, mg, gas] = await Promise.all([
+      jget('coins?select=id,symbol,image_url,price_usd,change_24h_pct,market_cap_usd,sparkline&id=in.(bitcoin,ethereum,binancecoin,solana,ripple)'),
+      jget('market_global?select=btc_dom,market_cap,fng_value,fng_label&id=eq.1').then(r => r[0]).catch(() => null),
+      jget('rpc/eth_status', { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, H), body: '{}' }).catch(() => null)
+    ]);
+    const order = ['bitcoin', 'ethereum', 'binancecoin', 'solana', 'ripple'];
+    const by = Object.fromEntries(coins.map(c => [c.id, c]));
+    const money = v => { v = +v; return '$' + (v >= 1000 ? v.toLocaleString('en-US', { maximumFractionDigits: 0 }) : v >= 1 ? v.toFixed(2) : v.toFixed(4)); };
+    const spark = (arr, up) => {
+      const a = (Array.isArray(arr) ? arr : []).map(Number).filter(v => isFinite(v) && v > 0); if (a.length < 3) return '';
+      const lo = Math.min(...a), hi = Math.max(...a), W = 120, Hh = 34, col = up ? '#12a150' : '#e5484d';
+      const d = a.map((v, i) => (i ? 'L' : 'M') + (i / (a.length - 1) * W).toFixed(1) + ' ' + (Hh - 3 - (v - lo) / ((hi - lo) || 1) * (Hh - 6)).toFixed(1)).join(' ');
+      return `<svg viewBox="0 0 ${W} ${Hh}" preserveAspectRatio="none" aria-hidden="true"><path d="${d}" fill="none" stroke="${col}" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>`;
+    };
+    const cards = order.map(id => by[id]).filter(c => c && +c.price_usd > 0).map(c => {
+      const ch = +c.change_24h_pct, sp = (Array.isArray(c.sparkline) ? c.sparkline : []).map(Number);
+      const up7 = sp.length > 2 ? sp[sp.length - 1] >= sp[0] : ch >= 0;
+      return `<a class="cc" href="./#coin/${c.id}"><div class="n">${c.image_url ? `<img src="${c.image_url}" alt="" loading="lazy">` : ''}${String(c.symbol || '').toUpperCase()}</div><div class="p">${money(c.price_usd)}</div>${isFinite(ch) ? `<div class="c ${ch >= 0 ? 'up' : 'dn'}">${ch >= 0 ? '\u25B2' : '\u25BC'} ${Math.abs(ch).toFixed(2)}%</div>` : ''}${spark(c.sparkline, up7)}</a>`;
+    }).join('');
+    if (cards) { $('ovCoins').innerHTML = cards; $('ovCoins').hidden = false; }
+    let g = '';
+    if (mg && mg.fng_value != null) {
+      const v = +mg.fng_value, B = ['#e5484d', '#f08a24', '#e8c230', '#8fcf4a', '#2fb36a'], cx = 50, cy = 50, r = 40;
+      const pt = a => [cx + r * Math.cos(Math.PI - a * Math.PI), cy - r * Math.sin(Math.PI - a * Math.PI)];
+      let arcs = ''; for (let i = 0; i < 5; i++) { const p0 = pt(i / 5 + 0.012), p1 = pt((i + 1) / 5 - 0.012); arcs += `<path d="M${p0[0].toFixed(1)} ${p0[1].toFixed(1)} A${r} ${r} 0 0 1 ${p1[0].toFixed(1)} ${p1[1].toFixed(1)}" fill="none" stroke="${B[i]}" stroke-width="9"/>`; }
+      const n = pt(Math.max(0, Math.min(100, v)) / 100);
+      g += `<div class="card"><h2>Fear &amp; Greed</h2><a class="fgm" href="fear-greed"><svg viewBox="0 0 100 56" aria-hidden="true">${arcs}<line x1="${cx}" y1="${cy}" x2="${(cx + (n[0] - cx) * .8).toFixed(1)}" y2="${(cy + (n[1] - cy) * .8).toFixed(1)}" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="3" fill="currentColor"/></svg><div class="v">${v}</div><div class="l">${String(mg.fng_label || '').replace(/</g, '&lt;')}</div></a></div>`;
+    }
+    if (gas && +gas.gas_wei > 0) {
+      const gw = +gas.gas_wei / 1e9;
+      g += `<div class="card"><h2>ETH gas</h2><div class="gv">${parseFloat(gw >= 10 ? gw.toFixed(1) : gw >= 1 ? gw.toFixed(2) : gw.toFixed(3))}</div><div class="l" style="font-size:12px;color:var(--mu)">Gwei</div></div>`;
+    }
+    const eth = by.ethereum, cap = mg ? +mg.market_cap : NaN, bd = mg ? +mg.btc_dom : NaN;
+    if (isFinite(bd) && bd > 0) {
+      const ed = eth && +eth.market_cap_usd > 0 && cap > 0 ? +eth.market_cap_usd / cap * 100 : 0, ot = Math.max(0, 100 - bd - ed);
+      g += `<div class="card wide"><h2>Bitcoin dominance</h2><div class="dbar"><span style="width:${bd}%;background:#f7931a"></span><span style="width:${ed}%;background:#627eea"></span><span style="width:${ot}%;background:#8a96a0"></span></div><div class="dl"><span><i style="background:#f7931a"></i>Bitcoin ${bd.toFixed(1)}%</span>${ed > 0 ? `<span><i style="background:#627eea"></i>Ethereum ${ed.toFixed(1)}%</span>` : ''}<span><i style="background:#8a96a0"></i>Others ${ot.toFixed(1)}%</span></div></div>`;
+    }
+    if (g) { $('ovGrid').innerHTML = g; $('ovGrid').hidden = false; }
+  } catch (e) { /* the overview stays hidden if the data cannot load */ }
+})();
 load();
 </script>
 </body>
