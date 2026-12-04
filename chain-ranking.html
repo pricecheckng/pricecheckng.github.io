@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blockchain Ranking: Top Chains by DEX Volume and TVL | PriceCheck NG</title>
+<meta name="description" content="Ranking of blockchains by 7-day DEX trading volume, 24h volume and total value locked (TVL). Ethereum, Solana, BSC, Base and more. Free on PriceCheck NG.">
+<link rel="canonical" href="https://pricecheckng.com.ng/chain-ranking">
+<meta property="og:title" content="Blockchain Ranking">
+<meta property="og:description" content="Top blockchains by DEX volume and TVL.">
+<meta property="og:url" content="https://pricecheckng.com.ng/chain-ranking">
+<meta name="theme-color" content="#12a150">
+<style>
+:root{--bg:#f5f8f6;--card:#fff;--tx:#10201a;--mu:#5b6b64;--bd:#e1e9e4;--g:#12a150;--o:#f7931a}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1512;--card:#14201b;--tx:#e8f1ec;--mu:#98a9a0;--bd:#24332c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.w{max-width:720px;margin:0 auto;padding:16px 14px 40px}
+a{color:var(--g)}
+.top a{text-decoration:none;font-weight:700}
+h1{font-size:22px;line-height:1.25;margin:10px 0 4px}
+h2{font-size:15px;margin:0 0 8px;color:var(--mu)}
+h3{font-size:17px;margin:20px 0 8px}
+.sub{color:var(--mu);font-size:13px;margin:0 0 12px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:14px;margin-bottom:12px}
+.row2{display:grid;grid-template-columns:1fr;gap:12px}
+.big{font-size:28px;font-weight:800;line-height:1.1}
+.mu{color:var(--mu);font-size:13px}
+.bar{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:13px}
+.bar span:first-child{width:34px;color:var(--mu)}
+.bar i{display:block;height:10px;border-radius:5px;background:var(--o);min-width:2px}
+.bar b{font-weight:800}
+.tb{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{color:var(--mu);font-size:12px;text-align:right;padding:6px 8px;white-space:nowrap}
+td{padding:9px 8px;border-top:1px solid var(--bd);text-align:right;white-space:nowrap}
+th:nth-child(-n+2),td:nth-child(-n+2){text-align:left}th.s{cursor:pointer}th.s.on{color:var(--tx)}
+td:first-child{color:var(--mu);width:28px}
+td.n{font-weight:700}td.n img,td.n em{width:22px;height:22px;border-radius:50%;vertical-align:middle;margin-right:8px;display:inline-block}td.n em{background:var(--bd);font-style:normal;text-align:center;line-height:22px;font-size:11px;color:var(--mu)}.up{color:var(--g)}.dn{color:#e5484d}.more{display:block;width:100%;margin-top:10px;background:transparent;border:1px solid var(--g);color:var(--g);font:inherit;font-weight:700;padding:10px;border-radius:12px;cursor:pointer}
+.note{color:var(--mu);font-size:13px;padding:22px 6px;text-align:center}
+.faq details{border-top:1px solid var(--bd);padding:10px 0}.faq summary{cursor:pointer;font-weight:700}.faq p{margin:8px 0 0;color:var(--mu);font-size:14px}
+.btn{display:inline-block;background:var(--g);color:#fff;text-decoration:none;font-weight:700;padding:11px 16px;border-radius:12px;margin:4px 8px 4px 0}
+.btn.alt{background:transparent;color:var(--g);border:1px solid var(--g)}
+.warn{font-size:13px;color:var(--mu);margin-top:14px}
+@media(min-width:900px){.w{max-width:1100px;padding:32px 32px 64px}h1{font-size:2.2rem}.row2{grid-template-columns:1fr 1fr;gap:16px}.card{padding:20px 22px}.big{font-size:36px}}
+</style>
+<script src="/theme.js"></script>
+<script src="/i18n.js" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is a blockchain ranking?", "acceptedAnswer": {"@type": "Answer", "text": "It lists blockchains from the most used to the least used. This page ranks them by how much money was traded on their decentralized exchanges (DEXs) in the last 7 days."}}, {"@type": "Question", "name": "What is DEX volume?", "acceptedAnswer": {"@type": "Answer", "text": "A DEX is a crypto exchange that runs on a blockchain without a company in the middle. DEX volume is the total value traded on these exchanges. A chain with high volume is busy."}}, {"@type": "Question", "name": "What is TVL?", "acceptedAnswer": {"@type": "Answer", "text": "TVL means total value locked. It is the money that people have put inside apps on that blockchain, such as lending and trading apps. A higher TVL usually means more trust in the chain."}}, {"@type": "Question", "name": "Where does this data come from?", "acceptedAnswer": {"@type": "Answer", "text": "From DefiLlama. We save a copy every hour, so the page is fast and a little behind real time."}}, {"@type": "Question", "name": "Why are some chains at $0 volume?", "acceptedAnswer": {"@type": "Answer", "text": "Some chains have apps that hold money (TVL) but no DEX that people trade on, or DefiLlama has no DEX data for them yet."}}]}</script>
+</head>
+<body>
+<div class="w">
+  <div class="top"><a href="./">← PriceCheck NG</a></div>
+  <h1>Blockchain Ranking</h1>
+  <p class="sub" id="sub">Top blockchains by 7-day DEX trading volume, with 24h volume and TVL.</p>
+  <div id="app"><div class="card"><div class="note">Loading…</div></div></div>
+
+  <h3>Blockchain ranking FAQ</h3>
+  <div class="card faq">
+    <details open><summary>What is a blockchain ranking?</summary><p>It lists blockchains from the most used to the least used. This page ranks them by how much money was traded on their decentralized exchanges (DEXs) in the last 7 days.</p></details>
+    <details><summary>What is DEX volume?</summary><p>A DEX is a crypto exchange that runs on a blockchain without a company in the middle. DEX volume is the total value traded on these exchanges. A chain with high volume is busy.</p></details>
+    <details><summary>What is TVL?</summary><p>TVL means total value locked. It is the money that people have put inside apps on that blockchain, such as lending and trading apps. A higher TVL usually means more trust in the chain.</p></details>
+    <details><summary>Where does this data come from?</summary><p>From DefiLlama. We save a copy every hour, so the page is fast and a little behind real time.</p></details>
+    <details><summary>Why are some chains at $0 volume?</summary><p>Some chains have apps that hold money (TVL) but no DEX that people trade on, or DefiLlama has no DEX data for them yet.</p></details>
+  </div>
+  <a class="btn" href="market-chart">Market chart</a>
+  <a class="btn alt" href="bitcoin-treasuries">Bitcoin treasuries</a>
+  <p class="warn">Source: DefiLlama, saved by PriceCheck NG every hour. For information only, not financial advice.</p>
+</div>
+<script>
+(function(){
+  const URL_ = 'https://inufnxvilubbsrcusakt.supabase.co/rest/v1/rpc/chain_rank_get', KEY = 'sb_publishable_SALMPOgCqaPZ4MxzUjt8vg_9yknVQFY';
+  const app = document.getElementById('app');
+  const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+  const usd = v => { v = +v; if (!(v > 0)) return '$0'; return v >= 1e9 ? '$' + (v/1e9).toFixed(2) + 'B' : v >= 1e6 ? '$' + (v/1e6).toFixed(2) + 'M' : v >= 1e3 ? '$' + (v/1e3).toFixed(2) + 'K' : '$' + v.toFixed(2); };
+  const pc = v => v == null ? '<span class="mu">--</span>' : '<span class="' + (v >= 0 ? 'up' : 'dn') + '">' + (v >= 0 ? '+' : '') + (+v).toFixed(2) + '%</span>';
+  let rows = [], key = 'v7', shown = 50;
+  function draw(){
+    const list = rows.slice().sort((a, b) => (+b[key] || 0) - (+a[key] || 0));
+    const th = (k, t) => `<th class="s${key === k ? ' on' : ''}" data-k="${k}">${t}${key === k ? ' ↓' : ''}</th>`;
+    app.innerHTML = `<div class="card tb"><table><thead><tr><th>#</th><th>Chain</th>${th('v7', '7d DEX vol')}<th>7d %</th>${th('v24', '24h DEX vol')}${th('tvl', 'TVL')}</tr></thead><tbody>` + list.slice(0, shown).map((c, i) => `<tr><td>${i + 1}</td><td class="n"><img src="https://icons.llama.fi/${encodeURIComponent(String(c.n).toLowerCase().replace(/ /g, '-'))}.jpg" alt="" loading="lazy" onerror="this.outerHTML='<em>${esc(String(c.n).charAt(0))}</em>'">${esc(c.n)}${c.s ? ' <span class="mu">' + esc(c.s) + '</span>' : ''}</td><td><b>${usd(c.v7)}</b></td><td>${pc(c.c7)}</td><td>${usd(c.v24)}</td><td>${usd(c.tvl)}</td></tr>`).join('') + '</tbody></table>' + (shown < list.length ? '<button class="more" id="more">Show more</button>' : '') + '</div>';
+    app.querySelectorAll('th.s').forEach(h => h.onclick = () => { key = h.dataset.k; draw(); });
+    const m = document.getElementById('more'); if (m) m.onclick = () => { shown = 100; draw(); };
+  }
+  async function go(){
+    try {
+      const r = await fetch(URL_, { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' }, body: '{}' }); if (!r.ok) throw 0;
+      const d = await r.json(); if (!d || !Array.isArray(d.rows) || d.rows.length < 20) throw 0;
+      rows = d.rows; draw();
+      const mins = Math.max(0, Math.round((Date.now() - new Date(d.at).getTime()) / 60000));
+      document.getElementById('sub').textContent += ' Updated ' + (mins < 60 ? mins + ' min ago.' : Math.round(mins / 60) + ' h ago.');
+    } catch (e) { app.innerHTML = '<div class="card"><div class="note">Could not load the ranking right now. Please try again in a moment.</div></div>'; }
+  }
+  go();
+})();
+</script>
+</body>
+</html>
