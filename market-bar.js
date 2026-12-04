@@ -46,7 +46,7 @@
     return o + '<circle cx="' + d[0].toFixed(2) + '" cy="' + d[1].toFixed(2) + '" r="3.6" fill="#fff" stroke="#667" stroke-width="1"/></svg>';
   }
   function card(k, label, val, extra) {
-    if (k === 'cap' || k === 'vol' || k === 'dom') return '<a class="mkt-c" href="market-chart"><small>' + label + '</small><b>' + val + '</b>' + (extra || '<span class="ch">&nbsp;</span>') + '</a>';
+    if (k === 'cap' || k === 'vol' || k === 'dom') return '<a class="mkt-c" href="market-chart#' + k + '"><small>' + label + '</small><b>' + val + '</b>' + (extra || '<span class="ch">&nbsp;</span>') + '</a>';
     return '<button type="button" class="mkt-c' + (openKey === k ? ' on' : '') + '" data-k="' + k + '" aria-expanded="' + (openKey === k) + '"><small>' + label + '</small><b>' + val + '</b>' + (extra || '<span class="ch">&nbsp;</span>') + '</button>';
   }
   /* rolling ticker above the search box (like CoinMarketCap): coins, exchanges, market cap, volume, dominance, Fear & Greed */
