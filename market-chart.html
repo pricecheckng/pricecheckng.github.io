@@ -61,6 +61,9 @@ p{margin:0 0 10px}
 .btn{display:inline-block;background:var(--g);color:#fff;text-decoration:none;font-weight:700;padding:11px 16px;border-radius:12px;margin:4px 8px 4px 0}
 .btn.alt{background:transparent;color:var(--g);border:1px solid var(--g)}
 .warn{font-size:13px;color:var(--mu);margin-top:14px}
+.stats{display:grid;grid-template-columns:1fr;gap:12px;margin-bottom:12px}.stats .card{margin:0}.stats h2{font-size:15px;margin:0 0 8px}.sr{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--bd);font-size:14px}.sr:first-of-type{border-top:0}.sr span{color:var(--mu)}.sr small{display:block;font-size:11px}.sr b{font-weight:800}
+.faq details{border-top:1px solid var(--bd);padding:10px 0}.faq summary{cursor:pointer;font-weight:700}.faq p{margin:8px 0 0;color:var(--mu);font-size:14px}
+@media (min-width:900px){.stats{grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:16px}}
 @media (min-width:900px){
 .w{max-width:1120px;padding:32px 32px 64px}
 h1{font-size:2.2rem;margin:14px 0 6px}
@@ -76,7 +79,8 @@ h3{font-size:1.3rem;margin-top:32px}
 }
 </style>
 <script src="/theme.js"></script>
-<script src="/i18n.js" defer></script></head>
+<script src="/i18n.js" defer></script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is crypto market cap?", "acceptedAnswer": {"@type": "Answer", "text": "Market cap is the combined value of all cryptocurrencies. It is the price of each coin multiplied by how many coins are in circulation, added together. It shows how much money is in crypto."}}, {"@type": "Question", "name": "What does 24h trading volume mean?", "acceptedAnswer": {"@type": "Answer", "text": "It is the total value of crypto bought and sold in the last 24 hours. High volume means the market is busy and prices can move faster."}}, {"@type": "Question", "name": "What is Bitcoin dominance?", "acceptedAnswer": {"@type": "Answer", "text": "It is Bitcoin's share of the total crypto market cap. When it rises, Bitcoin is doing better than other coins. When it falls, other coins are catching up."}}, {"@type": "Question", "name": "How often is this data updated?", "acceptedAnswer": {"@type": "Answer", "text": "The charts use our own market data, saved every hour. The coin prices at the top tick live."}}, {"@type": "Question", "name": "Is this financial advice?", "acceptedAnswer": {"@type": "Answer", "text": "No. It is for information only. Crypto is risky and you can lose money."}}]}</script>
+</head>
 <body>
 <div class="w">
   <div class="top"><a href="./">← PriceCheck NG</a></div>
@@ -84,6 +88,7 @@ h3{font-size:1.3rem;margin-top:32px}
   <p class="sub" id="upd">Total crypto market cap, 24h volume, Bitcoin dominance and Fear &amp; Greed over time. Updated every hour.</p>
   <div class="ovc" id="ovCoins" hidden></div>
   <div class="ovg" id="ovGrid" hidden></div>
+  <div class="stats" id="stats" hidden></div>
   <div class="rng" id="rng">
     <button data-h="24">24H</button>
     <button data-h="168" class="on">7D</button>
@@ -96,6 +101,8 @@ h3{font-size:1.3rem;margin-top:32px}
   <p><b>24h trading volume</b> is how much crypto was bought and sold in the last 24 hours. High volume means the market is busy.</p>
   <p><b>Bitcoin dominance</b> is Bitcoin's share of that total. When dominance rises, Bitcoin is doing better than other coins. When it falls, other coins (altcoins) are catching up.</p>
   <p><b>Fear &amp; Greed</b> is a mood score from 0 (extreme fear) to 100 (extreme greed).</p>
+  <h3>Crypto market FAQ</h3>
+  <div class="card faq"><details><summary>What is crypto market cap?</summary><p>Market cap is the combined value of all cryptocurrencies. It is the price of each coin multiplied by how many coins are in circulation, added together. It shows how much money is in crypto.</p></details><details><summary>What does 24h trading volume mean?</summary><p>It is the total value of crypto bought and sold in the last 24 hours. High volume means the market is busy and prices can move faster.</p></details><details><summary>What is Bitcoin dominance?</summary><p>It is Bitcoin's share of the total crypto market cap. When it rises, Bitcoin is doing better than other coins. When it falls, other coins are catching up.</p></details><details><summary>How often is this data updated?</summary><p>The charts use our own market data, saved every hour. The coin prices at the top tick live.</p></details><details><summary>Is this financial advice?</summary><p>No. It is for information only. Crypto is risky and you can lose money.</p></details></div>
   <a class="btn" href="pulse">Today's market summary</a>
   <a class="btn alt" href="heatmap">Heatmap</a>
   <a class="btn alt" href="fear-greed">Fear &amp; Greed</a>
@@ -111,21 +118,37 @@ const METRICS = [
   { key:'btc_dom', title:'Bitcoin dominance', fmt:v=>v.toFixed(1)+'%', axis:v=>v.toFixed(1)+'%', pct:false },
   { key:'fng_value', title:'Fear & Greed', fmt:v=>String(Math.round(v)), axis:v=>String(Math.round(v)), pct:false }
 ];
-let hours = 168, rows = [];
+let hours = 168, rows = [], allRows = [];
+const slice = () => { const cut = Date.now() - hours*3600e3; rows = allRows.filter(r => r.t >= cut); };
 async function load(){
   $('cards').innerHTML = '<div class="card"><div class="note">Loading charts…</div></div>';
   try {
-    const since = new Date(Date.now() - hours*3600e3).toISOString();
+    const since = new Date(Date.now() - 720*3600e3).toISOString();
     const q = `market_history?select=at,market_cap,volume_24h,btc_dom,fng_value&at=gte.${encodeURIComponent(since)}&order=at.asc&limit=1000`;
     const r = await fetch(`${SUPABASE_URL}/rest/v1/${q}`, { headers: H });
     const j = await r.json(); if (!Array.isArray(j)) throw 0;
-    rows = j.map(x => ({ t: new Date(x.at).getTime(), market_cap:+x.market_cap, volume_24h:+x.volume_24h, btc_dom:+x.btc_dom, fng_value:+x.fng_value }));
-    draw();
+    allRows = j.map(x => ({ t: new Date(x.at).getTime(), market_cap:+x.market_cap, volume_24h:+x.volume_24h, btc_dom:+x.btc_dom, fng_value:+x.fng_value }));
+    slice(); stats(); draw();
   } catch (e) { $('cards').innerHTML = '<div class="card"><div class="note">Could not load the charts. Please try again in a moment.</div></div>'; }
 }
 function fmtTime(t){
   const d = new Date(t);
   return hours <= 24 ? d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}) : d.toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+}
+function stats(){
+  const el = $('stats'); if (!el || allRows.length < 24) return;
+  const now = allRows[allRows.length-1].t;
+  const near = h => { const t = now - h*3600e3; let b = null; for (const r of allRows) { if (Math.abs(r.t - t) <= 6*3600e3 && (!b || Math.abs(r.t-t) < Math.abs(b.t-t))) b = r; } return b; };
+  const fmtD = t => new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+  const blk = (m, label) => {
+    const k = m.key, ok = allRows.filter(r => isFinite(r[k]) && r[k] > 0); if (ok.length < 24) return '';
+    const hi = ok.reduce((a,b)=>b[k]>a[k]?b:a), lo = ok.reduce((a,b)=>b[k]<a[k]?b:a);
+    const row = (n, r) => `<div class="sr"><span>${n}</span><b>${r ? m.fmt(r[k]) : '–'}</b></div>`;
+    return `<div class="card"><h2>${label} historical values</h2>${row('Yesterday', near(24))}${row('Last week', near(168))}${row('Last month', near(720))}</div>`
+      + `<div class="card"><h2>${label} 30-day high and low</h2><div class="sr"><span>30-day high<small>${fmtD(hi.t)}</small></span><b>${m.fmt(hi[k])}</b></div><div class="sr"><span>30-day low<small>${fmtD(lo.t)}</small></span><b>${m.fmt(lo[k])}</b></div></div>`;
+  };
+  el.innerHTML = blk(METRICS[0], 'Market cap') + blk(METRICS[1], 'Trading volume');
+  el.hidden = !el.innerHTML;
 }
 function draw(){
   const box = $('cards'); box.innerHTML = '';
@@ -181,7 +204,7 @@ $('rng').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   hours = +b.dataset.h;
   document.querySelectorAll('#rng button').forEach(x => x.classList.toggle('on', x === b));
-  load();
+  slice(); draw();
 });
 
 /* overview row: big coins with a 7-day mini line, Fear & Greed, ETH gas and the Bitcoin / Ethereum / others split */
