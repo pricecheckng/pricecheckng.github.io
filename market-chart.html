@@ -58,7 +58,7 @@ h3{font-size:1.3rem;margin-top:32px}
 <div class="w">
   <div class="top"><a href="./">← PriceCheck NG</a></div>
   <h1>Crypto Market Cap Chart</h1>
-  <p class="sub" id="upd">Total crypto market cap, Bitcoin dominance and Fear &amp; Greed over time. Updated every hour.</p>
+  <p class="sub" id="upd">Total crypto market cap, 24h volume, Bitcoin dominance and Fear &amp; Greed over time. Updated every hour.</p>
   <div class="rng" id="rng">
     <button data-h="24">24H</button>
     <button data-h="168" class="on">7D</button>
@@ -68,6 +68,7 @@ h3{font-size:1.3rem;margin-top:32px}
 
   <h3>What these charts show</h3>
   <p><b>Total market cap</b> is the combined value of all cryptocurrencies. When it rises, money is flowing into crypto. When it falls, money is flowing out.</p>
+  <p><b>24h trading volume</b> is how much crypto was bought and sold in the last 24 hours. High volume means the market is busy.</p>
   <p><b>Bitcoin dominance</b> is Bitcoin's share of that total. When dominance rises, Bitcoin is doing better than other coins. When it falls, other coins (altcoins) are catching up.</p>
   <p><b>Fear &amp; Greed</b> is a mood score from 0 (extreme fear) to 100 (extreme greed).</p>
   <a class="btn" href="pulse">Today's market summary</a>
@@ -81,6 +82,7 @@ const $ = id => document.getElementById(id);
 const H = { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY };
 const METRICS = [
   { key:'market_cap', title:'Total market cap', fmt:v=>'$'+(v/1e12).toFixed(2)+'T', axis:v=>'$'+(v/1e12).toFixed(2)+'T', pct:true },
+  { key:'volume_24h', title:'24h trading volume', fmt:v=>'$'+(v/1e9).toFixed(1)+'B', axis:v=>'$'+(v/1e9).toFixed(0)+'B', pct:true },
   { key:'btc_dom', title:'Bitcoin dominance', fmt:v=>v.toFixed(1)+'%', axis:v=>v.toFixed(1)+'%', pct:false },
   { key:'fng_value', title:'Fear & Greed', fmt:v=>String(Math.round(v)), axis:v=>String(Math.round(v)), pct:false }
 ];
@@ -89,10 +91,10 @@ async function load(){
   $('cards').innerHTML = '<div class="card"><div class="note">Loading charts…</div></div>';
   try {
     const since = new Date(Date.now() - hours*3600e3).toISOString();
-    const q = `market_history?select=at,market_cap,btc_dom,fng_value&at=gte.${encodeURIComponent(since)}&order=at.asc&limit=1000`;
+    const q = `market_history?select=at,market_cap,volume_24h,btc_dom,fng_value&at=gte.${encodeURIComponent(since)}&order=at.asc&limit=1000`;
     const r = await fetch(`${SUPABASE_URL}/rest/v1/${q}`, { headers: H });
     const j = await r.json(); if (!Array.isArray(j)) throw 0;
-    rows = j.map(x => ({ t: new Date(x.at).getTime(), market_cap:+x.market_cap, btc_dom:+x.btc_dom, fng_value:+x.fng_value }));
+    rows = j.map(x => ({ t: new Date(x.at).getTime(), market_cap:+x.market_cap, volume_24h:+x.volume_24h, btc_dom:+x.btc_dom, fng_value:+x.fng_value }));
     draw();
   } catch (e) { $('cards').innerHTML = '<div class="card"><div class="note">Could not load the charts. Please try again in a moment.</div></div>'; }
 }
@@ -104,7 +106,7 @@ function draw(){
   const box = $('cards'); box.innerHTML = '';
   METRICS.forEach((m, i) => {
     const pts = rows.filter(r => isFinite(r[m.key]) && r[m.key] > 0);
-    const card = document.createElement('div'); card.className = 'card';
+    const card = document.createElement('div'); card.className = 'card'; card.id = 'm-' + ({market_cap:'cap',volume_24h:'vol',btc_dom:'dom',fng_value:'fng'})[m.key];
     if (pts.length < 2) { card.innerHTML = `<div class="hd"><h2>${m.title}</h2></div><div class="note">Not enough data yet for this range. The chart fills in every hour.</div>`; box.appendChild(card); return; }
     const first = pts[0][m.key], last = pts[pts.length-1][m.key];
     let chg = '';
@@ -114,6 +116,7 @@ function draw(){
     box.appendChild(card);
     plot(card.querySelector('.ch'), pts, m);
   });
+  if (!draw.done) { draw.done = true; const tg = location.hash && document.getElementById('m-' + location.hash.slice(1)); if (tg) setTimeout(() => tg.scrollIntoView({ block: 'start' }), 60); }
   const lastT = rows.length ? rows[rows.length-1].t : 0;
   if (lastT) $('upd').textContent = 'Total crypto market cap, Bitcoin dominance and Fear & Greed over time. Last update ' + new Date(lastT).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}) + '.';
 }
