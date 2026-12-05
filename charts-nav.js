@@ -1,6 +1,6 @@
 // Tab bar shared by all the market pages (like CoinMarketCap's charts menu). Add one script tag to a page and it appears above the title.
 (function () {
-  var T = [['market-chart', 'Overview'], ['fear-greed', 'Fear & Greed'], ['altcoin-season', 'Altcoin Season'], ['market-cycle', 'Market Cycle'], ['rsi-macd', 'RSI & MACD'], ['funding-rates', 'Funding Rates'], ['chain-ranking', 'Chain Ranking'], ['bitcoin-treasuries', 'BTC Treasuries']];
+  var T = [['market-chart', 'Overview'], ['fear-greed', 'Fear & Greed'], ['altcoin-season', 'Altcoin Season'], ['market-cycle', 'Market Cycle'], ['rsi-macd', 'RSI & MACD'], ['funding-rates', 'Funding Rates'], ['news-mentions', 'News Mentions'], ['chain-ranking', 'Chain Ranking'], ['bitcoin-treasuries', 'BTC Treasuries']];
   var here = location.pathname.replace(/\/+$/, '').split('/').pop().replace(/\.html$/, '');
   var h1 = document.querySelector('h1'); if (!h1) return;
   var st = document.createElement('style');
