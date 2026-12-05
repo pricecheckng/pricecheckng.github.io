@@ -417,6 +417,13 @@ jobs:
             done
             echo "## from project 2"; bash scripts/p2sql.sh "select (extensions.http_get('https://www.okx.com/api/v5/public/open-interest?instType=SWAP')).status okx, (extensions.http_get('https://www.deribit.com/api/v2/public/ticker?instrument_name=BTC-PERPETUAL')).status deribit"
           fi
+          if [ "$MODE" = "extrasapply" ]; then
+            bash scripts/p2sql.sh sql/p2/extras.sql
+            bash scripts/p2sql.sh "select private.oi_refresh() oi"
+            bash scripts/p2sql.sh "select private.alt_refresh() alt"
+            bash scripts/p2sql.sh "select public.extras_get() x"
+          fi
+          if [ "$MODE" = "extrasoff" ]; then bash scripts/p2sql.sh sql/p2/extras-rollback.sql; fi
           if [ "$MODE" = "tgcheck" ]; then
             q "select j.jobname, j.active, count(*) filter (where d.status='succeeded') ok, count(*) filter (where d.status<>'succeeded') failed, to_char(max(d.start_time),'DD HH24:MI') last_run from cron.job j left join cron.job_run_details d on d.jobid=j.jobid and d.start_time > now() - interval '24 hours' where j.jobname ilike '%telegram%' or j.jobname ilike '%daily-pulse%' or j.jobname ilike '%fast%' group by 1,2 order by 1"
             q "select (select count(*) from public.notifications where created_at > now() - interval '24 hours') notifs_24h, (select to_char(max(created_at),'DD HH24:MI') from public.notifications) last_notif"
