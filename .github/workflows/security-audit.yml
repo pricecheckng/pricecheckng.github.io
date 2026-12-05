@@ -435,6 +435,12 @@ jobs:
             bash scripts/p2sql.sh "select j.jobname, count(*) runs, count(*) filter (where d.status='succeeded') ok, max(d.start_time) last_run, round(avg(extract(epoch from (d.end_time-d.start_time)))::numeric,1) avg_s, max(left(d.return_message,60)) msg from cron.job j join cron.job_run_details d on d.jobid=j.jobid where j.jobname in ('chain-rank-refresh','funding-refresh','oi-refresh','alt-refresh','handover-push') and d.start_time > now()-interval '12 hours' group by 1 order by 1"
             bash scripts/p2sql.sh "select pg_size_pretty(pg_database_size(current_database())) db_size, (select count(*) from private.funding_hist) funding_hist, (select count(*) from private.alt_hist) alt_hist"
           fi
+          if [ "$MODE" = "newsment" ]; then
+            q sql/news-mentions.sql
+            q "select private.news_mentions_refresh() res"
+            q "select jsonb_array_length(rows) n, rows->0 first, rows->1 second, pg_column_size(rows) bytes from private.news_mentions where id=1"
+          fi
+          if [ "$MODE" = "newsmentoff" ]; then q sql/news-mentions-rollback.sql; fi
           if [ "$MODE" = "tgcheck" ]; then
             q "select j.jobname, j.active, count(*) filter (where d.status='succeeded') ok, count(*) filter (where d.status<>'succeeded') failed, to_char(max(d.start_time),'DD HH24:MI') last_run from cron.job j left join cron.job_run_details d on d.jobid=j.jobid and d.start_time > now() - interval '24 hours' where j.jobname ilike '%telegram%' or j.jobname ilike '%daily-pulse%' or j.jobname ilike '%fast%' group by 1,2 order by 1"
             q "select (select count(*) from public.notifications where created_at > now() - interval '24 hours') notifs_24h, (select to_char(max(created_at),'DD HH24:MI') from public.notifications) last_notif"
