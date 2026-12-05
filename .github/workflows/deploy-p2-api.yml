@@ -1,0 +1,35 @@
+name: Deploy project 2 api function
+
+# Deploys the hardened "api" Edge Function to the API project (pricecheck-api) whenever its code changes on main.
+# Verify JWT stays off (callers use their own API key). Needs the repo secret SUPABASE_ACCESS_TOKEN.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "supabase/functions-p2/api/**"
+      - ".github/workflows/deploy-p2-api.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-p2-api
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Deploy
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          set +e
+          mkdir -p /tmp/d/supabase/functions && cp -r supabase/functions-p2/api /tmp/d/supabase/functions/api && cd /tmp/d
+          out=$(supabase functions deploy api --project-ref inufnxvilubbsrcusakt --no-verify-jwt --use-api --yes 2>&1)
+          code=$?
+          echo "$out"
+          { echo "### Deploy result (exit code $code)"; echo '```'; echo "$out" | tail -40; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          exit $code
