@@ -3,12 +3,12 @@ create table if not exists private.funding_now (id int primary key, rows jsonb n
 create table if not exists private.funding_hist (at timestamptz primary key, avg numeric, btc numeric, eth numeric, pos int, neg int);
 
 create or replace function private.funding_refresh() returns text language plpgsql security definer set search_path = 'public','extensions','private' as $$
-declare r extensions.http_response; prem jsonb; tick jsonb; fi jsonb; out jsonb; n int; a numeric; b numeric; e numeric; pc int; nc int;
+declare resp extensions.http_response; prem jsonb; tick jsonb; fi jsonb; out jsonb; n int; a numeric; b numeric; e numeric; pc int; nc int;
 begin
   perform extensions.http_set_curlopt('CURLOPT_TIMEOUT', '15');
-  r := extensions.http_get('https://fapi.binance.com/fapi/v1/premiumIndex'); if r.status <> 200 then return 'premium http ' || r.status; end if; prem := r.content::jsonb;
-  r := extensions.http_get('https://fapi.binance.com/fapi/v1/ticker/24hr'); if r.status <> 200 then return 'ticker http ' || r.status; end if; tick := r.content::jsonb;
-  begin r := extensions.http_get('https://fapi.binance.com/fapi/v1/fundingInfo'); fi := case when r.status = 200 then r.content::jsonb else '[]'::jsonb end; exception when others then fi := '[]'::jsonb; end;
+  resp := extensions.http_get('https://fapi.binance.com/fapi/v1/premiumIndex'); if resp.status <> 200 then return 'premium http ' || resp.status; end if; prem := resp.content::jsonb;
+  resp := extensions.http_get('https://fapi.binance.com/fapi/v1/ticker/24hr'); if resp.status <> 200 then return 'ticker http ' || resp.status; end if; tick := resp.content::jsonb;
+  begin resp := extensions.http_get('https://fapi.binance.com/fapi/v1/fundingInfo'); fi := case when resp.status = 200 then resp.content::jsonb else '[]'::jsonb end; exception when others then fi := '[]'::jsonb; end;
   create temp table if not exists tmp_fund (s text, r numeric, m numeric, t bigint, i int, v numeric) on commit drop;
   truncate tmp_fund;
   insert into tmp_fund
