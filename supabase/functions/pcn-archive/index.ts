@@ -23,6 +23,8 @@ const SCHEMA = [
   "create table if not exists coins_daily (coin_id text not null, day text not null, price_usd real, price_ngn real, market_cap_usd real, volume_24h_usd real, rank integer, primary key (coin_id, day)) without rowid",
   "create table if not exists fx_daily (currency text not null, day text not null, per_usd real, primary key (currency, day)) without rowid",
   "create table if not exists points_4h (coin_id text not null, ts integer not null, price real, primary key (coin_id, ts)) without rowid",
+  "create table if not exists funding_daily (day text primary key, avg real, btc real, eth real) without rowid",
+  "create table if not exists chain_daily (day text not null, chain text not null, tvl real, v7 real, primary key (day, chain)) without rowid",
   "create table if not exists p2p_daily (currency text not null, source text not null, side text not null, day text not null, typical real, samples integer, primary key (currency, source, side, day)) without rowid",
 ];
 
@@ -52,6 +54,32 @@ async function loadPoints(rows: unknown[][]): Promise<number> {
   return n;
 }
 
+// Market data kept by the second project (funding rates, chain ranking): its public read functions are used, so no extra secret is needed.
+const P2 = "https://inufnxvilubbsrcusakt.supabase.co/rest/v1/rpc/", P2KEY = "sb_publishable_SALMPOgCqaPZ4MxzUjt8vg_9yknVQFY";
+async function p2(fn: string): Promise<any> {
+  const r = await fetch(P2 + fn, { method: "POST", headers: { apikey: P2KEY, Authorization: "Bearer " + P2KEY, "Content-Type": "application/json" }, body: "{}", signal: AbortSignal.timeout(20000) });
+  if (!r.ok) throw new Error(fn + " http " + r.status);
+  return await r.json();
+}
+async function archiveMarket(): Promise<{ funding: number; chains: number }> {
+  let fd = 0, cd = 0;
+  const f = await p2("funding_get");
+  const days = new Map<string, number[][]>();
+  for (const h of (f?.hist || []) as number[][]) { const d = new Date(h[0] * 1000).toISOString().slice(0, 10); (days.get(d) || days.set(d, []).get(d)!).push(h); }
+  const frows: unknown[][] = [];
+  for (const [d, hs] of days) { const m = (i: number) => hs.reduce((a, x) => a + Number(x[i]), 0) / hs.length; frows.push([d, m(1), m(2), m(3)]); }
+  if (frows.length) fd = await load("funding_daily", "insert or replace into funding_daily (day, avg, btc, eth) values (?,?,?,?)", frows);
+  const c = await p2("chain_rank_get");
+  const rows = (c?.rows || []) as { n: string; tvl: number; v7: number | null }[];
+  if (rows.length >= 30) {
+    const day = new Date().toISOString().slice(0, 10);
+    const top = rows.slice().sort((a, b) => b.tvl - a.tvl).slice(0, 30).map((r) => [day, r.n, r.tvl, r.v7]);
+    top.push([day, "_total", rows.reduce((a, r) => a + Number(r.tvl || 0), 0), rows.reduce((a, r) => a + Number(r.v7 || 0), 0)]);
+    cd = await load("chain_daily", "insert or replace into chain_daily (day, chain, tvl, v7) values (?,?,?,?)", top);
+  }
+  return { funding: fd, chains: cd };
+}
+
 Deno.serve(async (req) => {
   const secret = req.headers.get("x-cron-secret") || "";
   const { data: ok } = await sb.rpc("fast_alert_auth", { p: secret });
@@ -72,14 +100,18 @@ Deno.serve(async (req) => {
     const prow = (pts || []) as unknown[][];
     const t = await loadPoints(prow);
     if (prow.length) await sb.rpc("history_points_done", { p_through: new Date(Math.max(...prow.map((r) => Number(r[1]))) * 1000).toISOString() });
+    let market: unknown = null;
+    try { market = await archiveMarket(); } catch (e) { market = { err: String(e).slice(0, 160) }; }
     // keep a rolling 2 years in Turso too (oldest days go first, one day at a time)
     await pipeline([
       { sql: "delete from coins_daily where day < date('now','-2 years')" },
       { sql: "delete from fx_daily where day < date('now','-2 years')" },
       { sql: "delete from p2p_daily where day < date('now','-2 years')" },
+      { sql: "delete from funding_daily where day < date('now','-2 years')" },
+      { sql: "delete from chain_daily where day < date('now','-2 years')" },
       { sql: "delete from points_4h where ts < cast(strftime('%s','now','-2 years') as integer)" },
     ]);
-    return Response.json({ ok: true, days, coins: c, fx: f, p2p: p, points: t, retention: "2 years" });
+    return Response.json({ ok: true, days, coins: c, fx: f, p2p: p, points: t, market, retention: "2 years" });
   } catch (e) {
     return Response.json({ ok: false, err: String(e).slice(0, 300) }, { status: 500 });
   }

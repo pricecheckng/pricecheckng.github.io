@@ -55,8 +55,15 @@ Deno.serve(async (req) => {
       if (!/^[A-Z]{3,5}$/.test(cur) || !/^[a-z0-9_-]{1,30}$/i.test(source) || !/^(buy|sell)$/.test(side)) return new Response(JSON.stringify({ error: "bad p2p query" }), { status: 400, headers: { ...CORS, ...J } });
       cols = ["day", "typical", "samples"];
       rows = await q("select day, typical, samples from p2p_daily where currency = ? and source = ? and side = ? and day >= ? order by day", [txt(cur), txt(source), txt(side), txt(since)]);
+    } else if (type === "funding") {
+      cols = ["day", "avg", "btc", "eth"];
+      rows = await q("select day, avg, btc, eth from funding_daily where day >= ? order by day", [txt(since)]);
+    } else if (type === "chain") {
+      const id = u.get("id") || "_total"; if (!/^[A-Za-z0-9 ._-]{1,40}$/.test(id)) return new Response(JSON.stringify({ error: "bad chain" }), { status: 400, headers: { ...CORS, ...J } });
+      cols = ["day", "tvl", "v7"];
+      rows = await q("select day, tvl, v7 from chain_daily where chain = ? and day >= ? order by day", [txt(id), txt(since)]);
     } else {
-      return new Response(JSON.stringify({ error: "type must be coin, points, fx or p2p" }), { status: 400, headers: { ...CORS, ...J } });
+      return new Response(JSON.stringify({ error: "type must be coin, points, fx, p2p, funding or chain" }), { status: 400, headers: { ...CORS, ...J } });
     }
     const body = JSON.stringify({ cols, rows });
     if (rows.length) cache.set(key, { t: now, body });
