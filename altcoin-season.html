@@ -98,11 +98,14 @@ td.n{font-weight:700}canvas{width:100%;height:200px;display:block}td.n img,td.n 
     rows.sort((a, b) => b.d - a.d);
     const pc = v => '<span class="' + (v >= 0 ? 'up' : 'dn') + '">' + (v >= 0 ? '+' : '') + (v * 100).toFixed(1) + '%</span>';
     app.innerHTML = `<div class="card"><h2>Altcoin Season Index (90 days)</h2><div class="big" style="color:${col}">${idx}<span style="font-size:16px"> / 100 · ${label}</span></div><div style="position:relative;height:12px;border-radius:6px;margin:14px 0 6px;background:linear-gradient(90deg,#f7931a 0,#f7931a 25%,#8a8f98 25%,#8a8f98 75%,#12a150 75%,#12a150 100%);opacity:.85"><i style="position:absolute;left:calc(${idx}% - 7px);top:-3px;width:14px;height:18px;border-radius:7px;background:var(--tx);border:2px solid var(--card)"></i></div><div class="mu" style="display:flex;justify-content:space-between"><span>Bitcoin season</span><span>Altcoin season</span></div><p class="mu" style="margin:12px 0 0">${beat} of ${rows.length} coins did better than Bitcoin (${pc(bp)}) over the last 90 days.</p></div>`
+      + `<div class="card"><h2>Index history</h2><canvas id="hc" style="width:100%;height:200px;display:block"></canvas><div class="note" id="hn">Loading…</div></div>`
       + `<div class="card tb"><h2>Coins against Bitcoin (90 days)</h2><table><thead><tr><th>#</th><th>Coin</th><th>90d change</th><th>vs Bitcoin</th></tr></thead><tbody>` + rows.map((c, i) => `<tr><td>${i + 1}</td><td class="n">${esc(c.s)}</td><td>${pc(c.p)}</td><td>${pc(c.d)}</td></tr>`).join('') + '</tbody></table></div>';
+    window.pcnHist('alt', '', 365).then(h => { const n = document.getElementById('hn'); if (h.length >= 3) { window.pcnLine(document.getElementById('hc'), h, v => String(Math.round(v)), col); if (n) n.textContent = 'One point per day. Saved by PriceCheck NG every day from 5 Dec 2026.'; } else if (n) n.textContent = 'The chart will fill in as we save more days.'; });
   }
   go();
 })();
 </script>
+<script src="hist-chart.js?v=1"></script>
 <script src="charts-nav.js?v=5"></script>
 </body>
 </html>
