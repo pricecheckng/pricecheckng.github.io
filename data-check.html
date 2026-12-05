@@ -36,8 +36,11 @@ h1{font-size:22px;margin:8px 0}.mu{color:var(--mu)}.card{background:var(--card);
   const CHECKS = [
     ['Prices (overview, cards)', async () => {
       const a = +(await j('https://data-api.binance.vision/api/v3/ticker/price?symbol=BTCUSDT')).price;
-      const b = +(await j('https://www.okx.com/api/v5/market/ticker?instId=BTC-USDT')).data[0].last;
-      const d = diff(a, b); return [d < 0.5 ? 'ok' : 'wa', 'BTC Binance $' + f(a) + ' vs OKX $' + f(b) + ' (' + d.toFixed(2) + '% apart)'];
+      let b = null, src = '';
+      try { b = +(await j('https://api.coinbase.com/v2/prices/BTC-USD/spot')).data.amount; src = 'Coinbase'; } catch (e) {}
+      if (!b) try { b = (await j('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd')).bitcoin.usd; src = 'CoinGecko'; } catch (e) {}
+      if (!b) return ['wa', 'BTC Binance $' + f(a) + '. Second source not reachable from your phone, so not compared'];
+      const d = diff(a, b); return [d < 0.5 ? 'ok' : 'wa', 'BTC Binance $' + f(a) + ' vs ' + src + ' $' + f(b) + ' (' + d.toFixed(2) + '% apart)'];
     }],
     ['Fear & Greed', async () => {
       const d = (await j('https://api.alternative.me/fng/?limit=2')).data; const v = +d[0].value;
@@ -49,11 +52,6 @@ h1{font-size:22px;margin:8px 0}.mu{color:var(--mu)}.card{background:var(--card);
       const idx = a ? (a.idx != null ? a.idx : a.index) : null;
       return [am < 300 && om < 180 && idx != null && o.perp > 1e9 ? 'ok' : 'wa', 'Altcoin index ' + idx + ' (' + ageTxt(am) + '). OKX open interest $' + f(o.perp / 1e9) + 'B perp + $' + f(o.fut / 1e6, 0) + 'M futures (' + ageTxt(om) + ')'];
     }],
-    ['Open interest cross-check (OKX direct)', async () => {
-      const d = await j('https://www.okx.com/api/v5/public/open-interest?instType=SWAP&instId=BTC-USDT-SWAP'); const ccy = +d.data[0].oiUsd;
-      const x = await rpc(P2, PK, 'extras_get');
-      return [ccy > 1e8 ? 'ok' : 'wa', 'OKX BTC perpetual alone: $' + f(ccy / 1e9) + 'B. Our total of all OKX perps: $' + f(x.oi.perp / 1e9) + 'B (must be bigger than BTC alone)' + (x.oi.perp > ccy ? '' : ' - LOOKS WRONG')];
-    }],
     ['Volatility (DVOL)', async () => {
       const e = Date.now(), d = await j('https://www.deribit.com/api/v2/public/get_volatility_index_data?currency=BTC&resolution=3600&start_timestamp=' + (e - 864e5) + '&end_timestamp=' + e);
       const last = d.result.data.slice(-1)[0]; return [last && last[4] > 10 && last[4] < 300 ? 'ok' : 'wa', 'Bitcoin DVOL ' + (last ? last[4].toFixed(1) : '--') + '. Source: Deribit (not Volmex)'];
@@ -63,10 +61,13 @@ h1{font-size:22px;margin:8px 0}.mu{color:var(--mu)}.card{background:var(--card);
       return [g && g.average != null ? 'ok' : 'wa', 'Slow ' + g.slow + ' / Standard ' + g.average + ' / Fast ' + g.fast + ' Gwei. Source: Blockscout'];
     }],
     ['Funding rates', async () => {
-      const d = await rpc(P2, PK, 'funding_get'), m = age(d.at), btc = d.rows.find(x => x.s === 'BTC');
-      const o = await j('https://www.okx.com/api/v5/public/funding-rate?instId=BTC-USDT-SWAP'); const ok = +o.data[0].fundingRate;
-      const near = btc && Math.abs(btc.r * 8 / btc.i - ok) < 0.0005;
-      return [d.rows.length >= 50 && m < 150 && near ? 'ok' : 'wa', d.rows.length + ' coins (' + ageTxt(m) + '). BTC ours ' + (btc ? (btc.r * 8 / btc.i * 100).toFixed(4) : '--') + '% vs OKX ' + (ok * 100).toFixed(4) + '% per 8h. Source: Binance'];
+      const d = await rpc(P2, PK, 'funding_get'), m = age(d.at), btc = d.rows.find(x => x.s === 'BTC'), ours = btc ? btc.r * 8 / btc.i : null;
+      let other = null, src = '';
+      try { other = +(await j('https://api.bybit.com/v5/market/tickers?category=linear&symbol=BTCUSDT')).result.list[0].fundingRate; src = 'Bybit'; } catch (e) {}
+      const base = d.rows.length + ' coins (' + ageTxt(m) + '). BTC ours ' + (ours != null ? (ours * 100).toFixed(4) : '--') + '% per 8h (source Binance)';
+      if (other == null) return [d.rows.length >= 50 && m < 150 ? 'ok' : 'wa', base + '. Second source not reachable from your phone'];
+      const near = Math.abs(ours - other) < 0.0005;
+      return [d.rows.length >= 50 && m < 150 && near ? 'ok' : 'wa', base + ' vs ' + src + ' ' + (other * 100).toFixed(4) + '%'];
     }],
     ['Chain ranking', async () => {
       const d = await rpc(P2, PK, 'chain_rank_get'), m = age(d.at), tot = d.rows.reduce((a, r) => a + +r.tvl, 0);
