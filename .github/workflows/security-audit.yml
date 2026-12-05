@@ -438,7 +438,7 @@ jobs:
           if [ "$MODE" = "newsment" ]; then
             q sql/news-mentions.sql
             q "select private.news_mentions_refresh() res"
-            q "select jsonb_array_length(rows) n, rows->0 first, rows->1 second, pg_column_size(rows) bytes from private.news_mentions where id=1"
+            q "select jsonb_array_length(rows) n, rows->0 r0, rows->1 r1, pg_column_size(rows) bytes from private.news_mentions where id=1"
           fi
           if [ "$MODE" = "newsmentoff" ]; then q sql/news-mentions-rollback.sql; fi
           if [ "$MODE" = "tgcheck" ]; then
