@@ -1,0 +1,44 @@
+name: Export Project 2 Edge Functions
+
+# Read-only: downloads the deployed code of chosen Edge Functions of the API project (pricecheck-api) and saves it in the repo under supabase/functions-p2/.
+# Run it by hand: Actions > Export Project 2 Edge Functions > Run workflow.
+on:
+  workflow_dispatch:
+    inputs:
+      names:
+        description: "Function names, separated by spaces"
+        default: "api"
+
+permissions:
+  contents: write
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Download
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          set +e
+          mkdir -p /tmp/p2 && cd /tmp/p2
+          for n in ${{ github.event.inputs.names }}; do
+            echo "== $n"
+            supabase functions download "$n" --project-ref inufnxvilubbsrcusakt --use-api 2>&1 | tail -15
+          done
+          find /tmp/p2 -type f | head -40
+          mkdir -p "$GITHUB_WORKSPACE/supabase/functions-p2"
+          cp -r /tmp/p2/supabase/functions/* "$GITHUB_WORKSPACE/supabase/functions-p2/" 2>/dev/null
+      - name: Save
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add supabase/functions-p2
+          if git diff --cached --quiet; then echo "Nothing new to save."; exit 0; fi
+          git commit -m "Export project 2 Edge Functions: ${{ github.event.inputs.names }}"
+          git pull --rebase -q
+          git push
