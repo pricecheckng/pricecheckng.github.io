@@ -398,7 +398,7 @@ jobs:
           fi
           if [ "$MODE" = "fundcheck" ]; then
             for u in "https://fapi.binance.com/fapi/v1/premiumIndex" "https://data-api.binance.vision/api/v3/ping" "https://api.bybit.com/v5/market/tickers?category=linear" "https://www.okx.com/api/v5/public/funding-rate?instId=BTC-USDT-SWAP"; do
-              echo "== $u"; curl -s -m 20 -D /tmp/h.txt -o /tmp/b.json -w "code %{http_code} bytes %{size_download}\n" "$u"; grep -i "access-control-allow-origin" /tmp/h.txt; head -c 330 /tmp/b.json; echo
+              echo "== $u"; curl -s -m 20 -D /tmp/h.txt -o /tmp/b.json -w "code %{http_code} bytes %{size_download}\n" "$u"; grep -i "access-control-allow-origin" /tmp/h.txt || true; head -c 330 /tmp/b.json; echo
             done
             echo "## from project 2"; bash scripts/p2sql.sh "select (extensions.http_get('https://fapi.binance.com/fapi/v1/premiumIndex?symbol=BTCUSDT')).status as binance_status, left((extensions.http_get('https://fapi.binance.com/fapi/v1/premiumIndex?symbol=BTCUSDT')).content,200) body"
             bash scripts/p2sql.sh "select (extensions.http_get('https://api.bybit.com/v5/market/tickers?category=linear&symbol=BTCUSDT')).status as bybit_status"
