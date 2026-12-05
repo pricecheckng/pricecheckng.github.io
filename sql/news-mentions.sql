@@ -12,7 +12,8 @@ begin
                   count(*) d7
       from (select unnest(coin_ids) cid, published_at from public.news where published_at >= now() - interval '7 days') t group by cid
     ) m join public.coins c on c.id = m.cid
-    where m.d7 > 0 order by m.d1 desc, m.d7 desc limit 60
+    where m.d7 > 0 and lower(c.name) <> all (array['just','sky','story','gas','flow','core','mask','band','open','pump','game','gala','mina','stacks','terra','dai'])
+    order by m.d1 desc, m.d7 desc limit 60
   ) q;
   insert into private.news_mentions (id, rows, updated_at) values (1, out, now()) on conflict (id) do update set rows = excluded.rows, updated_at = now();
   return 'ok rows=' || jsonb_array_length(out);

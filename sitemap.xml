@@ -11,6 +11,7 @@
   <url><loc>https://pricecheckng.com.ng/market-cycle</loc><changefreq>daily</changefreq><priority>0.7</priority></url>
   <url><loc>https://pricecheckng.com.ng/rsi-macd</loc><changefreq>hourly</changefreq><priority>0.7</priority></url>
   <url><loc>https://pricecheckng.com.ng/altcoin-season</loc><changefreq>daily</changefreq><priority>0.7</priority></url>
+  <url><loc>https://pricecheckng.com.ng/news-mentions</loc><changefreq>hourly</changefreq><priority>0.7</priority></url>
   <url><loc>https://pricecheckng.com.ng/funding-rates</loc><changefreq>hourly</changefreq><priority>0.7</priority></url>
   <url><loc>https://pricecheckng.com.ng/chain-ranking</loc><changefreq>daily</changefreq><priority>0.7</priority></url>
   <url><loc>https://pricecheckng.com.ng/bitcoin-treasuries</loc><changefreq>daily</changefreq><priority>0.7</priority></url>
