@@ -62,8 +62,18 @@ Deno.serve(async (req) => {
       const id = u.get("id") || "_total"; if (!/^[A-Za-z0-9 ._-]{1,40}$/.test(id)) return new Response(JSON.stringify({ error: "bad chain" }), { status: 400, headers: { ...CORS, ...J } });
       cols = ["day", "tvl", "v7"];
       rows = await q("select day, tvl, v7 from chain_daily where chain = ? and day >= ? order by day", [txt(id), txt(since)]);
+    } else if (type === "mentions") {
+      const id = (u.get("id") || "_total").toUpperCase().replace(/^_TOTAL$/, "_total"); if (!/^[A-Za-z0-9_.-]{1,20}$/.test(id)) return new Response(JSON.stringify({ error: "bad coin" }), { status: 400, headers: { ...CORS, ...J } });
+      cols = ["day", "n"];
+      rows = await q("select day, n from mentions_daily where coin = ? and day >= ? order by day", [txt(id), txt(since)]);
+    } else if (type === "oi") {
+      cols = ["day", "perp", "fut"];
+      rows = await q("select day, perp, fut from oi_daily where day >= ? order by day", [txt(since)]);
+    } else if (type === "alt") {
+      cols = ["day", "idx"];
+      rows = await q("select day, idx from alt_daily where day >= ? order by day", [txt(since)]);
     } else {
-      return new Response(JSON.stringify({ error: "type must be coin, points, fx, p2p, funding or chain" }), { status: 400, headers: { ...CORS, ...J } });
+      return new Response(JSON.stringify({ error: "type must be coin, points, fx, p2p, funding, chain, mentions, oi or alt" }), { status: 400, headers: { ...CORS, ...J } });
     }
     const body = JSON.stringify({ cols, rows });
     if (rows.length) cache.set(key, { t: now, body });

@@ -70,7 +70,7 @@ td.n{font-weight:700}canvas{width:100%;height:200px;display:block}td.n img,td.n 
 (function(){
   const URL_ = 'https://lbkpdepqymfjgmoouafv.supabase.co/rest/v1/rpc/news_mentions_get', KEY = 'sb_publishable_Ie4cYhH6WAuWzjG4Vb1qrA_O78ovUqJ';
   const app = document.getElementById('app'), esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
-  let rows = [], key = 'd1';
+  let rows = [], key = 'd1', hc = '_total', hp = null;
   const chg = r => r.p1 > 0 ? (r.d1 / r.p1 - 1) * 100 : null;
   const pc = v => v == null ? '<span class="mu">new</span>' : Math.round(v) === 0 ? '<span class="mu">0%</span>' : '<span class="' + (v >= 0 ? 'up' : 'dn') + '">' + (v >= 0 ? '+' : '') + v.toFixed(0) + '%</span>';
   function draw(){
@@ -79,20 +79,24 @@ td.n{font-weight:700}canvas{width:100%;height:200px;display:block}td.n img,td.n 
     const card = (h, r, sub) => r ? '<div class="card"><h2>' + h + '</h2><div class="big">' + esc(r.s) + '</div><div class="mu">' + sub + '</div></div>' : '';
     const th = (k, t) => '<th class="s' + (key === k ? ' on' : '') + '" data-k="' + k + '">' + t + (key === k ? ' ↓' : '') + '</th>';
     app.innerHTML = '<div class="row2" style="margin-bottom:12px">' + card('Most mentioned today', top, top ? top.d1 + ' stories in 24 hours' : '') + card('Fastest rising', rise, rise ? pc(chg(rise)).replace(/<[^>]+>/g, '') + ' vs yesterday · ' + rise.d1 + ' stories' : '') + '</div>'
+      + '<div class="card"><h2>Stories per day</h2><div style="margin-bottom:8px">' + ['_total'].concat(rows.slice().sort((a, b) => b.d1 - a.d1).slice(0, 5).map(r => String(r.s).toUpperCase())).map(c => '<button class="tf' + (hc === c ? ' on' : '') + '" data-c="' + esc(c) + '" style="padding:5px 12px;font-size:13px;border:1px solid var(--bd);background:' + (hc === c ? 'var(--g)' : 'transparent') + ';color:' + (hc === c ? '#fff' : 'var(--tx)') + ';border-radius:10px;margin-right:6px;font-weight:700;cursor:pointer">' + (c === '_total' ? 'All coins' : esc(c)) + '</button>').join('') + '</div><canvas id="hc" style="width:100%;height:200px;display:block"></canvas>' + (hp && hp.length >= 3 ? '<div class="mu" style="margin-top:6px">One point per day. ' + (hc === '_total' ? 'All coins = the top coins in the table added together.' : '') + '</div>' : '<div class="note">The chart will fill in as we save more days. Saving started on 5 Dec 2026.</div>') + '</div>'
       + '<div class="card tb"><table><thead><tr><th>#</th><th>Coin</th>' + th('d1', '24h') + th('chg', 'Change') + th('d7', '7 days') + '</tr></thead><tbody>' + list.map((r, i) => '<tr><td>' + (i + 1) + '</td><td class="n">' + (r.img ? '<img src="' + esc(r.img) + '" alt="" loading="lazy">' : '') + esc(r.n) + ' <span class="mu">' + esc(r.s) + '</span></td><td><b>' + r.d1 + '</b></td><td>' + pc(chg(r)) + '</td><td>' + r.d7 + '</td></tr>').join('') + '</tbody></table></div>';
+    window.pcnLine(document.getElementById('hc'), hp || [], v => String(Math.round(v)), '#12a150', true);
+    app.querySelectorAll('button[data-c]').forEach(b => b.onclick = async () => { hc = b.dataset.c; hp = await window.pcnHist('mentions', hc, 365); draw(); });
     app.querySelectorAll('th.s').forEach(h => h.onclick = () => { key = h.dataset.k; draw(); });
   }
   async function go(){
     try {
       const r = await fetch(URL_, { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' }, body: '{}' }); if (!r.ok) throw 0;
       const d = await r.json(); if (!d || !Array.isArray(d.rows) || d.rows.length < 5) throw 0;
-      rows = d.rows; draw();
+      rows = d.rows; draw(); hp = await window.pcnHist('mentions', hc, 365); draw();
       const m = Math.max(0, Math.round((Date.now() - new Date(d.at).getTime()) / 60000)); document.getElementById('sub').textContent += ' Updated ' + (m < 60 ? m + ' min ago.' : Math.round(m / 60) + ' h ago.');
     } catch (e) { app.innerHTML = '<div class="card"><div class="note">Could not load the data right now. Please try again in a moment.</div></div>'; }
   }
   go();
 })();
 </script>
+<script src="hist-chart.js?v=1"></script>
 <script src="charts-nav.js?v=5"></script>
 </body>
 </html>

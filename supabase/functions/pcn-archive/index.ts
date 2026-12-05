@@ -25,6 +25,9 @@ const SCHEMA = [
   "create table if not exists points_4h (coin_id text not null, ts integer not null, price real, primary key (coin_id, ts)) without rowid",
   "create table if not exists funding_daily (day text primary key, avg real, btc real, eth real) without rowid",
   "create table if not exists chain_daily (day text not null, chain text not null, tvl real, v7 real, primary key (day, chain)) without rowid",
+  "create table if not exists mentions_daily (day text not null, coin text not null, n integer, primary key (day, coin)) without rowid",
+  "create table if not exists oi_daily (day text primary key, perp real, fut real) without rowid",
+  "create table if not exists alt_daily (day text primary key, idx integer) without rowid",
   "create table if not exists p2p_daily (currency text not null, source text not null, side text not null, day text not null, typical real, samples integer, primary key (currency, source, side, day)) without rowid",
 ];
 
@@ -61,8 +64,8 @@ async function p2(fn: string): Promise<any> {
   if (!r.ok) throw new Error(fn + " http " + r.status);
   return await r.json();
 }
-async function archiveMarket(): Promise<{ funding: number; chains: number }> {
-  let fd = 0, cd = 0;
+async function archiveMarket(): Promise<{ funding: number; chains: number; mentions: number; oi: number; alt: number }> {
+  let fd = 0, cd = 0, md = 0, od = 0, ad = 0;
   const f = await p2("funding_get");
   const days = new Map<string, number[][]>();
   for (const h of (f?.hist || []) as number[][]) { const d = new Date(h[0] * 1000).toISOString().slice(0, 10); (days.get(d) || days.set(d, []).get(d)!).push(h); }
@@ -77,7 +80,20 @@ async function archiveMarket(): Promise<{ funding: number; chains: number }> {
     top.push([day, "_total", rows.reduce((a, r) => a + Number(r.tvl || 0), 0), rows.reduce((a, r) => a + Number(r.v7 || 0), 0)]);
     cd = await load("chain_daily", "insert or replace into chain_daily (day, chain, tvl, v7) values (?,?,?,?)", top);
   }
-  return { funding: fd, chains: cd };
+  // altcoin season index + open interest (project 2), news mentions (this project)
+  const day = new Date().toISOString().slice(0, 10);
+  const x = await p2("extras_get");
+  const ah = (x?.alt_hist || []) as [string, number][];
+  if (ah.length) ad = await load("alt_daily", "insert or replace into alt_daily (day, idx) values (?,?)", ah.map((r) => [r[0], r[1]]));
+  if (x?.oi && Number(x.oi.perp) > 0) od = await load("oi_daily", "insert or replace into oi_daily (day, perp, fut) values (?,?,?)", [[day, Number(x.oi.perp), Number(x.oi.fut || 0)]]);
+  const { data: nm } = await sb.rpc("news_mentions_get");
+  const nr = ((nm as any)?.rows || []) as { s: string; d1: number }[];
+  if (nr.length >= 5) {
+    const m = nr.slice().sort((a, b) => b.d1 - a.d1).slice(0, 20).map((r) => [day, String(r.s).toUpperCase(), r.d1]);
+    m.push([day, "_total", nr.reduce((a, r) => a + Number(r.d1 || 0), 0)]);
+    md = await load("mentions_daily", "insert or replace into mentions_daily (day, coin, n) values (?,?,?)", m);
+  }
+  return { funding: fd, chains: cd, mentions: md, oi: od, alt: ad };
 }
 
 Deno.serve(async (req) => {
@@ -109,6 +125,9 @@ Deno.serve(async (req) => {
       { sql: "delete from p2p_daily where day < date('now','-2 years')" },
       { sql: "delete from funding_daily where day < date('now','-2 years')" },
       { sql: "delete from chain_daily where day < date('now','-2 years')" },
+      { sql: "delete from mentions_daily where day < date('now','-2 years')" },
+      { sql: "delete from oi_daily where day < date('now','-2 years')" },
+      { sql: "delete from alt_daily where day < date('now','-2 years')" },
       { sql: "delete from points_4h where ts < cast(strftime('%s','now','-2 years') as integer)" },
     ]);
     return Response.json({ ok: true, days, coins: c, fx: f, p2p: p, points: t, market, retention: "2 years" });
