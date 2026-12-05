@@ -209,6 +209,7 @@ jobs:
           if [ "$MODE" = "histrollback" ]; then q sql/history-rollback.sql; fi
           if [ "$MODE" = "archiveapply" ]; then echo "## archive apply"; q sql/history-archive.sql; fi
           if [ "$MODE" = "archivenow" ]; then echo "## archive now (last 3 days)"; q "select private.call_archive(3)"; fi
+          if [ "$MODE" = "archiveresult" ]; then echo "## archive result"; q "select r.id, r.status_code, to_char(r.created,'HH24:MI:SS') c, left(r.content,400) body from net._http_response r where r.content like '%retention%' or r.content like '%turso%' order by r.id desc limit 2"; fi
           if [ "$MODE" = "archivefirst" ]; then echo "## archive first full copy"; q "select private.call_archive(100000)"; fi
           if [ "$MODE" = "archiveschedule" ]; then q sql/history-archive-schedule.sql; q "select jobname, schedule, active from cron.job where jobname='archive-history'"; fi
           if [ "$MODE" = "archiverollback" ]; then q sql/history-archive-rollback.sql; fi
