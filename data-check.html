@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Data Check | PriceCheck NG</title>
+<style>
+:root{--bg:#f4f7f5;--card:#fff;--tx:#12201a;--mu:#6b7b73;--bd:#e1e8e4;--g:#12a150}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1512;--card:#14201b;--tx:#e8f1ec;--mu:#98a9a0;--bd:#24332c}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,sans-serif}.w{max-width:760px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:8px 0}.mu{color:var(--mu)}.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:6px 14px;margin:12px 0}
+.r{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--bd)}.r:last-child{border:0}.ic{flex:none;width:22px;font-weight:800}.ok{color:#12a150}.wa{color:#d98a00}.no{color:#e5484d}
+.r b{display:block}.r small{color:var(--mu);word-break:break-word}button{font:inherit;font-weight:700;border:0;background:var(--g);color:#fff;border-radius:12px;padding:11px 18px;margin:4px 8px 4px 0;cursor:pointer}
+</style>
+</head>
+<body><div class="w">
+<h1>Data check</h1>
+<p class="mu">Tests every market page's data source from your phone and cross-checks it against a second source. Nothing is saved.</p>
+<button id="go">Run again</button><button id="cp" style="background:#3b82f6">Copy report</button>
+<div id="sum" class="mu"></div>
+<div id="out"></div>
+</div>
+<script>
+(function(){
+  const MAIN = 'https://lbkpdepqymfjgmoouafv.supabase.co', MK = 'sb_publishable_Ie4cYhH6WAuWzjG4Vb1qrA_O78ovUqJ';
+  const P2 = 'https://inufnxvilubbsrcusakt.supabase.co', PK = 'sb_publishable_SALMPOgCqaPZ4MxzUjt8vg_9yknVQFY';
+  const j = async (u, o) => { const r = await fetch(u, o); if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); };
+  const rpc = (base, key, fn) => j(base + '/rest/v1/rpc/' + fn, { method: 'POST', headers: { apikey: key, Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' }, body: '{}' });
+  const hist = (t, id) => j(MAIN + '/functions/v1/pcn-history?type=' + t + (id ? '&id=' + id : '') + '&days=800', { headers: { apikey: MK } });
+  const age = at => Math.round((Date.now() - new Date(at).getTime()) / 60000);
+  const ageTxt = m => m < 60 ? m + ' min old' : Math.round(m / 60) + ' h old';
+  const diff = (a, b) => Math.abs(a - b) / b * 100;
+  const f = (v, d) => (+v).toLocaleString('en-US', { maximumFractionDigits: d == null ? 2 : d });
+  // each check returns [status, title, detail]; status ok / wa / no
+  const CHECKS = [
+    ['Prices (overview, cards)', async () => {
+      const a = +(await j('https://data-api.binance.vision/api/v3/ticker/price?symbol=BTCUSDT')).price;
+      const b = +(await j('https://www.okx.com/api/v5/market/ticker?instId=BTC-USDT')).data[0].last;
+      const d = diff(a, b); return [d < 0.5 ? 'ok' : 'wa', 'BTC Binance $' + f(a) + ' vs OKX $' + f(b) + ' (' + d.toFixed(2) + '% apart)'];
+    }],
+    ['Fear & Greed', async () => {
+      const d = (await j('https://api.alternative.me/fng/?limit=2')).data; const v = +d[0].value;
+      return [v >= 0 && v <= 100 ? 'ok' : 'no', 'Today ' + v + ' (' + d[0].value_classification + '), yesterday ' + d[1].value + '. Source: alternative.me'];
+    }],
+    ['Altcoin Season + Open Interest', async () => {
+      const x = await rpc(P2, PK, 'extras_get'), a = x.alt, o = x.oi; const out = [];
+      const am = a && a.updated_at ? age(a.updated_at) : 9999, om = o && o.updated_at ? age(o.updated_at) : 9999;
+      const idx = a ? (a.idx != null ? a.idx : a.index) : null;
+      return [am < 300 && om < 180 && idx != null && o.perp > 1e9 ? 'ok' : 'wa', 'Altcoin index ' + idx + ' (' + ageTxt(am) + '). OKX open interest $' + f(o.perp / 1e9) + 'B perp + $' + f(o.fut / 1e6, 0) + 'M futures (' + ageTxt(om) + ')'];
+    }],
+    ['Open interest cross-check (OKX direct)', async () => {
+      const d = await j('https://www.okx.com/api/v5/public/open-interest?instType=SWAP&instId=BTC-USDT-SWAP'); const ccy = +d.data[0].oiUsd;
+      const x = await rpc(P2, PK, 'extras_get');
+      return [ccy > 1e8 ? 'ok' : 'wa', 'OKX BTC perpetual alone: $' + f(ccy / 1e9) + 'B. Our total of all OKX perps: $' + f(x.oi.perp / 1e9) + 'B (must be bigger than BTC alone)' + (x.oi.perp > ccy ? '' : ' - LOOKS WRONG')];
+    }],
+    ['Volatility (DVOL)', async () => {
+      const e = Date.now(), d = await j('https://www.deribit.com/api/v2/public/get_volatility_index_data?currency=BTC&resolution=3600&start_timestamp=' + (e - 864e5) + '&end_timestamp=' + e);
+      const last = d.result.data.slice(-1)[0]; return [last && last[4] > 10 && last[4] < 300 ? 'ok' : 'wa', 'Bitcoin DVOL ' + (last ? last[4].toFixed(1) : '--') + '. Source: Deribit (not Volmex)'];
+    }],
+    ['Ethereum gas', async () => {
+      const d = await j('https://eth.blockscout.com/api/v2/stats'); const g = d.gas_prices;
+      return [g && g.average != null ? 'ok' : 'wa', 'Slow ' + g.slow + ' / Standard ' + g.average + ' / Fast ' + g.fast + ' Gwei. Source: Blockscout'];
+    }],
+    ['Funding rates', async () => {
+      const d = await rpc(P2, PK, 'funding_get'), m = age(d.at), btc = d.rows.find(x => x.s === 'BTC');
+      const o = await j('https://www.okx.com/api/v5/public/funding-rate?instId=BTC-USDT-SWAP'); const ok = +o.data[0].fundingRate;
+      const near = btc && Math.abs(btc.r * 8 / btc.i - ok) < 0.0005;
+      return [d.rows.length >= 50 && m < 150 && near ? 'ok' : 'wa', d.rows.length + ' coins (' + ageTxt(m) + '). BTC ours ' + (btc ? (btc.r * 8 / btc.i * 100).toFixed(4) : '--') + '% vs OKX ' + (ok * 100).toFixed(4) + '% per 8h. Source: Binance'];
+    }],
+    ['Chain ranking', async () => {
+      const d = await rpc(P2, PK, 'chain_rank_get'), m = age(d.at), tot = d.rows.reduce((a, r) => a + +r.tvl, 0);
+      const ll = await j('https://api.llama.fi/v2/chains'), lt = ll.reduce((a, c) => a + (+c.tvl || 0), 0), df = diff(tot, lt);
+      return [d.rows.length >= 50 && m < 180 && df < 8 ? 'ok' : 'wa', d.rows.length + ' chains (' + ageTxt(m) + '). Total TVL ours $' + f(tot / 1e9) + 'B vs DefiLlama live $' + f(lt / 1e9) + 'B (' + df.toFixed(1) + '% apart; ours shows only the top 100 chains)'];
+    }],
+    ['News mentions', async () => {
+      const d = await rpc(MAIN, MK, 'news_mentions_get'), m = age(d.at), t = d.rows.slice().sort((a, b) => b.d1 - a.d1)[0];
+      return [d.rows.length >= 10 && m < 180 ? 'ok' : 'wa', d.rows.length + ' coins (' + ageTxt(m) + '). Top: ' + t.n + ' with ' + t.d1 + ' stories in 24h. Source: our news feeds'];
+    }],
+    ['Bitcoin treasuries', async () => {
+      const d = await j('https://api.coingecko.com/api/v3/companies/public_treasury/bitcoin'), cs = d.companies || [];
+      const tot = cs.reduce((a, c) => a + +c.total_holdings, 0), top = cs.slice().sort((a, b) => b.total_holdings - a.total_holdings)[0];
+      return [cs.length > 20 && tot > 1e6 ? 'ok' : 'wa', cs.length + ' companies hold ' + f(tot, 0) + ' BTC (' + (tot / 21e6 * 100).toFixed(2) + '% of supply). Largest: ' + top.name + ' ' + f(top.total_holdings, 0) + '. Source: CoinGecko'];
+    }],
+    ['RSI (BTC, 1 day)', async () => {
+      const k = (await j('https://data-api.binance.vision/api/v3/klines?symbol=BTCUSDT&interval=1d&limit=200')).map(x => +x[4]);
+      let g = 0, l = 0; for (let i = 1; i <= 14; i++) { const d = k[i] - k[i - 1]; d > 0 ? g += d : l -= d; } g /= 14; l /= 14;
+      for (let i = 15; i < k.length; i++) { const d = k[i] - k[i - 1]; g = (g * 13 + Math.max(d, 0)) / 14; l = (l * 13 + Math.max(-d, 0)) / 14; }
+      const rsi = 100 - 100 / (1 + g / (l || 1e-9)); return [rsi > 0 && rsi < 100 ? 'ok' : 'no', 'BTC daily RSI(14) = ' + rsi.toFixed(1) + '. Compare with TradingView: they should be within 1-2 points'];
+    }],
+    ['Market cycle (Mayer Multiple)', async () => {
+      const k = (await j('https://data-api.binance.vision/api/v3/klines?symbol=BTCUSDT&interval=1d&limit=200')).map(x => +x[4]);
+      const ma = k.reduce((a, b) => a + b, 0) / k.length, mm = k[k.length - 1] / ma; return [mm > 0.3 && mm < 4 ? 'ok' : 'wa', '200-day average $' + f(ma, 0) + ', Mayer Multiple ' + mm.toFixed(2)];
+    }],
+    ['Saved history (Turso)', async () => {
+      const names = [['funding', ''], ['chain', '_total'], ['mentions', '_total'], ['oi', ''], ['alt', '']], out = [];
+      for (const [t, id] of names) { try { const h = await hist(t, id); out.push(t + ' ' + h.rows.length + ' days'); } catch (e) { out.push(t + ' ERROR'); } }
+      return [out.some(x => x.includes('ERROR')) ? 'no' : 'ok', out.join(' · ') + '. Charts appear at 3 days. Saving started 5 Dec 2026'];
+    }]
+  ];
+  const out = document.getElementById('out'), sum = document.getElementById('sum');
+  let report = [];
+  async function run(){
+    out.innerHTML = '<div class="card" id="c"></div>'; const c = document.getElementById('c'); report = []; let n = { ok: 0, wa: 0, no: 0 };
+    sum.textContent = 'Running…';
+    await Promise.all(CHECKS.map(async ([name, fn], i) => {
+      const row = document.createElement('div'); row.className = 'r'; row.innerHTML = '<span class="ic">…</span><div><b>' + name + '</b><small>checking</small></div>'; c.appendChild(row);
+      let st, msg; const t0 = Date.now();
+      try { [st, msg] = await Promise.race([fn(), new Promise((_, rj) => setTimeout(() => rj(new Error('timeout 20s')), 20000))]); } catch (e) { st = 'no'; msg = 'FAILED: ' + (e.message || e); }
+      n[st]++; report[i] = (st === 'ok' ? 'OK   ' : st === 'wa' ? 'WARN ' : 'FAIL ') + name + ' - ' + msg;
+      row.innerHTML = '<span class="ic ' + st + '">' + (st === 'ok' ? '✓' : st === 'wa' ? '!' : '✗') + '</span><div><b>' + name + '</b><small></small></div>'; row.querySelector('small').textContent = msg;
+      sum.textContent = n.ok + ' good · ' + n.wa + ' to look at · ' + n.no + ' failed' + (n.ok + n.wa + n.no < CHECKS.length ? ' (running…)' : '');
+    }));
+  }
+  document.getElementById('go').onclick = run;
+  document.getElementById('cp').onclick = async () => { const t = 'PriceCheck NG data check ' + new Date().toISOString() + '\n' + report.filter(Boolean).join('\n'); try { await navigator.clipboard.writeText(t); document.getElementById('cp').textContent = 'Copied'; } catch (e) { prompt('Copy this:', t); } setTimeout(() => document.getElementById('cp').textContent = 'Copy report', 2000); };
+  run();
+})();
+</script>
+</body>
+</html>
