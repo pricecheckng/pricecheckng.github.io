@@ -211,6 +211,10 @@ jobs:
           if [ "$MODE" = "archivenow" ]; then echo "## archive now (last 3 days)"; q "select private.call_archive(3)"; fi
           if [ "$MODE" = "archiveresult" ]; then echo "## archive result"; q "select r.id, r.status_code, to_char(r.created,'HH24:MI:SS') c, left(r.content,400) body from net._http_response r where r.content like '%retention%' or r.content like '%turso%' order by r.id desc limit 2"; fi
           if [ "$MODE" = "archivefirst" ]; then echo "## archive first full copy"; q "select private.call_archive(100000)"; fi
+          if [ "$MODE" = "backupapply" ]; then q sql/backup-schedule.sql; q "select jobname, schedule, active from cron.job where jobname='backup-weekly'"; fi
+          if [ "$MODE" = "backupnow" ]; then q "select private.call_backup()"; fi
+          if [ "$MODE" = "backupresult" ]; then echo "## backup result"; q "select r.id, r.status_code, to_char(r.created,'HH24:MI:SS') c, left(r.content,900) body from net._http_response r where r.content like '%backup_snap%' or r.content like '%TURSO%' order by r.id desc limit 2"; fi
+          if [ "$MODE" = "backupoff" ]; then q "select cron.unschedule('backup-weekly')"; fi
           if [ "$MODE" = "archiveschedule" ]; then q sql/history-archive-schedule.sql; q "select jobname, schedule, active from cron.job where jobname='archive-history'"; fi
           if [ "$MODE" = "archiverollback" ]; then q sql/history-archive-rollback.sql; fi
           if [ "$MODE" = "archivecheck" ]; then echo "## archive response"; q "select r.status_code, to_char(r.created,'HH24:MI:SS') c, left(coalesce(r.content,r.error_msg),240) body from net._http_response r where r.content like '%\"fx\"%' or r.content like '%turso%' order by r.id desc limit 3"; fi
