@@ -411,6 +411,12 @@ jobs:
             bash scripts/p2sql.sh "select (select count(*) from private.funding_hist) hist_rows, length(public.funding_get()::text) payload_chars"
           fi
           if [ "$MODE" = "fundrankoff" ]; then bash scripts/p2sql.sh sql/p2/funding-rollback.sql; fi
+          if [ "$MODE" = "oicheck" ]; then
+            for u in "https://www.okx.com/api/v5/public/open-interest?instType=SWAP" "https://www.okx.com/api/v5/public/open-interest?instType=FUTURES" "https://www.deribit.com/api/v2/public/get_volatility_index_data?currency=BTC&resolution=3600&start_timestamp=1796000000000&end_timestamp=1796500000000" "https://www.deribit.com/api/v2/public/ticker?instrument_name=BTC-PERPETUAL" "https://eth.blockscout.com/api/v2/stats"; do
+              echo "== $u"; curl -s -m 25 -D /tmp/h.txt -o /tmp/b.json -w "code %{http_code} bytes %{size_download}\n" "$u" || true; grep -i "access-control-allow-origin" /tmp/h.txt || true; head -c 420 /tmp/b.json; echo
+            done
+            echo "## from project 2"; bash scripts/p2sql.sh "select (extensions.http_get('https://www.okx.com/api/v5/public/open-interest?instType=SWAP')).status okx, (extensions.http_get('https://www.deribit.com/api/v2/public/ticker?instrument_name=BTC-PERPETUAL')).status deribit"
+          fi
           if [ "$MODE" = "tgcheck" ]; then
             q "select j.jobname, j.active, count(*) filter (where d.status='succeeded') ok, count(*) filter (where d.status<>'succeeded') failed, to_char(max(d.start_time),'DD HH24:MI') last_run from cron.job j left join cron.job_run_details d on d.jobid=j.jobid and d.start_time > now() - interval '24 hours' where j.jobname ilike '%telegram%' or j.jobname ilike '%daily-pulse%' or j.jobname ilike '%fast%' group by 1,2 order by 1"
             q "select (select count(*) from public.notifications where created_at > now() - interval '24 hours') notifs_24h, (select to_char(max(created_at),'DD HH24:MI') from public.notifications) last_notif"
