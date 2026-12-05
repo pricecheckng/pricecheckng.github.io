@@ -403,6 +403,13 @@ jobs:
             echo "## from project 2"; bash scripts/p2sql.sh "select (extensions.http_get('https://fapi.binance.com/fapi/v1/premiumIndex?symbol=BTCUSDT')).status as binance_status, left((extensions.http_get('https://fapi.binance.com/fapi/v1/premiumIndex?symbol=BTCUSDT')).content,200) body"
             bash scripts/p2sql.sh "select (extensions.http_get('https://api.bybit.com/v5/market/tickers?category=linear&symbol=BTCUSDT')).status as bybit_status"
           fi
+          if [ "$MODE" = "fundrank" ]; then
+            bash scripts/p2sql.sh sql/p2/funding.sql
+            bash scripts/p2sql.sh "select private.funding_refresh() res"
+            bash scripts/p2sql.sh "select jsonb_array_length(rows) n, updated_at, rows->0 first, pg_column_size(rows) bytes from private.funding_now where id=1"
+            bash scripts/p2sql.sh "select (select count(*) from private.funding_hist) hist_rows, length(public.funding_get()::text) payload_chars"
+          fi
+          if [ "$MODE" = "fundrankoff" ]; then bash scripts/p2sql.sh sql/p2/funding-rollback.sql; fi
           if [ "$MODE" = "tgcheck" ]; then
             q "select j.jobname, j.active, count(*) filter (where d.status='succeeded') ok, count(*) filter (where d.status<>'succeeded') failed, to_char(max(d.start_time),'DD HH24:MI') last_run from cron.job j left join cron.job_run_details d on d.jobid=j.jobid and d.start_time > now() - interval '24 hours' where j.jobname ilike '%telegram%' or j.jobname ilike '%daily-pulse%' or j.jobname ilike '%fast%' group by 1,2 order by 1"
             q "select (select count(*) from public.notifications where created_at > now() - interval '24 hours') notifs_24h, (select to_char(max(created_at),'DD HH24:MI') from public.notifications) last_notif"
