@@ -290,7 +290,7 @@ $('rng').addEventListener('click', e => {
     }
     if (gas && +gas.gas_wei > 0) {
       const gw = +gas.gas_wei / 1e9;
-      g += `<div class="card"><h2>ETH gas</h2><div class="gv">${parseFloat(gw >= 10 ? gw.toFixed(1) : gw >= 1 ? gw.toFixed(2) : gw.toFixed(3))}</div><div class="l" style="font-size:12px;color:var(--mu)">Gwei</div></div>`;
+      g += `<div class="card" id="gasCard"><h2>ETH gas</h2><div class="gv">${parseFloat(gw >= 10 ? gw.toFixed(1) : gw >= 1 ? gw.toFixed(2) : gw.toFixed(3))}</div><div class="l" style="font-size:12px;color:var(--mu)">Gwei</div></div>`;
     }
     const eth = by.ethereum, cap = mg ? +mg.market_cap : NaN, bd = mg ? +mg.btc_dom : NaN;
     if (isFinite(bd) && bd > 0) {
@@ -298,6 +298,30 @@ $('rng').addEventListener('click', e => {
       g += `<div class="card wide"><h2>Bitcoin dominance</h2><div class="dbar"><span style="width:${bd}%;background:#f7931a"></span><span style="width:${ed}%;background:#627eea"></span><span style="width:${ot}%;background:#8a96a0"></span></div><div class="dl"><span><i style="background:#f7931a"></i>Bitcoin ${bd.toFixed(1)}%</span>${ed > 0 ? `<span><i style="background:#627eea"></i>Ethereum ${ed.toFixed(1)}%</span>` : ''}<span><i style="background:#8a96a0"></i>Others ${ot.toFixed(1)}%</span></div></div>`;
     }
     if (g) { $('ovGrid').innerHTML = g; $('ovGrid').hidden = false; }
+    // extra cards (loaded after the page is already showing): Altcoin Season and OKX open interest from the cache, Deribit volatility and gas straight from their sources
+    (async () => {
+      const grid = $('ovGrid'), add = h => { grid.insertAdjacentHTML('beforeend', h); grid.hidden = false; };
+      const big = 'font-size:26px;font-weight:800;line-height:1.1', mu = 'font-size:12px;color:var(--mu)';
+      const usdS = v => v >= 1e12 ? '$' + (v / 1e12).toFixed(2) + 'T' : v >= 1e9 ? '$' + (v / 1e9).toFixed(2) + 'B' : '$' + (v / 1e6).toFixed(2) + 'M';
+      try {
+        const r = await fetch('https://inufnxvilubbsrcusakt.supabase.co/rest/v1/rpc/extras_get', { method: 'POST', headers: { apikey: 'sb_publishable_SALMPOgCqaPZ4MxzUjt8vg_9yknVQFY', Authorization: 'Bearer sb_publishable_SALMPOgCqaPZ4MxzUjt8vg_9yknVQFY', 'Content-Type': 'application/json' }, body: '{}' });
+        const x = r.ok ? await r.json() : null;
+        if (x && x.alt && x.alt.idx != null) {
+          const i = +x.alt.idx, lab = i >= 75 ? 'Altcoin season' : i <= 25 ? 'Bitcoin season' : 'Neutral';
+          add(`<a class="card" href="altcoin-season" style="text-decoration:none;color:inherit;display:block"><h2>Altcoin Season</h2><div style="${big}">${i}<span style="${mu}"> / 100</span></div><div style="position:relative;height:8px;border-radius:4px;margin:10px 0 6px;background:linear-gradient(90deg,#f7931a 25%,#8a8f98 25% 75%,#12a150 75%)"><i style="position:absolute;left:calc(${i}% - 5px);top:-3px;width:10px;height:14px;border-radius:5px;background:currentColor"></i></div><div style="${mu}">${lab}</div></a>`);
+        }
+        if (x && x.oi && +x.oi.perp > 0) add(`<div class="card wide"><h2>Open interest (OKX)</h2><div style="display:flex;gap:28px;flex-wrap:wrap"><div><div style="${mu}">Perpetuals</div><div style="${big}">${usdS(+x.oi.perp)}</div></div><div><div style="${mu}">Futures</div><div style="${big}">${usdS(+x.oi.fut)}</div></div></div></div>`);
+      } catch (e) {}
+      try {
+        const now = Date.now(), dv = async c => { const r = await fetch('https://www.deribit.com/api/v2/public/get_volatility_index_data?currency=' + c + '&resolution=3600&start_timestamp=' + (now - 6 * 3600e3) + '&end_timestamp=' + now); const j = await r.json(); const d = j.result.data; return d[d.length - 1][4]; };
+        const [b, e] = await Promise.all([dv('BTC'), dv('ETH')]);
+        if (b > 0 && e > 0) add(`<div class="card"><h2>Implied volatility (Deribit)</h2><div style="display:flex;gap:22px"><div><div style="${mu}">Bitcoin</div><div style="${big}">${(+b).toFixed(1)}</div></div><div><div style="${mu}">Ethereum</div><div style="${big}">${(+e).toFixed(1)}</div></div></div></div>`);
+      } catch (e) {}
+      try {
+        const r = await fetch('https://eth.blockscout.com/api/v2/stats'); const j = await r.json(), p = j.gas_prices, gc = document.getElementById('gasCard');
+        if (p && gc && +p.slow > 0) { const f = v => parseFloat((+v >= 10 ? (+v).toFixed(1) : (+v).toFixed(2))); gc.innerHTML = `<h2>ETH gas (Gwei)</h2><div style="display:flex;gap:16px"><div><div style="${mu}">Slow</div><div style="${big}">${f(p.slow)}</div></div><div><div style="${mu}">Standard</div><div style="${big}">${f(p.average)}</div></div><div><div style="${mu}">Fast</div><div style="${big}">${f(p.fast)}</div></div></div>`; }
+      } catch (e) {}
+    })();
   } catch (e) { /* the overview stays hidden if the data cannot load */ }
 })();
 load();
