@@ -43,7 +43,7 @@ td.n{font-weight:700}canvas{width:100%;height:200px;display:block}td.n img,td.n 
 .btn.alt{background:transparent;color:var(--g);border:1px solid var(--g)}
 .warn{font-size:13px;color:var(--mu);margin-top:14px}
 @media(min-width:900px){.w{max-width:1100px;padding:32px 32px 64px}h1{font-size:2.2rem}.row2{grid-template-columns:1fr 1fr;gap:16px}.card{padding:20px 22px}.big{font-size:36px}}
-.tf{background:transparent;border:1px solid var(--bd);color:var(--tx);font:inherit;font-weight:700;padding:8px 18px;border-radius:10px;margin-right:6px;cursor:pointer}.tf.on{background:var(--g);color:#fff;border-color:var(--g)}</style>
+.tf{background:transparent;border:1px solid var(--bd);color:var(--tx);font:inherit;font-weight:700;padding:8px 18px;border-radius:10px;margin-right:6px;cursor:pointer}.tf.on{background:var(--g);color:#fff;border-color:var(--g)}@media(max-width:600px){table{font-size:13px}th,td{padding:9px 5px}td.n img,td.n em{width:20px;height:20px;margin-right:6px}}</style>
 <script src="/theme.js"></script>
 <script src="/i18n.js" defer></script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What are news mentions?", "acceptedAnswer": {"@type": "Answer", "text": "It is the number of crypto news stories from the last 24 hours that name a coin in their headline or summary. A coin with many mentions is getting a lot of attention."}}, {"@type": "Question", "name": "Is this social media?", "acceptedAnswer": {"@type": "Answer", "text": "No. We count stories from the crypto news feeds that PriceCheck NG already collects. It is not Twitter, Reddit or Telegram."}}, {"@type": "Question", "name": "What does the change mean?", "acceptedAnswer": {"@type": "Answer", "text": "It compares the last 24 hours with the 24 hours before. Plus 50% means the coin has 50% more stories than yesterday."}}, {"@type": "Question", "name": "Does more news mean the price will go up?", "acceptedAnswer": {"@type": "Answer", "text": "No. News can be good or bad, and the price often moves before the news. Use it to see what people are talking about, not to predict prices."}}, {"@type": "Question", "name": "How often does it update?", "acceptedAnswer": {"@type": "Answer", "text": "Every hour. Coins with very common names are left out so ordinary words are not counted by mistake."}}]}</script>
@@ -72,10 +72,10 @@ td.n{font-weight:700}canvas{width:100%;height:200px;display:block}td.n img,td.n 
   const app = document.getElementById('app'), esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
   let rows = [], key = 'd1';
   const chg = r => r.p1 > 0 ? (r.d1 / r.p1 - 1) * 100 : null;
-  const pc = v => v == null ? '<span class="mu">new</span>' : '<span class="' + (v >= 0 ? 'up' : 'dn') + '">' + (v >= 0 ? '+' : '') + v.toFixed(0) + '%</span>';
+  const pc = v => v == null ? '<span class="mu">new</span>' : Math.round(v) === 0 ? '<span class="mu">0%</span>' : '<span class="' + (v >= 0 ? 'up' : 'dn') + '">' + (v >= 0 ? '+' : '') + v.toFixed(0) + '%</span>';
   function draw(){
     const list = rows.slice().sort((a, b) => key === 'chg' ? (chg(b) ?? -1e9) - (chg(a) ?? -1e9) : b[key] - a[key]);
-    const top = rows.slice().sort((a, b) => b.d1 - a.d1)[0], rise = rows.filter(r => r.d1 >= 5 && r.p1 > 0).sort((a, b) => chg(b) - chg(a))[0];
+    const top = rows.slice().sort((a, b) => b.d1 - a.d1)[0], rise = rows.filter(r => r.d1 >= 3 && r.p1 > 0 && chg(r) > 0).sort((a, b) => chg(b) - chg(a))[0];
     const card = (h, r, sub) => r ? '<div class="card"><h2>' + h + '</h2><div class="big">' + esc(r.s) + '</div><div class="mu">' + sub + '</div></div>' : '';
     const th = (k, t) => '<th class="s' + (key === k ? ' on' : '') + '" data-k="' + k + '">' + t + (key === k ? ' ↓' : '') + '</th>';
     app.innerHTML = '<div class="row2" style="margin-bottom:12px">' + card('Most mentioned today', top, top ? top.d1 + ' stories in 24 hours' : '') + card('Fastest rising', rise, rise ? pc(chg(rise)).replace(/<[^>]+>/g, '') + ' vs yesterday · ' + rise.d1 + ' stories' : '') + '</div>'
