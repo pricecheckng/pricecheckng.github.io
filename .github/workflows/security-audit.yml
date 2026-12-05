@@ -396,6 +396,13 @@ jobs:
           if [ "$MODE" = "p2key" ]; then
             curl -s -m 30 "https://api.supabase.com/v1/projects/inufnxvilubbsrcusakt/api-keys" -H "Authorization: Bearer $T" | python3 -c "import sys,json;[print(k['name'],k['type'],k['api_key']) for k in json.load(sys.stdin) if k['type']=='publishable' or k['name']=='anon']"
           fi
+          if [ "$MODE" = "fundcheck" ]; then
+            for u in "https://fapi.binance.com/fapi/v1/premiumIndex" "https://data-api.binance.vision/api/v3/ping" "https://api.bybit.com/v5/market/tickers?category=linear" "https://www.okx.com/api/v5/public/funding-rate?instId=BTC-USDT-SWAP"; do
+              echo "== $u"; curl -s -m 20 -D /tmp/h.txt -o /tmp/b.json -w "code %{http_code} bytes %{size_download}\n" "$u"; grep -i "access-control-allow-origin" /tmp/h.txt; head -c 330 /tmp/b.json; echo
+            done
+            echo "## from project 2"; bash scripts/p2sql.sh "select (extensions.http_get('https://fapi.binance.com/fapi/v1/premiumIndex?symbol=BTCUSDT')).status as binance_status, left((extensions.http_get('https://fapi.binance.com/fapi/v1/premiumIndex?symbol=BTCUSDT')).content,200) body"
+            bash scripts/p2sql.sh "select (extensions.http_get('https://api.bybit.com/v5/market/tickers?category=linear&symbol=BTCUSDT')).status as bybit_status"
+          fi
           if [ "$MODE" = "tgcheck" ]; then
             q "select j.jobname, j.active, count(*) filter (where d.status='succeeded') ok, count(*) filter (where d.status<>'succeeded') failed, to_char(max(d.start_time),'DD HH24:MI') last_run from cron.job j left join cron.job_run_details d on d.jobid=j.jobid and d.start_time > now() - interval '24 hours' where j.jobname ilike '%telegram%' or j.jobname ilike '%daily-pulse%' or j.jobname ilike '%fast%' group by 1,2 order by 1"
             q "select (select count(*) from public.notifications where created_at > now() - interval '24 hours') notifs_24h, (select to_char(max(created_at),'DD HH24:MI') from public.notifications) last_notif"
