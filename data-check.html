@@ -25,7 +25,7 @@ h1{font-size:22px;margin:8px 0}.mu{color:var(--mu)}.card{background:var(--card);
 (function(){
   const MAIN = 'https://lbkpdepqymfjgmoouafv.supabase.co', MK = 'sb_publishable_Ie4cYhH6WAuWzjG4Vb1qrA_O78ovUqJ';
   const P2 = 'https://inufnxvilubbsrcusakt.supabase.co', PK = 'sb_publishable_SALMPOgCqaPZ4MxzUjt8vg_9yknVQFY';
-  const j = async (u, o) => { const r = await fetch(u, o); if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); };
+  const j = async (u, o) => { const r = await fetch(u, Object.assign({ signal: AbortSignal.timeout(7000) }, o)); if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); };
   const rpc = (base, key, fn) => j(base + '/rest/v1/rpc/' + fn, { method: 'POST', headers: { apikey: key, Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' }, body: '{}' });
   const hist = (t, id) => j(MAIN + '/functions/v1/pcn-history?type=' + t + (id ? '&id=' + id : '') + '&days=800', { headers: { apikey: MK } });
   const age = at => Math.round((Date.now() - new Date(at).getTime()) / 60000);
