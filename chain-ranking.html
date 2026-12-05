@@ -43,7 +43,7 @@ td.n{font-weight:700}td.n img,td.n em{width:22px;height:22px;border-radius:50%;v
 .btn.alt{background:transparent;color:var(--g);border:1px solid var(--g)}
 .warn{font-size:13px;color:var(--mu);margin-top:14px}
 @media(min-width:900px){.w{max-width:1100px;padding:32px 32px 64px}h1{font-size:2.2rem}.row2{grid-template-columns:1fr 1fr;gap:16px}.card{padding:20px 22px}.big{font-size:36px}}
-</style>
+canvas{width:100%;height:180px;display:block}</style>
 <script src="/theme.js"></script>
 <script src="/i18n.js" defer></script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is a blockchain ranking?", "acceptedAnswer": {"@type": "Answer", "text": "It lists blockchains from the most used to the least used. This page ranks them by how much money was traded on their decentralized exchanges (DEXs) in the last 7 days."}}, {"@type": "Question", "name": "What is DEX volume?", "acceptedAnswer": {"@type": "Answer", "text": "A DEX is a crypto exchange that runs on a blockchain without a company in the middle. DEX volume is the total value traded on these exchanges. A chain with high volume is busy."}}, {"@type": "Question", "name": "What is TVL?", "acceptedAnswer": {"@type": "Answer", "text": "TVL means total value locked. It is the money that people have put inside apps on that blockchain, such as lending and trading apps. A higher TVL usually means more trust in the chain."}}, {"@type": "Question", "name": "Where does this data come from?", "acceptedAnswer": {"@type": "Answer", "text": "From DefiLlama. We save a copy every hour, so the page is fast and a little behind real time."}}, {"@type": "Question", "name": "Why are some chains at $0 volume?", "acceptedAnswer": {"@type": "Answer", "text": "Some chains have apps that hold money (TVL) but no DEX that people trade on, or DefiLlama has no DEX data for them yet."}}]}</script>
@@ -74,19 +74,33 @@ td.n{font-weight:700}td.n img,td.n em{width:22px;height:22px;border-radius:50%;v
   const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
   const usd = v => { v = +v; if (!(v > 0)) return '$0'; return v >= 1e9 ? '$' + (v/1e9).toFixed(2) + 'B' : v >= 1e6 ? '$' + (v/1e6).toFixed(2) + 'M' : v >= 1e3 ? '$' + (v/1e3).toFixed(2) + 'K' : '$' + v.toFixed(2); };
   const pc = v => v == null ? '<span class="mu">--</span>' : '<span class="' + (v >= 0 ? 'up' : 'dn') + '">' + (v >= 0 ? '+' : '') + (+v).toFixed(2) + '%</span>';
-  let rows = [], key = 'v7', shown = 50;
+  let rows = [], key = 'v7', shown = 50, hist = null;
+  const MAIN = 'https://lbkpdepqymfjgmoouafv.supabase.co', MKEY = 'sb_publishable_Ie4cYhH6WAuWzjG4Vb1qrA_O78ovUqJ';
+  async function loadHist(){ try { const r = await fetch(MAIN + '/functions/v1/pcn-history?type=chain&id=_total&days=800', { headers: { apikey: MKEY } }); if (!r.ok) return; const j = await r.json(); hist = (j.rows || []).map(x => [new Date(x[0] + 'T12:00:00Z').getTime(), +x[1]]); } catch (e) {} }
+  function histChart(){
+    const cv = document.getElementById('hc'); if (!cv || !hist || hist.length < 3) { const b = document.getElementById('hbox'); if (b) b.remove(); return; }
+    const dpr = window.devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight; cv.width = W * dpr; cv.height = H * dpr;
+    const g = cv.getContext('2d'); g.scale(dpr, dpr);
+    const v = hist.map(x => x[1]), mn = Math.min(...v) * 0.98, mx = Math.max(...v) * 1.02, pad = 44;
+    const X = i => pad + i / (hist.length - 1) * (W - pad - 6), Y = y => 8 + (1 - (y - mn) / (mx - mn)) * (H - 28);
+    g.fillStyle = '#8a8f98'; g.font = '11px system-ui'; g.fillText(usd(mx), 0, 14); g.fillText(usd(mn), 0, H - 16);
+    g.strokeStyle = '#12a150'; g.lineWidth = 2; g.beginPath(); v.forEach((y, i) => i ? g.lineTo(X(i), Y(y)) : g.moveTo(X(i), Y(y))); g.stroke();
+    const d = t => new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+    g.fillText(d(hist[0][0]), pad, H - 2); g.textAlign = 'right'; g.fillText(d(hist[hist.length - 1][0]), W - 6, H - 2);
+  }
   function draw(){
     const list = rows.slice().sort((a, b) => (+b[key] || 0) - (+a[key] || 0));
     const th = (k, t) => `<th class="s${key === k ? ' on' : ''}" data-k="${k}">${t}${key === k ? ' ↓' : ''}</th>`;
-    app.innerHTML = `<div class="card tb"><table><thead><tr><th>#</th><th>Chain</th>${th('v7', '7d DEX vol')}<th>7d %</th>${th('v24', '24h DEX vol')}${th('tvl', 'TVL')}</tr></thead><tbody>` + list.slice(0, shown).map((c, i) => `<tr><td>${i + 1}</td><td class="n"><img src="https://icons.llama.fi/${encodeURIComponent(String(c.n).toLowerCase().replace(/ /g, '-'))}.jpg" alt="" loading="lazy" onerror="this.outerHTML='<em>${esc(String(c.n).charAt(0))}</em>'">${esc(c.n)}${c.s ? ' <span class="mu">' + esc(c.s) + '</span>' : ''}</td><td><b>${usd(c.v7)}</b></td><td>${pc(c.c7)}</td><td>${usd(c.v24)}</td><td>${usd(c.tvl)}</td></tr>`).join('') + '</tbody></table>' + (shown < list.length ? '<button class="more" id="more">Show more</button>' : '') + '</div>';
+    app.innerHTML = '<div class="card" id="hbox"><h2>Total DeFi value (TVL) of the top 100 chains</h2><canvas id="hc"></canvas></div>' + `<div class="card tb"><table><thead><tr><th>#</th><th>Chain</th>${th('v7', '7d DEX vol')}<th>7d %</th>${th('v24', '24h DEX vol')}${th('tvl', 'TVL')}</tr></thead><tbody>` + list.slice(0, shown).map((c, i) => `<tr><td>${i + 1}</td><td class="n"><img src="https://icons.llama.fi/${encodeURIComponent(String(c.n).toLowerCase().replace(/ /g, '-'))}.jpg" alt="" loading="lazy" onerror="this.outerHTML='<em>${esc(String(c.n).charAt(0))}</em>'">${esc(c.n)}${c.s ? ' <span class="mu">' + esc(c.s) + '</span>' : ''}</td><td><b>${usd(c.v7)}</b></td><td>${pc(c.c7)}</td><td>${usd(c.v24)}</td><td>${usd(c.tvl)}</td></tr>`).join('') + '</tbody></table>' + (shown < list.length ? '<button class="more" id="more">Show more</button>' : '') + '</div>';
     app.querySelectorAll('th.s').forEach(h => h.onclick = () => { key = h.dataset.k; draw(); });
     const m = document.getElementById('more'); if (m) m.onclick = () => { shown = 100; draw(); };
+    histChart();
   }
   async function go(){
     try {
       const r = await fetch(URL_, { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' }, body: '{}' }); if (!r.ok) throw 0;
       const d = await r.json(); if (!d || !Array.isArray(d.rows) || d.rows.length < 20) throw 0;
-      rows = d.rows; draw();
+      rows = d.rows; await loadHist(); draw();
       const mins = Math.max(0, Math.round((Date.now() - new Date(d.at).getTime()) / 60000));
       document.getElementById('sub').textContent += ' Updated ' + (mins < 60 ? mins + ' min ago.' : Math.round(mins / 60) + ' h ago.');
     } catch (e) { app.innerHTML = '<div class="card"><div class="note">Could not load the ranking right now. Please try again in a moment.</div></div>'; }

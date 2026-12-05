@@ -43,7 +43,7 @@ td.n{font-weight:700}canvas{width:100%;height:200px;display:block}td.n img,td.n 
 .btn.alt{background:transparent;color:var(--g);border:1px solid var(--g)}
 .warn{font-size:13px;color:var(--mu);margin-top:14px}
 @media(min-width:900px){.w{max-width:1100px;padding:32px 32px 64px}h1{font-size:2.2rem}.row2{grid-template-columns:1fr 1fr;gap:16px}.card{padding:20px 22px}.big{font-size:36px}}
-</style>
+.tf{background:transparent;border:1px solid var(--bd);color:var(--tx);font:inherit;font-weight:700;padding:8px 18px;border-radius:10px;margin-right:6px;cursor:pointer}.tf.on{background:var(--g);color:#fff;border-color:var(--g)}</style>
 <script src="/theme.js"></script>
 <script src="/i18n.js" defer></script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is a funding rate?", "acceptedAnswer": {"@type": "Answer", "text": "In crypto futures (perpetual contracts), traders who bet on the price going up (longs) and traders who bet on it going down (shorts) pay each other a small fee every few hours. That fee is the funding rate. It keeps the futures price close to the real price."}}, {"@type": "Question", "name": "What does a positive funding rate mean?", "acceptedAnswer": {"@type": "Answer", "text": "Longs pay shorts. It usually means most traders are betting on a price rise. A very high positive rate can mean the market is too excited."}}, {"@type": "Question", "name": "What does a negative funding rate mean?", "acceptedAnswer": {"@type": "Answer", "text": "Shorts pay longs. It usually means most traders are betting on a fall. Very negative rates can show strong fear."}}, {"@type": "Question", "name": "What is the yearly rate?", "acceptedAnswer": {"@type": "Answer", "text": "It is the funding rate for one payment multiplied by the number of payments in a year. It shows how big the cost would be if the rate stayed the same all year. It rarely does."}}, {"@type": "Question", "name": "Where does this data come from?", "acceptedAnswer": {"@type": "Answer", "text": "From Binance perpetual futures. We save a copy every hour, so the page is fast and can be up to an hour behind. This is for information only and is not financial advice."}}]}</script>
@@ -77,7 +77,10 @@ td.n{font-weight:700}canvas{width:100%;height:200px;display:block}td.n img,td.n 
   const rate = v => '<span class="' + (v >= 0 ? 'up' : 'dn') + '">' + (v >= 0 ? '+' : '') + (v * 100).toFixed(4) + '%</span>';
   const yr = (r, i) => r * (24 / i) * 365 * 100;
   const left = t => { const m = Math.max(0, Math.round((t - Date.now()) / 60000)); return m >= 60 ? Math.floor(m / 60) + 'h ' + (m % 60) + 'm' : m + 'm'; };
-  let data = null, key = 'v', shown = 50;
+  let data = null, key = 'v', shown = 50, rng = '35d', arch = null;
+  const MAIN = 'https://lbkpdepqymfjgmoouafv.supabase.co', MKEY = 'sb_publishable_Ie4cYhH6WAuWzjG4Vb1qrA_O78ovUqJ';
+  async function loadArch(days){ try { const r = await fetch(MAIN + '/functions/v1/pcn-history?type=funding&days=' + days, { headers: { apikey: MKEY } }); if (!r.ok) return null; const j = await r.json(); return (j.rows || []).map(x => [Math.floor(new Date(x[0] + 'T12:00:00Z').getTime() / 1000), +x[1], +x[2], +x[3]]); } catch (e) { return null; } }
+  const cur = () => rng === '35d' ? data.hist : (arch || []);
   function chart(h){
     const cv = document.getElementById('fc'); if (!cv || h.length < 3) return;
     const dpr = window.devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight; cv.width = W * dpr; cv.height = H * dpr;
@@ -88,7 +91,7 @@ td.n{font-weight:700}canvas{width:100%;height:200px;display:block}td.n img,td.n 
     g.fillStyle = '#8a8f98'; g.font = '11px system-ui'; g.fillText(mx.toFixed(3) + '%', 0, 12); g.fillText(mn.toFixed(3) + '%', 0, H - 14);
     g.strokeStyle = '#12a150'; g.lineWidth = 2; g.beginPath(); vals.forEach((v, i) => i ? g.lineTo(X(i), Y(v)) : g.moveTo(X(i), Y(v))); g.stroke();
     const d = t => new Date(t * 1000).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
-    g.fillText(d(h[0][0]), pad, H - 2); g.textAlign = 'right'; g.fillText(d(h[h.length - 1][0]), W - 6, H - 2);
+    g.fillText(d(h[0][0]) + (h[h.length-1][0] - h[0][0] > 400 * 86400 ? ' ' + new Date(h[0][0]*1000).getFullYear() : ''), pad, H - 2); g.textAlign = 'right'; g.fillText(d(h[h.length - 1][0]), W - 6, H - 2);
   }
   function draw(){
     const rows = data.rows, top = rows.slice(0, 100);
@@ -99,11 +102,12 @@ td.n{font-weight:700}canvas{width:100%;height:200px;display:block}td.n img,td.n 
     const bt = find('BTC'), et = find('ETH');
     const th = (k, t) => `<th class="s${key === k ? ' on' : ''}" data-k="${k}">${t}${key === k ? ' ↓' : ''}</th>`;
     app.innerHTML = `<div class="row2" style="margin-bottom:12px">` + card('Bitcoin funding (8h)', bt ? rate(n8(bt)) : '--', bt ? 'Yearly ' + yr(bt.r, bt.i).toFixed(1) + '%' : '') + card('Average of top 100 (8h)', rate(avg), pos + ' positive · ' + (top.length - pos) + ' negative') + `</div>`
-      + `<div class="card"><h2>Average funding rate, last days (per 8h)</h2><canvas id="fc"></canvas>` + (data.hist.length < 3 ? '<div class="note">The chart will fill in as we save more hours.</div>' : '') + `</div>`
+      + `<div class="card"><h2>Average funding rate (per 8h)</h2><div style="margin-bottom:8px">` + [['35d','35D'],['90d','90D'],['365d','1Y'],['800d','All']].map(([k,t]) => `<button class="tf${rng === k ? ' on' : ''}" data-r="${k}" style="padding:5px 12px;font-size:13px">${t}</button>`).join('') + `</div><canvas id="fc"></canvas>` + (cur().length < 3 ? '<div class="note">The chart will fill in as we save more days.</div>' : (rng !== '35d' ? '<div class="mu" style="margin-top:6px">One point per day. Longer history builds up every day from 5 Dec 2026.</div>' : '')) + `</div>`
       + `<div class="card tb"><table><thead><tr><th>#</th><th>Coin</th>${th('hi', 'Funding')}<th>Yearly</th><th>Price</th><th>Next in</th>${th('v', '24h volume')}</tr></thead><tbody>` + list.slice(0, shown).map((c, i) => `<tr><td>${i + 1}</td><td class="n">${esc(c.s)}${c.i !== 8 ? ' <span class="mu">' + c.i + 'h</span>' : ''}</td><td>${rate(c.r)}</td><td>${rate(yr(c.r, c.i) / 100)}</td><td>${px(c.m)}</td><td>${left(c.t)}</td><td>${usd(c.v)}</td></tr>`).join('') + '</tbody></table>' + (shown < list.length ? '<button class="more" id="more">Show more</button>' : '') + '</div>';
     app.querySelectorAll('th.s').forEach(h => h.onclick = () => { key = h.dataset.k === key && key !== 'v' ? 'lo' : h.dataset.k; draw(); });
     const m = document.getElementById('more'); if (m) m.onclick = () => { shown = 100; draw(); };
-    chart(data.hist);
+    chart(cur());
+    app.querySelectorAll('button[data-r]').forEach(b => b.onclick = async () => { rng = b.dataset.r; if (rng !== '35d') arch = await loadArch(parseInt(rng)); draw(); });
   }
   async function go(){
     try {
