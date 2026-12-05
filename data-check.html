@@ -105,14 +105,17 @@ h1{font-size:22px;margin:8px 0}.mu{color:var(--mu)}.card{background:var(--card);
   async function run(){
     out.innerHTML = '<div class="card" id="c"></div>'; const c = document.getElementById('c'); report = []; let n = { ok: 0, wa: 0, no: 0 };
     sum.textContent = 'Running…';
-    await Promise.all(CHECKS.map(async ([name, fn], i) => {
+    let next = 0;
+    const worker = async () => { while (next < CHECKS.length) { const i = next++; await runOne(CHECKS[i], i); } };
+    const runOne = async ([name, fn], i) => {
       const row = document.createElement('div'); row.className = 'r'; row.innerHTML = '<span class="ic">…</span><div><b>' + name + '</b><small>checking</small></div>'; c.appendChild(row);
       let st, msg; const t0 = Date.now();
-      try { [st, msg] = await Promise.race([fn(), new Promise((_, rj) => setTimeout(() => rj(new Error('timeout 20s')), 20000))]); } catch (e) { st = 'no'; msg = 'FAILED: ' + (e.message || e); }
+      try { [st, msg] = await Promise.race([fn(), new Promise((_, rj) => setTimeout(() => rj(new Error('timeout 45s')), 45000))]); } catch (e) { st = 'no'; msg = 'FAILED: ' + (e.message || e); }
       n[st]++; report[i] = (st === 'ok' ? 'OK   ' : st === 'wa' ? 'WARN ' : 'FAIL ') + name + ' - ' + msg;
       row.innerHTML = '<span class="ic ' + st + '">' + (st === 'ok' ? '✓' : st === 'wa' ? '!' : '✗') + '</span><div><b>' + name + '</b><small></small></div>'; row.querySelector('small').textContent = msg;
       sum.textContent = n.ok + ' good · ' + n.wa + ' to look at · ' + n.no + ' failed' + (n.ok + n.wa + n.no < CHECKS.length ? ' (running…)' : '');
-    }));
+    };
+    await Promise.all([worker(), worker(), worker()]);
   }
   document.getElementById('go').onclick = run;
   document.getElementById('cp').onclick = async () => { const t = 'PriceCheck NG data check ' + new Date().toISOString() + '\n' + report.filter(Boolean).join('\n'); try { await navigator.clipboard.writeText(t); document.getElementById('cp').textContent = 'Copied'; } catch (e) { prompt('Copy this:', t); } setTimeout(() => document.getElementById('cp').textContent = 'Copy report', 2000); };
