@@ -424,6 +424,13 @@ jobs:
             bash scripts/p2sql.sh "select public.extras_get() x"
           fi
           if [ "$MODE" = "extrasoff" ]; then bash scripts/p2sql.sh sql/p2/extras-rollback.sql; fi
+          if [ "$MODE" = "iconcheck" ]; then
+            for n in ethereum base arbitrum avalanche hyperliquid-l1 hyperliquid robinhood-chain monad tron; do
+              for pat in "https://icons.llama.fi/$n.jpg" "https://icons.llama.fi/icons/chains/rsz_$n.jpg" "https://icons.llama.fi/chains/rsz_$n.jpg" "https://icons.llama.fi/$n.png"; do
+                echo "$(curl -s -m 15 -o /dev/null -w '%{http_code} %{size_download}' "$pat") $pat"
+              done
+            done
+          fi
           if [ "$MODE" = "tgcheck" ]; then
             q "select j.jobname, j.active, count(*) filter (where d.status='succeeded') ok, count(*) filter (where d.status<>'succeeded') failed, to_char(max(d.start_time),'DD HH24:MI') last_run from cron.job j left join cron.job_run_details d on d.jobid=j.jobid and d.start_time > now() - interval '24 hours' where j.jobname ilike '%telegram%' or j.jobname ilike '%daily-pulse%' or j.jobname ilike '%fast%' group by 1,2 order by 1"
             q "select (select count(*) from public.notifications where created_at > now() - interval '24 hours') notifs_24h, (select to_char(max(created_at),'DD HH24:MI') from public.notifications) last_notif"
