@@ -43,7 +43,7 @@ td.n{max-width:210px;overflow:hidden;text-overflow:ellipsis;font-weight:700}
 .btn.alt{background:transparent;color:var(--g);border:1px solid var(--g)}
 .warn{font-size:13px;color:var(--mu);margin-top:14px}
 @media(min-width:900px){.w{max-width:1100px;padding:32px 32px 64px}h1{font-size:2.2rem}.row2{grid-template-columns:1fr 1fr;gap:16px}.card{padding:20px 22px}.big{font-size:36px}}
-</style>
+.tf{background:transparent;border:1px solid var(--bd);color:var(--tx);font:inherit;font-weight:700;padding:8px 18px;border-radius:10px;margin:0 6px 10px 0;cursor:pointer}.tf.on{background:var(--g);color:#fff;border-color:var(--g)}</style>
 <script src="/theme.js"></script>
 <script src="/i18n.js" defer></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Why do public companies buy Bitcoin?","acceptedAnswer":{"@type":"Answer","text":"Some companies see Bitcoin as a way to protect their cash from inflation, as a long-term store of value, or as a growth asset. Others do it to show investors they are open to new technology. It is a risky choice, because the price can fall a lot."}},{"@type":"Question","name":"Which company owns the most Bitcoin?","acceptedAnswer":{"@type":"Answer","text":"Strategy (formerly MicroStrategy) is the largest corporate holder by a wide margin. The table on this page is sorted by the amount of Bitcoin each company holds."}},{"@type":"Question","name":"How much of all Bitcoin do companies hold?","acceptedAnswer":{"@type":"Answer","text":"Only 21 million Bitcoin will ever exist. The card at the top shows how much of that supply public companies hold right now."}},{"@type":"Question","name":"Where does this data come from?","acceptedAnswer":{"@type":"Answer","text":"It comes from CoinGecko's public company treasury data, which is built from company filings and announcements. It can be a little behind the latest purchase."}}]}</script>
@@ -51,8 +51,9 @@ td.n{max-width:210px;overflow:hidden;text-overflow:ellipsis;font-weight:700}
 <body>
 <div class="w">
   <div class="top"><a href="./">← PriceCheck NG</a></div>
-  <h1>Public Companies Holding Bitcoin</h1>
-  <p class="sub">Which listed companies keep Bitcoin in their treasury, how much they hold and what it is worth today.</p>
+  <h1 id="ttl">Public Companies Holding Bitcoin</h1>
+  <p class="sub">Which listed companies keep Bitcoin or BNB in their treasury, how much they hold and what it is worth today.</p>
+  <div><button class="tf cs on" data-c="btc">Bitcoin</button><button class="tf cs" data-c="bnb">BNB</button></div>
   <div id="app"><div class="card"><div class="note">Loading…</div></div></div>
 
   <h3>Bitcoin treasuries FAQ</h3>
@@ -72,24 +73,33 @@ td.n{max-width:210px;overflow:hidden;text-overflow:ellipsis;font-weight:700}
   const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
   const num = v => Math.round(+v).toLocaleString('en-US');
   const usd = v => { v = +v; return v >= 1e9 ? '$' + (v/1e9).toFixed(2) + 'B' : '$' + (v/1e6).toFixed(1) + 'M'; };
+  const COINS = { btc: { id: 'bitcoin', sym: 'BTC', name: 'Bitcoin', supply: 21e6, sd: 3 }, bnb: { id: 'binancecoin', sym: 'BNB', name: 'BNB', supply: null, sd: 3 } };
+  let cur = location.hash === '#bnb' ? 'bnb' : 'btc';
+  const cache = {};
   async function go(){
+    const C = COINS[cur];
+    document.getElementById('ttl').textContent = 'Public Companies Holding ' + C.name;
+    document.querySelectorAll('.cs').forEach(x => x.classList.toggle('on', x.dataset.c === cur));
     try {
-      const r = await fetch('https://api.coingecko.com/api/v3/companies/public_treasury/bitcoin'); if (!r.ok) throw 0;
-      const d = await r.json(); const cs = (d.companies || []).filter(c => +c.total_holdings > 0).sort((a, b) => b.total_holdings - a.total_holdings);
-      if (cs.length < 5) throw 0;
-      const total = cs.reduce((a, c) => a + +c.total_holdings, 0), pct = total / 21e6 * 100;
+      let d = cache[cur];
+      if (!d) { const r = await fetch('https://api.coingecko.com/api/v3/companies/public_treasury/' + C.id); if (!r.ok) throw 0; d = cache[cur] = await r.json(); }
+      const cs = (d.companies || []).filter(c => +c.total_holdings > 0).sort((a, b) => b.total_holdings - a.total_holdings);
+      if (cs.length < (cur === 'btc' ? 5 : 1)) throw 0;
+      const total = cs.reduce((a, c) => a + +c.total_holdings, 0), pct = C.supply ? total / C.supply * 100 : null;
       const by = {}; cs.forEach(c => { const k = (c.country || '--').toUpperCase(); by[k] = (by[k] || 0) + +c.total_holdings; });
       let ks = Object.keys(by).sort((a, b) => by[b] - by[a]), top = ks.slice(0, 4), oth = ks.slice(4).reduce((a, k) => a + by[k], 0);
       const bars = top.map(k => [k, by[k]]).concat(oth > 0 ? [['Others', oth]] : []).map(([k, v]) => `<div class="bar"><span>${esc(k)}</span><i style="width:${Math.max(2, v / total * 70)}%"></i><b>${(v / total * 100).toFixed(1)}%</b></div>`).join('');
-      app.innerHTML = `<div class="row2"><div class="card"><h2>Total Bitcoin held by public companies</h2><div class="big">${num(total)} BTC</div><div class="mu">${pct.toFixed(2)}% of the 21M supply${d.total_value_usd ? ' · worth ' + usd(d.total_value_usd) : ''}</div></div><div class="card"><h2>Countries</h2>${bars}</div></div>`
-        + `<div class="card tb"><h2>Top 50 companies</h2><table><thead><tr><th>#</th><th>Company</th><th>Country</th><th>BTC held</th><th>Value</th><th>% of supply</th></tr></thead><tbody>${cs.slice(0, 50).map((c, i) => `<tr><td>${i + 1}</td><td class="n">${esc(c.name)}${c.symbol ? ' <span class="mu">' + esc(c.symbol) + '</span>' : ''}</td><td>${esc(c.country || '--')}</td><td><b>${num(c.total_holdings)}</b></td><td>${c.total_current_value_usd ? usd(c.total_current_value_usd) : '–'}</td><td>${(c.total_holdings / 21e6 * 100).toFixed(3)}%</td></tr>`).join('')}</tbody></table></div>`;
+      const share = c => C.supply ? (c.total_holdings / C.supply * 100).toFixed(C.sd) + '%' : (c.percentage_of_total_supply != null ? (+c.percentage_of_total_supply).toFixed(3) + '%' : '–');
+      app.innerHTML = `<div class="row2"><div class="card"><h2>Total ${C.name} held by public companies</h2><div class="big">${num(total)} ${C.sym}</div><div class="mu">${pct != null ? pct.toFixed(2) + '% of the 21M supply' : cs.length + ' ' + (cs.length === 1 ? 'company' : 'companies')}${d.total_value_usd ? (pct != null ? ' · ' : ' · ') + 'worth ' + usd(d.total_value_usd) : ''}</div></div><div class="card"><h2>Countries</h2>${bars}</div></div>`
+        + `<div class="card tb"><h2>Top ${Math.min(50, cs.length)} companies</h2><table><thead><tr><th>#</th><th>Company</th><th>Country</th><th>${C.sym} held</th><th>Value</th><th>% of supply</th></tr></thead><tbody>${cs.slice(0, 50).map((c, i) => `<tr><td>${i + 1}</td><td class="n">${esc(c.name)}${c.symbol ? ' <span class="mu">' + esc(c.symbol) + '</span>' : ''}</td><td>${esc(c.country || '--')}</td><td><b>${num(c.total_holdings)}</b></td><td>${c.total_current_value_usd ? usd(c.total_current_value_usd) : '–'}</td><td>${share(c)}</td></tr>`).join('')}</tbody></table></div>`;
     } catch (e) {
       app.innerHTML = '<div class="card"><div class="note">Could not load the data right now. Please try again in a moment.</div></div>';
     }
   }
+  document.querySelectorAll('.cs').forEach(b => b.onclick = () => { cur = b.dataset.c; history.replaceState(null, '', cur === 'bnb' ? '#bnb' : location.pathname); go(); });
   go();
 })();
 </script>
-<script src="charts-nav.js?v=3"></script>
+<script src="charts-nav.js?v=4"></script>
 </body>
 </html>

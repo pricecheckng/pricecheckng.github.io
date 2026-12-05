@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bitcoin Market Cycle Indicators: Pi Cycle, Mayer Multiple, 200-Week MA | PriceCheck NG</title>
+<meta name="description" content="Bitcoin market cycle indicators: Pi Cycle Top (111-day and 350-day averages), Mayer Multiple and the 200-week moving average, with live charts. Free on PriceCheck NG.">
+<link rel="canonical" href="https://pricecheckng.com.ng/market-cycle">
+<meta property="og:title" content="Bitcoin Market Cycle">
+<meta property="og:description" content="Is Bitcoin near a cycle top or bottom?">
+<meta property="og:url" content="https://pricecheckng.com.ng/market-cycle">
+<meta name="theme-color" content="#12a150">
+<style>
+:root{--bg:#f5f8f6;--card:#fff;--tx:#10201a;--mu:#5b6b64;--bd:#e1e9e4;--g:#12a150;--o:#f7931a}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1512;--card:#14201b;--tx:#e8f1ec;--mu:#98a9a0;--bd:#24332c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.w{max-width:720px;margin:0 auto;padding:16px 14px 40px}
+a{color:var(--g)}
+.top a{text-decoration:none;font-weight:700}
+h1{font-size:22px;line-height:1.25;margin:10px 0 4px}
+h2{font-size:15px;margin:0 0 8px;color:var(--mu)}
+h3{font-size:17px;margin:20px 0 8px}
+.sub{color:var(--mu);font-size:13px;margin:0 0 12px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:14px;margin-bottom:12px}
+.row2{display:grid;grid-template-columns:1fr;gap:12px}
+.big{font-size:28px;font-weight:800;line-height:1.1}
+.mu{color:var(--mu);font-size:13px}
+.bar{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:13px}
+.bar span:first-child{width:34px;color:var(--mu)}
+.bar i{display:block;height:10px;border-radius:5px;background:var(--o);min-width:2px}
+.bar b{font-weight:800}
+.tb{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{color:var(--mu);font-size:12px;text-align:right;padding:6px 8px;white-space:nowrap}
+td{padding:9px 8px;border-top:1px solid var(--bd);text-align:right;white-space:nowrap}
+th:nth-child(-n+2),td:nth-child(-n+2){text-align:left}th.s{cursor:pointer}th.s.on{color:var(--tx)}
+td:first-child{color:var(--mu);width:28px}
+td.n{font-weight:700}canvas{width:100%;height:200px;display:block}td.n img,td.n em{width:22px;height:22px;border-radius:50%;vertical-align:middle;margin-right:8px;display:inline-block}td.n em{background:var(--bd);font-style:normal;text-align:center;line-height:22px;font-size:11px;color:var(--mu)}.up{color:var(--g)}.dn{color:#e5484d}.more{display:block;width:100%;margin-top:10px;background:transparent;border:1px solid var(--g);color:var(--g);font:inherit;font-weight:700;padding:10px;border-radius:12px;cursor:pointer}
+.note{color:var(--mu);font-size:13px;padding:22px 6px;text-align:center}
+.faq details{border-top:1px solid var(--bd);padding:10px 0}.faq summary{cursor:pointer;font-weight:700}.faq p{margin:8px 0 0;color:var(--mu);font-size:14px}
+.btn{display:inline-block;background:var(--g);color:#fff;text-decoration:none;font-weight:700;padding:11px 16px;border-radius:12px;margin:4px 8px 4px 0}
+.btn.alt{background:transparent;color:var(--g);border:1px solid var(--g)}
+.warn{font-size:13px;color:var(--mu);margin-top:14px}
+@media(min-width:900px){.w{max-width:1100px;padding:32px 32px 64px}h1{font-size:2.2rem}.row2{grid-template-columns:1fr 1fr;gap:16px}.card{padding:20px 22px}.big{font-size:36px}}
+.tf{background:transparent;border:1px solid var(--bd);color:var(--tx);font:inherit;font-weight:700;padding:8px 18px;border-radius:10px;margin-right:6px;cursor:pointer}.tf.on{background:var(--g);color:#fff;border-color:var(--g)}</style>
+<script src="/theme.js"></script>
+<script src="/i18n.js" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is the Pi Cycle Top indicator?", "acceptedAnswer": {"@type": "Answer", "text": "It compares two Bitcoin price averages: the 111-day average and double the 350-day average. In past cycles, the 111-day line crossing above the doubled 350-day line happened close to the market top. The closer the two lines are, the closer Bitcoin is to that signal."}}, {"@type": "Question", "name": "What is the Mayer Multiple?", "acceptedAnswer": {"@type": "Answer", "text": "It is Bitcoin's price divided by its 200-day average. A value near 1 means the price is close to its long-term average. Above 2.4 has often meant the price was stretched. Below 1 has often meant the price was cheap."}}, {"@type": "Question", "name": "What is the 200-week moving average?", "acceptedAnswer": {"@type": "Answer", "text": "It is the average Bitcoin price over the last 200 weeks, about 4 years. In past cycles the price has often found support near this line during bear markets."}}, {"@type": "Question", "name": "Can these predict the top or bottom?", "acceptedAnswer": {"@type": "Answer", "text": "No. They describe past patterns. A signal can come early, late or not at all. Never trade on one indicator."}}, {"@type": "Question", "name": "Where does the data come from?", "acceptedAnswer": {"@type": "Answer", "text": "We calculate it in your browser from Binance daily and weekly Bitcoin prices. Nothing is saved on our servers."}}]}</script>
+</head>
+<body>
+<div class="w">
+  <div class="top"><a href="./">← PriceCheck NG</a></div>
+  <h1>Bitcoin Market Cycle Indicators</h1>
+  <p class="sub">Pi Cycle Top, Mayer Multiple and the 200-week average, calculated live from Bitcoin's price history.</p>
+  <div id="app"><div class="card"><div class="note">Loading…</div></div></div>
+  <h3>Market cycle FAQ</h3>
+  <div class="card faq">
+    <details open><summary>What is the Pi Cycle Top indicator?</summary><p>It compares two Bitcoin price averages: the 111-day average and double the 350-day average. In past cycles, the 111-day line crossing above the doubled 350-day line happened close to the market top. The closer the two lines are, the closer Bitcoin is to that signal.</p></details>
+    <details><summary>What is the Mayer Multiple?</summary><p>It is Bitcoin's price divided by its 200-day average. A value near 1 means the price is close to its long-term average. Above 2.4 has often meant the price was stretched. Below 1 has often meant the price was cheap.</p></details>
+    <details><summary>What is the 200-week moving average?</summary><p>It is the average Bitcoin price over the last 200 weeks, about 4 years. In past cycles the price has often found support near this line during bear markets.</p></details>
+    <details><summary>Can these predict the top or bottom?</summary><p>No. They describe past patterns. A signal can come early, late or not at all. Never trade on one indicator.</p></details>
+    <details><summary>Where does the data come from?</summary><p>We calculate it in your browser from Binance daily and weekly Bitcoin prices. Nothing is saved on our servers.</p></details>
+  </div>
+  <a class="btn" href="market-chart">Market chart</a>
+  <a class="btn alt" href="altcoin-season">Altcoin season</a>
+  <p class="warn">Calculated from Binance prices. For information only, not financial advice. Past patterns do not guarantee future results.</p>
+</div>
+<script>
+(function(){
+  const app = document.getElementById('app'), BASES = ['https://data-api.binance.vision', 'https://api.binance.com'];
+  const usd = v => '$' + Math.round(v).toLocaleString('en-US');
+  async function kl(iv, limit){
+    for (const b of BASES) { try { const r = await fetch(b + '/api/v3/klines?symbol=BTCUSDT&interval=' + iv + '&limit=' + limit); if (!r.ok) continue; const d = await r.json(); if (d.length > 100) return d.map(k => [+k[0], +k[4]]); } catch (e) {} }
+    return null;
+  }
+  const sma = (a, n) => a.map((_, i) => i + 1 < n ? null : a.slice(i + 1 - n, i + 1).reduce((x, y) => x + y, 0) / n);
+  function line(cv, series, cols, labels){
+    const dpr = window.devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight; cv.width = W * dpr; cv.height = H * dpr;
+    const g = cv.getContext('2d'); g.scale(dpr, dpr);
+    const all = series.flat().filter(v => v != null), mn = Math.min(...all) * 0.97, mx = Math.max(...all) * 1.03, pad = 48, n = series[0].length;
+    const X = i => pad + i / (n - 1) * (W - pad - 6), Y = v => 8 + (1 - (Math.log(v) - Math.log(mn)) / (Math.log(mx) - Math.log(mn))) * (H - 28);
+    g.fillStyle = '#8a8f98'; g.font = '11px system-ui'; g.fillText(usd(mx), 0, 14); g.fillText(usd(mn), 0, H - 16);
+    series.forEach((s, k) => { g.strokeStyle = cols[k]; g.lineWidth = k ? 1.8 : 1.4; g.beginPath(); let st = false; s.forEach((v, i) => { if (v == null) return; st ? g.lineTo(X(i), Y(v)) : (g.moveTo(X(i), Y(v)), st = true); }); g.stroke(); });
+    const d = t => new Date(t).toLocaleDateString('en-GB', { month: 'short', year: '2-digit' });
+    g.fillText(d(labels[0]), pad, H - 2); g.textAlign = 'right'; g.fillText(d(labels[labels.length - 1]), W - 6, H - 2);
+  }
+  async function go(){
+    const [dly, wk] = await Promise.all([kl('1d', 1000), kl('1w', 210)]);
+    if (!dly || dly.length < 700) { app.innerHTML = '<div class="card"><div class="note">Could not load prices right now. Please try again in a moment.</div></div>'; return; }
+    const c = dly.map(x => x[1]), t = dly.map(x => x[0]), p = c[c.length - 1];
+    const m111 = sma(c, 111), m350 = sma(c, 350), m200 = sma(c, 200), L = c.length - 1;
+    const a = m111[L], b = m350[L] * 2, gap = (b / a - 1) * 100, mayer = p / m200[L];
+    let w200 = null; if (wk && wk.length >= 200) { const w = wk.slice(-200).map(x => x[1]); w200 = w.reduce((x, y) => x + y, 0) / 200; }
+    const crossed = a >= b, card = (h, v, sub) => '<div class="card"><h2>' + h + '</h2><div class="big">' + v + '</div><div class="mu">' + sub + '</div></div>';
+    const mz = mayer >= 2.4 ? 'Stretched (above 2.4)' : mayer <= 1 ? 'Below the 200-day average' : 'Between 1 and 2.4';
+    const N = 730, from = c.length - N;
+    app.innerHTML = '<div class="row2" style="margin-bottom:12px">'
+      + card('Pi Cycle Top', crossed ? '<span class="dn">Crossed</span>' : gap.toFixed(1) + '% apart', crossed ? '111-day average is above 2 × the 350-day average' : '111-day average is ' + usd(a) + '. 2 × the 350-day average is ' + usd(b) + '.')
+      + card('Mayer Multiple', mayer.toFixed(2), mz + ' · 200-day average ' + usd(m200[L])) + '</div>'
+      + (w200 ? '<div class="card" style="margin-bottom:12px"><h2>200-week moving average</h2><div class="big">' + usd(w200) + '</div><div class="mu">Bitcoin is ' + (p / w200).toFixed(2) + '× this line (price ' + usd(p) + ')</div></div>' : '')
+      + '<div class="card"><h2>Bitcoin with the Pi Cycle lines (last 2 years)</h2><div class="mu" style="margin-bottom:6px"><span style="color:#8a8f98">━</span> Price &nbsp;<span style="color:#12a150">━</span> 111-day average &nbsp;<span style="color:#e5484d">━</span> 2 × 350-day average</div><canvas id="mc" style="height:260px"></canvas></div>';
+    line(document.getElementById('mc'), [c.slice(from), m111.slice(from), m350.slice(from).map(v => v == null ? null : v * 2)], ['#8a8f98', '#12a150', '#e5484d'], t.slice(from));
+  }
+  go();
+})();
+</script>
+<script src="charts-nav.js?v=4"></script>
+</body>
+</html>
