@@ -28,6 +28,7 @@ const SCHEMA = [
   "create table if not exists mentions_daily (day text not null, coin text not null, n integer, primary key (day, coin)) without rowid",
   "create table if not exists oi_daily (day text primary key, perp real, fut real) without rowid",
   "create table if not exists alt_daily (day text primary key, idx integer) without rowid",
+  "create table if not exists treasury_daily (day text not null, asset text not null, total real, companies integer, top_hold real, value_usd real, primary key (day, asset)) without rowid",
   "create table if not exists p2p_daily (currency text not null, source text not null, side text not null, day text not null, typical real, samples integer, primary key (currency, source, side, day)) without rowid",
 ];
 
@@ -64,8 +65,8 @@ async function p2(fn: string): Promise<any> {
   if (!r.ok) throw new Error(fn + " http " + r.status);
   return await r.json();
 }
-async function archiveMarket(): Promise<{ funding: number; chains: number; mentions: number; oi: number; alt: number }> {
-  let fd = 0, cd = 0, md = 0, od = 0, ad = 0;
+async function archiveMarket(): Promise<{ funding: number; chains: number; mentions: number; oi: number; alt: number; treasury: number }> {
+  let fd = 0, cd = 0, md = 0, od = 0, ad = 0, td = 0;
   const f = await p2("funding_get");
   const days = new Map<string, number[][]>();
   for (const h of (f?.hist || []) as number[][]) { const d = new Date(h[0] * 1000).toISOString().slice(0, 10); (days.get(d) || days.set(d, []).get(d)!).push(h); }
@@ -93,7 +94,20 @@ async function archiveMarket(): Promise<{ funding: number; chains: number; menti
     m.push([day, "_total", nr.reduce((a, r) => a + Number(r.d1 || 0), 0)]);
     md = await load("mentions_daily", "insert or replace into mentions_daily (day, coin, n) values (?,?,?)", m);
   }
-  return { funding: fd, chains: cd, mentions: md, oi: od, alt: ad };
+  // public company treasuries (CoinGecko): total held, number of companies, largest holder
+  try {
+    const trows: unknown[][] = [];
+    for (const [asset, id] of [["btc", "bitcoin"], ["bnb", "binancecoin"]]) {
+      const r = await fetch("https://api.coingecko.com/api/v3/companies/public_treasury/" + id, { signal: AbortSignal.timeout(15000) });
+      if (!r.ok) continue;
+      const d = await r.json();
+      const cs = ((d?.companies || []) as { total_holdings: number }[]).filter((c) => Number(c.total_holdings) > 0);
+      if (!cs.length) continue;
+      trows.push([day, asset, cs.reduce((a, c) => a + Number(c.total_holdings), 0), cs.length, Math.max(...cs.map((c) => Number(c.total_holdings))), Number(d.total_value_usd || 0)]);
+    }
+    if (trows.length) td = await load("treasury_daily", "insert or replace into treasury_daily (day, asset, total, companies, top_hold, value_usd) values (?,?,?,?,?,?)", trows);
+  } catch (_e) { /* CoinGecko is optional; the other history is still saved */ }
+  return { funding: fd, chains: cd, mentions: md, oi: od, alt: ad, treasury: td };
 }
 
 Deno.serve(async (req) => {
@@ -127,6 +141,7 @@ Deno.serve(async (req) => {
       { sql: "delete from chain_daily where day < date('now','-2 years')" },
       { sql: "delete from mentions_daily where day < date('now','-2 years')" },
       { sql: "delete from oi_daily where day < date('now','-2 years')" },
+      { sql: "delete from treasury_daily where day < date('now','-2 years')" },
       { sql: "delete from alt_daily where day < date('now','-2 years')" },
       { sql: "delete from points_4h where ts < cast(strftime('%s','now','-2 years') as integer)" },
     ]);
