@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Crypto Funding Rates Today: Binance Perpetuals | PriceCheck NG</title>
+<meta name="description" content="Live crypto funding rates for the top 100 perpetual futures on Binance. See which coins have longs or shorts paying, the yearly rate and next funding time. Free on PriceCheck NG.">
+<link rel="canonical" href="https://pricecheckng.com.ng/funding-rates">
+<meta property="og:title" content="Crypto Funding Rates">
+<meta property="og:description" content="Who is paying whom in crypto futures right now.">
+<meta property="og:url" content="https://pricecheckng.com.ng/funding-rates">
+<meta name="theme-color" content="#12a150">
+<style>
+:root{--bg:#f5f8f6;--card:#fff;--tx:#10201a;--mu:#5b6b64;--bd:#e1e9e4;--g:#12a150;--o:#f7931a}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1512;--card:#14201b;--tx:#e8f1ec;--mu:#98a9a0;--bd:#24332c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.w{max-width:720px;margin:0 auto;padding:16px 14px 40px}
+a{color:var(--g)}
+.top a{text-decoration:none;font-weight:700}
+h1{font-size:22px;line-height:1.25;margin:10px 0 4px}
+h2{font-size:15px;margin:0 0 8px;color:var(--mu)}
+h3{font-size:17px;margin:20px 0 8px}
+.sub{color:var(--mu);font-size:13px;margin:0 0 12px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:14px;margin-bottom:12px}
+.row2{display:grid;grid-template-columns:1fr;gap:12px}
+.big{font-size:28px;font-weight:800;line-height:1.1}
+.mu{color:var(--mu);font-size:13px}
+.bar{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:13px}
+.bar span:first-child{width:34px;color:var(--mu)}
+.bar i{display:block;height:10px;border-radius:5px;background:var(--o);min-width:2px}
+.bar b{font-weight:800}
+.tb{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{color:var(--mu);font-size:12px;text-align:right;padding:6px 8px;white-space:nowrap}
+td{padding:9px 8px;border-top:1px solid var(--bd);text-align:right;white-space:nowrap}
+th:nth-child(-n+2),td:nth-child(-n+2){text-align:left}th.s{cursor:pointer}th.s.on{color:var(--tx)}
+td:first-child{color:var(--mu);width:28px}
+td.n{font-weight:700}canvas{width:100%;height:200px;display:block}td.n img,td.n em{width:22px;height:22px;border-radius:50%;vertical-align:middle;margin-right:8px;display:inline-block}td.n em{background:var(--bd);font-style:normal;text-align:center;line-height:22px;font-size:11px;color:var(--mu)}.up{color:var(--g)}.dn{color:#e5484d}.more{display:block;width:100%;margin-top:10px;background:transparent;border:1px solid var(--g);color:var(--g);font:inherit;font-weight:700;padding:10px;border-radius:12px;cursor:pointer}
+.note{color:var(--mu);font-size:13px;padding:22px 6px;text-align:center}
+.faq details{border-top:1px solid var(--bd);padding:10px 0}.faq summary{cursor:pointer;font-weight:700}.faq p{margin:8px 0 0;color:var(--mu);font-size:14px}
+.btn{display:inline-block;background:var(--g);color:#fff;text-decoration:none;font-weight:700;padding:11px 16px;border-radius:12px;margin:4px 8px 4px 0}
+.btn.alt{background:transparent;color:var(--g);border:1px solid var(--g)}
+.warn{font-size:13px;color:var(--mu);margin-top:14px}
+@media(min-width:900px){.w{max-width:1100px;padding:32px 32px 64px}h1{font-size:2.2rem}.row2{grid-template-columns:1fr 1fr;gap:16px}.card{padding:20px 22px}.big{font-size:36px}}
+</style>
+<script src="/theme.js"></script>
+<script src="/i18n.js" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is a funding rate?", "acceptedAnswer": {"@type": "Answer", "text": "In crypto futures (perpetual contracts), traders who bet on the price going up (longs) and traders who bet on it going down (shorts) pay each other a small fee every few hours. That fee is the funding rate. It keeps the futures price close to the real price."}}, {"@type": "Question", "name": "What does a positive funding rate mean?", "acceptedAnswer": {"@type": "Answer", "text": "Longs pay shorts. It usually means most traders are betting on a price rise. A very high positive rate can mean the market is too excited."}}, {"@type": "Question", "name": "What does a negative funding rate mean?", "acceptedAnswer": {"@type": "Answer", "text": "Shorts pay longs. It usually means most traders are betting on a fall. Very negative rates can show strong fear."}}, {"@type": "Question", "name": "What is the yearly rate?", "acceptedAnswer": {"@type": "Answer", "text": "It is the funding rate for one payment multiplied by the number of payments in a year. It shows how big the cost would be if the rate stayed the same all year. It rarely does."}}, {"@type": "Question", "name": "Where does this data come from?", "acceptedAnswer": {"@type": "Answer", "text": "From Binance perpetual futures. We save a copy every hour, so the page is fast and can be up to an hour behind. This is for information only and is not financial advice."}}]}</script>
+</head>
+<body>
+<div class="w">
+  <div class="top"><a href="./">← PriceCheck NG</a></div>
+  <h1>Crypto Funding Rates</h1>
+  <p class="sub" id="sub">Funding rates of the top 100 Binance perpetual futures, by trading volume.</p>
+  <div id="app"><div class="card"><div class="note">Loading…</div></div></div>
+
+  <h3>Funding rates FAQ</h3>
+  <div class="card faq">
+    <details open><summary>What is a funding rate?</summary><p>In crypto futures (perpetual contracts), traders who bet on the price going up (longs) and traders who bet on it going down (shorts) pay each other a small fee every few hours. That fee is the funding rate. It keeps the futures price close to the real price.</p></details>
+    <details><summary>What does a positive funding rate mean?</summary><p>Longs pay shorts. It usually means most traders are betting on a price rise. A very high positive rate can mean the market is too excited.</p></details>
+    <details><summary>What does a negative funding rate mean?</summary><p>Shorts pay longs. It usually means most traders are betting on a fall. Very negative rates can show strong fear.</p></details>
+    <details><summary>What is the yearly rate?</summary><p>It is the funding rate for one payment multiplied by the number of payments in a year. It shows how big the cost would be if the rate stayed the same all year. It rarely does.</p></details>
+    <details><summary>Where does this data come from?</summary><p>From Binance perpetual futures. We save a copy every hour, so the page is fast and can be up to an hour behind. This is for information only and is not financial advice.</p></details>
+  </div>
+  <a class="btn" href="market-chart">Market chart</a>
+  <a class="btn alt" href="fear-greed">Fear &amp; Greed</a>
+  <p class="warn">Source: Binance, saved by PriceCheck NG every hour. For information only, not financial advice. Futures trading is very risky.</p>
+</div>
+<script>
+(function(){
+  const URL_ = 'https://inufnxvilubbsrcusakt.supabase.co/rest/v1/rpc/funding_get', KEY = 'sb_publishable_SALMPOgCqaPZ4MxzUjt8vg_9yknVQFY';
+  const app = document.getElementById('app');
+  const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+  const usd = v => { v = +v; return v >= 1e9 ? '$' + (v/1e9).toFixed(2) + 'B' : v >= 1e6 ? '$' + (v/1e6).toFixed(1) + 'M' : '$' + Math.round(v).toLocaleString('en-US'); };
+  const px = v => { v = +v; return '$' + v.toLocaleString('en-US', v >= 1 ? { minimumFractionDigits: 2, maximumFractionDigits: 2 } : { maximumFractionDigits: v >= 0.01 ? 4 : 8 }); };
+  const rate = v => '<span class="' + (v >= 0 ? 'up' : 'dn') + '">' + (v >= 0 ? '+' : '') + (v * 100).toFixed(4) + '%</span>';
+  const yr = (r, i) => r * (24 / i) * 365 * 100;
+  const left = t => { const m = Math.max(0, Math.round((t - Date.now()) / 60000)); return m >= 60 ? Math.floor(m / 60) + 'h ' + (m % 60) + 'm' : m + 'm'; };
+  let data = null, key = 'v', shown = 50;
+  function chart(h){
+    const cv = document.getElementById('fc'); if (!cv || h.length < 3) return;
+    const dpr = window.devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight; cv.width = W * dpr; cv.height = H * dpr;
+    const g = cv.getContext('2d'); g.scale(dpr, dpr);
+    const vals = h.map(x => x[1] * 100), mn = Math.min(0, ...vals), mx = Math.max(0.0001, ...vals), pad = 30;
+    const X = i => pad + i / (h.length - 1) * (W - pad - 6), Y = v => 8 + (1 - (v - mn) / (mx - mn)) * (H - 26);
+    g.strokeStyle = '#8a8f98'; g.globalAlpha = .4; g.beginPath(); g.moveTo(pad, Y(0)); g.lineTo(W - 6, Y(0)); g.stroke(); g.globalAlpha = 1;
+    g.fillStyle = '#8a8f98'; g.font = '11px system-ui'; g.fillText(mx.toFixed(3) + '%', 0, 12); g.fillText(mn.toFixed(3) + '%', 0, H - 14);
+    g.strokeStyle = '#12a150'; g.lineWidth = 2; g.beginPath(); vals.forEach((v, i) => i ? g.lineTo(X(i), Y(v)) : g.moveTo(X(i), Y(v))); g.stroke();
+    const d = t => new Date(t * 1000).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+    g.fillText(d(h[0][0]), pad, H - 2); g.textAlign = 'right'; g.fillText(d(h[h.length - 1][0]), W - 6, H - 2);
+  }
+  function draw(){
+    const rows = data.rows, top = rows.slice(0, 100);
+    const find = s => rows.find(x => x.s === s), n8 = x => x ? x.r * 8 / x.i : null;
+    const avg = top.reduce((a, x) => a + x.r * 8 / x.i, 0) / top.length, pos = top.filter(x => x.r > 0).length;
+    const list = rows.slice().sort((a, b) => key === 'v' ? b.v - a.v : key === 'hi' ? b.r * 8 / b.i - a.r * 8 / a.i : a.r * 8 / a.i - b.r * 8 / b.i);
+    const card = (t, v, sub) => `<div class="card"><h2>${t}</h2><div class="big">${v}</div><div class="mu">${sub}</div></div>`;
+    const bt = find('BTC'), et = find('ETH');
+    const th = (k, t) => `<th class="s${key === k ? ' on' : ''}" data-k="${k}">${t}${key === k ? ' ↓' : ''}</th>`;
+    app.innerHTML = `<div class="row2" style="margin-bottom:12px">` + card('Bitcoin funding (8h)', bt ? rate(n8(bt)) : '--', bt ? 'Yearly ' + yr(bt.r, bt.i).toFixed(1) + '%' : '') + card('Average of top 100 (8h)', rate(avg), pos + ' positive · ' + (top.length - pos) + ' negative') + `</div>`
+      + `<div class="card"><h2>Average funding rate, last days (per 8h)</h2><canvas id="fc"></canvas>` + (data.hist.length < 3 ? '<div class="note">The chart will fill in as we save more hours.</div>' : '') + `</div>`
+      + `<div class="card tb"><table><thead><tr><th>#</th><th>Coin</th>${th('hi', 'Funding')}<th>Yearly</th><th>Price</th><th>Next in</th>${th('v', '24h volume')}</tr></thead><tbody>` + list.slice(0, shown).map((c, i) => `<tr><td>${i + 1}</td><td class="n">${esc(c.s)}${c.i !== 8 ? ' <span class="mu">' + c.i + 'h</span>' : ''}</td><td>${rate(c.r)}</td><td>${rate(yr(c.r, c.i) / 100)}</td><td>${px(c.m)}</td><td>${left(c.t)}</td><td>${usd(c.v)}</td></tr>`).join('') + '</tbody></table>' + (shown < list.length ? '<button class="more" id="more">Show more</button>' : '') + '</div>';
+    app.querySelectorAll('th.s').forEach(h => h.onclick = () => { key = h.dataset.k === key && key !== 'v' ? 'lo' : h.dataset.k; draw(); });
+    const m = document.getElementById('more'); if (m) m.onclick = () => { shown = 100; draw(); };
+    chart(data.hist);
+  }
+  async function go(){
+    try {
+      const r = await fetch(URL_, { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' }, body: '{}' }); if (!r.ok) throw 0;
+      const d = await r.json(); if (!d || !Array.isArray(d.rows) || d.rows.length < 20) throw 0;
+      data = d; draw();
+      const mins = Math.max(0, Math.round((Date.now() - new Date(d.at).getTime()) / 60000));
+      document.getElementById('sub').textContent += ' Updated ' + (mins < 60 ? mins + ' min ago.' : Math.round(mins / 60) + ' h ago.');
+    } catch (e) { app.innerHTML = '<div class="card"><div class="note">Could not load the funding rates right now. Please try again in a moment.</div></div>'; }
+  }
+  go();
+})();
+</script>
+</body>
+</html>
