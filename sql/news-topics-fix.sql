@@ -18,10 +18,10 @@ end $f$;
 drop trigger if exists news_before_ins on public.news;
 create trigger news_before_ins before insert on public.news for each row execute function private.news_before_ins();
 
--- backfill the stories already saved (keeps coin tags that tag_news already set)
+-- backfill the stories already saved: first remove duplicate headlines (a unique index on title_key exists), then tag the rest
+delete from public.news a using public.news b where private.news_key(a.title) = private.news_key(b.title) and a.id > b.id;
 update public.news set
   topics = private.news_topics(title, summary),
   coin_ids = case when cardinality(coalesce(coin_ids, '{}')) > 0 then coin_ids else coalesce(private.news_coins(title), '{}') end,
   title_key = private.news_key(title);
 delete from public.news where cardinality(topics) = 0 and cardinality(coin_ids) = 0;
-delete from public.news a using public.news b where a.title_key = b.title_key and a.id > b.id;
