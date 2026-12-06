@@ -30,6 +30,12 @@
         .pcn-drawer .dl-new{background:#eef7f2;color:#0e7a3c}
         .pcn-drawer .dl-h{margin:14px 10px 4px;font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#5a6b62}
         .pcn-drawer .dl-sub a{padding-left:20px;font-weight:500}
+        .pcn-lock { margin: 8px 10px 10px; padding: 14px; border: 2px solid #12a150; border-radius: 18px; background: #fff; color: #10201a; }
+        .pcn-lock .lk-t { font-size: 15px; font-weight: 600; margin: 0 0 10px; min-height: 22px; }
+        .pcn-lock .lk-t i { font-style: normal; border-right: 2px solid #12a150; padding-right: 1px; }
+        .pcn-lock button { display: inline-block; font: inherit; font-weight: 800; font-size: 14px; color: #fff; background: #12a150; border: 0; border-radius: 10px; padding: 10px 16px; cursor: pointer; }
+        .pcn-lock.after button { display: block; width: 100%; padding: 12px; }
+        .pcn-lock .lk-s { margin: 8px 0 0; font-size: 12px; color: #5a6b62; }
         /* Suggested Prompt Chips */
         .pcn-promo { margin-top: 18px; padding: 16px; border-radius: 16px; background: #eef7f2; border: 1px solid #cfe6d8; color: #10201a; }
         .pcn-promo .pp-h { display: flex; gap: 12px; align-items: flex-start; color: #12a150; }
@@ -199,6 +205,7 @@
           <div class="pcn-srchead"><button type="button" id="pcnSrcClose" aria-label="Close">&times;</button><span>Sources</span></div>
           <div class="pcn-libwrap" id="pcnSrcList"></div>
         </div></div>
+        <div class="pcn-lock" id="pcnLock" hidden><p class="lk-t" id="pcnLockT">Ask PCN AI anything about <i id="pcnLockW"></i></p><button type="button" id="pcnLockB">Sign up free to ask</button><p class="lk-s" id="pcnLockS">Tap any suggested question above to see an answer.</p></div>
         <form class="pcn-chat-form" id="pcnForm">
           <div class="pcn-note" id="pcnMicNote"></div>
           <textarea id="pcnInput" rows="2" placeholder="Ask PCN AI" required autocomplete="off"></textarea>
@@ -226,6 +233,7 @@
       m.querySelectorAll('.pcn-msg').forEach(function (x) { x.remove(); });
       ['pcnPrompts', 'pcnPromptTitle', 'pcnPromo'].forEach(function (id) { var e = document.getElementById(id); if (e) e.style.display = ''; });
       m.scrollTop = 0;
+      if (window.__pcnApplyLock) window.__pcnApplyLock(false);
     };
 
 
@@ -898,6 +906,7 @@
       mode = mode || 'quick';
       if (busy) return;
       busy = true;
+      if (!signedIn()) { lockAsked = true; applyLock(); }
       var msgs = document.getElementById('pcnMsgs');
       var prompts = document.getElementById('pcnPrompts');
       var promptTitle = document.getElementById('pcnPromptTitle');
@@ -956,7 +965,7 @@
     document.querySelectorAll('.pcn-chip').forEach(function (chip) {
       chip.addEventListener('click', function () {
         var query = this.getAttribute('data-query');
-        if (query) sendQuery(query);
+        if (query) { sendQuery(query); if (!signedIn()) { lockAsked = true; applyLock(); } }
       });
     });
 
@@ -1010,6 +1019,44 @@
       document.getElementById('pcnRecOk').onclick = function () { if (!rec) return; wait = true; f.classList.add('wait'); try { rec.stop(); } catch (e) { close(); } };
     })();
 
+
+    // Signed-out visitors can only pick the suggested questions. Typing your own question needs an account.
+    var lockTimer = null, lockAsked = false;
+    function signedIn() { return !!(window.PCN_AUTH && window.PCN_AUTH.signedIn && window.PCN_AUTH.signedIn()); }
+    function applyLock() {
+      var form = document.getElementById('pcnForm'), lk = document.getElementById('pcnLock');
+      if (!form || !lk) return;
+      var out = !signedIn();
+      form.style.display = out ? 'none' : '';
+      lk.hidden = !out;
+      if (lockTimer) { clearInterval(lockTimer); lockTimer = null; }
+      if (!out) return;
+      var t = document.getElementById('pcnLockT'), b = document.getElementById('pcnLockB'), sub = document.getElementById('pcnLockS');
+      if (lockAsked) {
+        lk.classList.add('after');
+        t.textContent = 'Sign in to continue this conversation and ask your own questions.';
+        b.textContent = 'Sign in to continue'; sub.hidden = true;
+      } else {
+        lk.classList.remove('after');
+        t.innerHTML = 'Ask PCN AI anything about <i id="pcnLockW"></i>';
+        b.textContent = 'Sign up free to ask'; sub.hidden = false;
+        var words = ['coins', 'prices', 'markets', 'Bitcoin', 'altcoins'], wi = 0, ci = 0, w = document.getElementById('pcnLockW');
+        lockTimer = setInterval(function () {
+          if (!w || !w.isConnected) { clearInterval(lockTimer); lockTimer = null; return; }
+          var full = words[wi];
+          if (ci < full.length) { ci++; w.textContent = full.slice(0, ci); }
+          else if (ci === full.length + 6) { ci = 0; wi = (wi + 1) % words.length; w.textContent = ''; }
+          else ci++;
+        }, 140);
+      }
+    }
+    window.__pcnApplyLock = function (asked) { if (asked === false) lockAsked = false; else if (asked) lockAsked = true; applyLock(); };
+    document.getElementById('pcnLockB').onclick = function () {
+      document.getElementById('pcn-chat-modal').classList.remove('open', 'typing');
+      if (window.PCN_AUTH && window.PCN_AUTH.signIn) window.PCN_AUTH.signIn();
+    };
+    applyLock();
+
     // Handle Form Submit
     document.getElementById('pcnForm').onsubmit = function (e) {
       e.preventDefault();
@@ -1040,6 +1087,7 @@
           var promo1 = document.getElementById('pcnPromo'); if (promo1) promo1.style.display = '';
           m.scrollTop = 0;
         }
+        if (window.__pcnApplyLock) window.__pcnApplyLock(false);
         document.getElementById('pcn-chat-modal').classList.add('open');
       }
   function setupTabs() {
