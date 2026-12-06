@@ -149,7 +149,7 @@ async function loadFx() {
 }
 state.fxReady = loadFx();
 // Used by the Menu's Log out button (menu.js)
-window.PCN_AUTH = { signedIn: () => !!state.user, signOut: () => signOut() };
+window.PCN_AUTH = { signedIn: () => !!state.user, signOut: () => signOut(), signIn: () => authSheet("in") };
 // Used by the Menu's currency picker (menu.js)
 window.PCN_CUR = {
   get: () => state.cur,
