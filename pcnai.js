@@ -163,42 +163,13 @@
           <a href="news.html">&#128240; Top news</a>
           <a href="ai-charts.html">&#128200; AI charts</a>
           <a href="index.html#portfolio">&#128202; Portfolio</a>
-          <div class="dl-h">Market</div>
-          <div class="dl-sub">
-            <a href="movers.html">Gainers &amp; losers</a>
-            <a href="heatmap.html">Heatmap</a>
-            <a href="fear-greed.html">Fear &amp; Greed</a>
-            <a href="altcoin-season.html">Altcoin season</a>
-            <a href="market-cycle.html">Market cycle</a>
-            <a href="stablecoins.html">Stablecoins</a>
-            <a href="exchanges.html">Exchanges</a>
-            <a href="coins.html">All coins</a>
-          </div>
-          <div class="dl-h">Analysis</div>
+          <div class="dl-h">Explore</div>
           <div class="dl-sub">
             <a href="technical-analysis.html">Technical analysis</a>
-            <a href="funding-rates.html">Funding rates</a>
-            <a href="chain-ranking.html">On-chain</a>
-            <a href="bitcoin-treasuries.html">Bitcoin treasuries</a>
-            <a href="news-mentions.html">Most mentioned in news</a>
-            <a href="coin-risk.html">Coin risk</a>
-            <a href="compare.html">Compare coins</a>
-          </div>
-          <div class="dl-h">Tools</div>
-          <div class="dl-sub">
+            <a href="movers.html">Gainers &amp; losers</a>
+            <a href="fear-greed.html">Fear &amp; Greed</a>
             <a href="p2p.html">P2P rates (Naira)</a>
-            <a href="converter.html">Converter</a>
-            <a href="profit-calculator.html">Profit calculator</a>
-            <a href="gas.html">Gas fees</a>
-            <a href="capcheck.html">Cap check</a>
-          </div>
-          <div class="dl-h">Learn</div>
-          <div class="dl-sub">
             <a href="learn-scams.html">Avoid scams</a>
-            <a href="learn-candlesticks.html">Candlesticks</a>
-            <a href="learn-stablecoins.html">Stablecoins explained</a>
-            <a href="glossary.html">Glossary</a>
-            <a href="faq.html">FAQ</a>
           </div>
         </nav>
         <div class="pcn-chat-body" id="pcnMsgs">
