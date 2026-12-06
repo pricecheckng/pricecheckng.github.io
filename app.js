@@ -4685,9 +4685,29 @@ async function loadAdminFeedback() {
   };
 }
 
+/* Bottom bar: signed-out visitors see "Sign up" where signed-in users see "Alerts" (like CoinGecko) */
+function paintTab() {
+  const a = document.querySelector('.tabs a[data-tab="alerts"]');
+  if (!a) return;
+  const sp = a.querySelector("span"), sv = a.querySelector("svg");
+  if (!sp || !sv) return;
+  if (!a.__orig) a.__orig = { t: sp.textContent, s: sv.innerHTML };
+  const out = !state.user;
+  sp.textContent = out ? "Sign up" : a.__orig.t;
+  sv.innerHTML = out ? '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>' : a.__orig.s;
+  a.setAttribute("aria-label", out ? "Sign up" : a.__orig.t);
+  if (!a.__h) {
+    a.__h = true;
+    a.addEventListener("click", (e) => {
+      if (!state.user) { e.preventDefault(); authSheet("in"); }
+    });
+  }
+}
+
 /* ---------- boot ---------- */
 sb.auth.onAuthStateChange((ev, session) => {
   state.user = session?.user ?? null;
+  setTimeout(paintTab, 0);
   if (ev === "SIGNED_OUT") {
     state.pushSyncedFor = null;
     state.watch = new Set();
@@ -4707,6 +4727,7 @@ sb.auth.onAuthStateChange((ev, session) => {
     data: { session },
   } = await sb.auth.getSession();
   state.user = session?.user ?? null;
+  paintTab();
   const wasBanned = /banned/i.test(authErr);
   if (wasBanned) history.replaceState(null, "", location.pathname + "#market");
   route();
