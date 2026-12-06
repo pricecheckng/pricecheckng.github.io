@@ -30,6 +30,7 @@
         .pcn-drawer .dl-new{background:#eef7f2;color:#0e7a3c}
         .pcn-drawer .dl-h{margin:14px 10px 4px;font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#5a6b62}
         .pcn-drawer .dl-sub a{padding-left:20px;font-weight:500}
+        @media (min-width:720px),(max-height:760px){ .pcn-drawer a,.pcn-drawer button.dl{padding:8px 10px;font-size:14.5px} .pcn-drawer h3{margin-bottom:6px} .pcn-drawer .dl-h{margin-top:10px} }
         .pcn-lock { margin: 8px 10px 10px; padding: 14px; border: 2px solid #12a150; border-radius: 18px; background: #fff; color: #10201a; }
         .pcn-lock .lk-t { font-size: 15px; font-weight: 600; margin: 0 0 10px; min-height: 22px; }
         .pcn-lock .lk-t i { font-style: normal; border-right: 2px solid #12a150; padding-right: 1px; }
