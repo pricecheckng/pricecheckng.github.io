@@ -30,6 +30,9 @@
         .pcn-drawer .dl-new{background:#eef7f2;color:#0e7a3c}
         .pcn-drawer .dl-h{margin:14px 10px 4px;font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#5a6b62}
         .pcn-drawer .dl-sub a{padding-left:20px;font-weight:500}
+        .pcn-drawer a.dl-tg{justify-content:center;margin:16px 0 4px;border:2px solid #12a150;border-bottom-width:5px;color:#0e7a3c;font-weight:800;border-radius:12px}
+        .pcn-drawer a.dl-tg:active{border-bottom-width:2px;transform:translateY(3px)}
+        html.dk .pcn-drawer a.dl-tg{color:#5be39a;border-color:#2fbf71}
         @media (min-width:720px),(max-height:760px){ .pcn-drawer a,.pcn-drawer button.dl{padding:8px 10px;font-size:14.5px} .pcn-drawer h3{margin-bottom:6px} .pcn-drawer .dl-h{margin-top:10px} }
         .pcn-lock { margin: 8px 10px 10px; padding: 14px; border: 2px solid #12a150; border-radius: 18px; background: #fff; color: #10201a; }
         .pcn-lock .lk-t { font-size: 15px; font-weight: 600; margin: 0 0 10px; min-height: 22px; }
@@ -178,6 +181,7 @@
             <a href="p2p.html">P2P rates (Naira)</a>
             <a href="learn-scams.html">Avoid scams</a>
           </div>
+          <a class="dl-tg" href="telegram-bot.html">&#9992;&#65039; Connect Telegram</a>
         </nav>
         <div class="pcn-chat-body" id="pcnMsgs">
           <div class="pcn-promo" id="pcnPromo"><div class="pp-h"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v3M7 18v3M17 3v2M17 15v6"/><rect x="5" y="6" width="4" height="12" rx="1"/><rect x="15" y="5" width="4" height="10" rx="1"/></svg><div><b>Meet Agentic Charts</b><i>New</i><p>An AI analyst that lives in your charts.</p></div></div><a class="pp-b" href="/ai-agent-chart?s=BTC">Try It Now</a></div>
