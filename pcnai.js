@@ -1089,8 +1089,26 @@
           m.scrollTop = 0;
         }
         if (window.__pcnApplyLock) window.__pcnApplyLock(false);
-        document.getElementById('pcn-chat-modal').classList.add('open');
+        var mo = document.getElementById('pcn-chat-modal');
+        mo.classList.add('open');
+        if (!mo.__pcnObs && window.MutationObserver) {
+          mo.__pcnObs = true;
+          new MutationObserver(function () {
+            try { if (mo.classList.contains('open')) sessionStorage.setItem('pcn_ai_open', '1'); else sessionStorage.removeItem('pcn_ai_open'); } catch (e) {}
+          }).observe(mo, { attributes: true, attributeFilter: ['class'] });
+        }
+        try { sessionStorage.setItem('pcn_ai_open', '1'); } catch (e) {}
       }
+  /* page reloaded while PCN AI was open (e.g. Chrome desktop-site switch): open it again */
+  (function () {
+    var f = false; try { f = sessionStorage.getItem('pcn_ai_open') === '1'; } catch (e) {}
+    if (!f) return;
+    var tries = 0, iv = setInterval(function () {
+      var t = document.querySelector('.tabs a[data-tab="pcnai"]');
+      if (!t || !t.__pcnH) { if (++tries > 40) clearInterval(iv); return; }
+      clearInterval(iv); t.click();
+    }, 300);
+  })();
   function setupTabs() {
     var bar = document.querySelector('.tabs');
     if (!bar) return false;
