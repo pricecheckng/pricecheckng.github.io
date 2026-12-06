@@ -5086,6 +5086,40 @@ async function renderComms() {
     </section>${footer()}`;
 }
 
+function renderFeedback() {
+  if (!state.user) {
+    view.innerHTML = gate("Sign in with Google to send us your feedback. It keeps spam out and lets us thank you.");
+    return;
+  }
+  acctCss();
+  let score = null;
+  view.innerHTML = `<section class="page acct"><h1>Help us improve</h1><p class="acct-sub"><a href="#account">&larr; Account</a><br>Your honest opinion, good and bad. It takes one minute.</p>
+    <div class="ac-card"><h3>How likely are you to recommend PriceCheck NG to a friend or colleague?</h3>
+      <div id="fbScore" style="display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px">${Array.from({ length: 11 }, (_, i) => `<button type="button" class="btn ghost" data-s="${i}" style="width:auto;min-width:40px;padding:8px 10px">${i}</button>`).join("")}</div>
+      <div style="display:flex;justify-content:space-between;font-size:.8rem;opacity:.7"><span>Not at all likely</span><span>Extremely likely</span></div></div>
+    <div class="ac-card"><h3>What should we improve or add?</h3>
+      <textarea id="fbMsg" rows="5" maxlength="1000" placeholder="Tell us what you like, what annoys you, what is missing" style="width:100%;margin-top:8px;padding:10px;border-radius:12px;border:1px solid rgba(127,127,127,.3);font:inherit;background:transparent;color:inherit"></textarea></div>
+    <p class="err" id="fbErr" hidden></p>
+    <button class="btn" type="button" id="fbSend">Send feedback</button></section>${footer()}`;
+  document.querySelectorAll("#fbScore [data-s]").forEach((b) => {
+    b.onclick = () => {
+      score = +b.dataset.s;
+      document.querySelectorAll("#fbScore [data-s]").forEach((x) => x.classList.toggle("ghost", x !== b));
+    };
+  });
+  $("#fbSend").onclick = async () => {
+    const err = $("#fbErr");
+    err.hidden = true;
+    if (score === null) { err.textContent = "Please pick a number from 0 to 10."; err.hidden = false; return; }
+    const btn = $("#fbSend");
+    btn.disabled = true;
+    const { data, error } = await sb.rpc("submit_feedback", { p_score: score, p_msg: $("#fbMsg").value });
+    btn.disabled = false;
+    if (error || (data !== "ok" && data !== "too_soon")) { err.textContent = "Could not send. Please try again."; err.hidden = false; return; }
+    view.innerHTML = `<section class="page acct"><h1>Thank you</h1><p class="acct-sub">${data === "too_soon" ? "You already sent feedback today. Please come back tomorrow." : "Your feedback was received. We read every message."}</p><a class="btn" href="#market">Back to the market</a></section>${footer()}`;
+  };
+}
+
 function renderAcctPush(el) {
   if (el) el.innerHTML = "";
 }
