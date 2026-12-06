@@ -13,10 +13,12 @@
     ['Notifications', '', '#alerts']
   ];
   var ACCT = { t: 'Account', id: 'mAcct', rows: [
+    ['Invite friends', '', '#invite'],
     ["Developer's dashboard", '', 'api'],
     ['Login and security', '', '#security'],
     ['Manage communications', '', '#communications'],
-    ['Help us improve', '', '#feedback']
+    ['Help us improve', '', '#feedback'],
+    ['Admin dashboard', '', '#admin', false, null, 'mAdm']
   ]};
   var GROUPS = [
     { t: 'Market', rows: [
@@ -104,7 +106,7 @@
     '#cps .c-r b,#lps .c-r b{font-size:15px}#cps .c-r small,#lps .c-r small{opacity:.6;font-size:13px;margin-left:6px}' +
     '#cps .c-r em,#lps .c-r em{margin-left:auto;color:#12a150;font-style:normal;font-weight:800}' +
     '#cps .c-n,#lps .c-n{opacity:.6;text-align:center;padding:24px 0}' +
-    '#mnu .m-ib{margin:14px 0 0}#mnu .m-ib[hidden]{display:none}#mnu .m-ib button{display:block;width:100%;border-radius:14px;font:inherit;font-weight:700;font-size:15px;padding:14px;margin:0 0 8px;cursor:pointer}#mnu .m-up{border:0;border-bottom:5px solid #0b6b37;background:#12a150;color:#fff}#mnu .m-li{border:2px solid rgba(127,127,127,.35);border-bottom-width:5px;background:none;color:inherit}#mnu .m-cb:active,#mnu .m-lo:active,#mnu .m-ib button:active{transform:translateY(3px);border-bottom-width:2px}' +
+    '#mnu .m-r[hidden]{display:none}#mnu .m-ib{margin:14px 0 0}#mnu .m-ib[hidden]{display:none}#mnu .m-ib button{display:block;width:100%;border-radius:14px;font:inherit;font-weight:700;font-size:15px;padding:14px;margin:0 0 8px;cursor:pointer}#mnu .m-up{border:0;border-bottom:5px solid #0b6b37;background:#12a150;color:#fff}#mnu .m-li{border:2px solid rgba(127,127,127,.35);border-bottom-width:5px;background:none;color:inherit}#mnu .m-cb:active,#mnu .m-lo:active,#mnu .m-ib button:active{transform:translateY(3px);border-bottom-width:2px}' +
     '#mnu .m-lo{display:block;width:100%;border:0;border-bottom:5px solid rgba(127,127,127,.38);border-radius:14px;background:rgba(127,127,127,.14);color:inherit;font:inherit;font-weight:700;font-size:15px;padding:14px;margin:14px 0 0;cursor:pointer}#mnu .m-lo[hidden]{display:none}' +
     '#mnu .m-pair{display:flex;gap:8px;margin:14px 0 8px}#mnu .m-pair .m-cu{flex:1;min-width:0;margin:0}#mnu .m-pair .m-cu[hidden]{display:none}#mnu .m-pair .m-cu>span{display:none}#mnu .m-pair .m-cb{width:100%;min-width:0;padding:12px 10px}' +
     '#mnu .m-th{margin:14px 0 4px;padding:12px;border-radius:12px;background:rgba(127,127,127,.07)}' +
@@ -125,7 +127,7 @@
   var html = '<div class="m-sc" data-x></div><div class="m-sh" role="dialog" aria-modal="true" aria-label="Menu"><div class="m-gr"></div>' +
     '<div class="m-h"><b class="m-hl"><img src="/icon-green-192.png" width="36" height="36" alt="" style="border-radius:50%">PriceCheck NG</b><button class="m-x" type="button" aria-label="Close" data-x><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12"/></svg></button></div>';
   function row(r) {
-    return '<a class="m-r" href="' + r[2] + '"><div><span>' + (r[4] ? '<i class="m-ci">' + (r[4] === 'al' ? BELL : SPARK) + '</i>' : '') + esc(r[0]) + (r[3] ? '<em class="m-d"></em>' : '') + '</span></div>' + chev + '</a>';
+    return '<a class="m-r"' + (r[5] ? ' id="' + r[5] + '" hidden' : '') + ' href="' + r[2] + '"><div><span>' + (r[4] ? '<i class="m-ci">' + (r[4] === 'al' ? BELL : SPARK) + '</i>' : '') + esc(r[0]) + (r[3] ? '<em class="m-d"></em>' : '') + '</span></div>' + chev + '</a>';
   }
   TOP.forEach(function (r) { html += row(r); });
   html += '<div style="height:6px"></div>';
@@ -248,7 +250,7 @@
   window.PCN_THEME = { get: getTheme, set: function (t) { try { localStorage.setItem('pcn_theme', t); } catch (e) {} applyTheme(); paintTheme(); } };
   box.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('#mTs button'); if (b) window.PCN_THEME.set(b.getAttribute('data-th')); });
   paintTheme();
-  function paintLo() { var on = !!(window.PCN_AUTH && window.PCN_AUTH.signedIn()); var b = document.getElementById('mLo'); if (b) b.hidden = !on; var i = document.getElementById('mIn'); if (i) i.hidden = on; var a = document.getElementById('mAcct'); if (a) a.hidden = !on; }
+  function paintLo() { var on = !!(window.PCN_AUTH && window.PCN_AUTH.signedIn()); var b = document.getElementById('mLo'); if (b) b.hidden = !on; var i = document.getElementById('mIn'); if (i) i.hidden = on; var a = document.getElementById('mAcct'); if (a) a.hidden = !on; var ad = document.getElementById('mAdm'); if (ad) { ad.hidden = true; if (on && window.PCN_AUTH && window.PCN_AUTH.isAdmin) window.PCN_AUTH.isAdmin().then(function (y) { ad.hidden = !y; }); } }
   box.addEventListener('click', function (e) { var si = e.target.closest && e.target.closest('[data-signin]'); if (si && window.PCN_AUTH && window.PCN_AUTH.signIn) { close(); window.PCN_AUTH.signIn(); return; } var b = e.target.closest && e.target.closest('#mLo'); if (b && window.PCN_AUTH) { close(); window.PCN_AUTH.signOut(); } });
   var _open = open; open = function () { paintBtn(); paintLb(); paintTheme(); paintLo(); _open(); };
 

@@ -149,7 +149,7 @@ async function loadFx() {
 }
 state.fxReady = loadFx();
 // Used by the Menu's Log out button (menu.js)
-window.PCN_AUTH = { signedIn: () => !!state.user, signOut: () => signOut(), signIn: () => authSheet("in") };
+window.PCN_AUTH = { signedIn: () => !!state.user, signOut: () => signOut(), signIn: () => authSheet("in"), isAdmin: async () => { try { const { data } = await sb.rpc("is_admin"); return data === true; } catch (_) { return false; } } };
 // Used by the Menu's currency picker (menu.js)
 window.PCN_CUR = {
   get: () => state.cur,
@@ -291,7 +291,7 @@ const gate = (text) =>
   `<section class="page"><h1>Sign in</h1><div class="card"><p>${esc(text)}</p><button class="btn" data-auth>Continue with Google</button></div></section>`;
 
 /* ---------- router ---------- */
-const routes = { market: renderMarket, alerts: renderAlerts, account: renderAccount, security: renderSecurity, communications: renderComms, feedback: renderFeedback, portfolio: renderPortfolio, admin: renderAdmin };
+const routes = { market: renderMarket, alerts: renderAlerts, account: renderAccount, security: renderSecurity, communications: renderComms, feedback: renderFeedback, invite: renderInvite, portfolio: renderPortfolio, admin: renderAdmin };
 function route() {
   Live.clearPage();
   setTimeout(() => Live.scan(), 60);
@@ -5118,6 +5118,21 @@ function renderFeedback() {
     if (error || (data !== "ok" && data !== "too_soon")) { err.textContent = "Could not send. Please try again."; err.hidden = false; return; }
     view.innerHTML = `<section class="page acct"><h1>Thank you</h1><p class="acct-sub">${data === "too_soon" ? "You already sent feedback today. Please come back tomorrow." : "Your feedback was received. We read every message."}</p><a class="btn" href="#market">Back to the market</a></section>${footer()}`;
   };
+}
+
+function renderInvite() {
+  if (!state.user) {
+    view.innerHTML = gate("Sign in with Google to get your invite link.");
+    return;
+  }
+  acctCss();
+  view.innerHTML = `<section class="page"><h1>Invite friends</h1><p style="opacity:.72;margin:0 0 10px"><a href="#market">&larr; Back</a></p><div id="tgCard" hidden></div></section>${footer()}`;
+  let n = 0;
+  const t = setInterval(() => {
+    const c = document.getElementById("inviteCard");
+    if (c) { c.open = true; clearInterval(t); }
+    else if (++n > 40) clearInterval(t);
+  }, 150);
 }
 
 function renderAcctPush(el) {
