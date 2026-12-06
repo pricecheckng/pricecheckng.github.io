@@ -5040,10 +5040,10 @@ function renderSecurity() {
       <p style="${mu}">Last sign-in: <b>${esc(when(u.last_sign_in_at))}</b><br>Account created: <b>${esc(when(u.created_at))}</b></p></div>
     <div style="${sec}"><h2 style="${h2}">Sessions</h2>
       <p style="${mu}">Sign out of every other browser and app device. This one stays signed in.</p>
-      <button class="btn ghost" type="button" id="soOthers" style="width:100%;font-weight:700">Sign out other devices</button></div>
+      <button type="button" id="soOthers" style="display:block;width:100%;font:inherit;font-weight:700;font-size:1rem;padding:14px;border-radius:14px;background:#fff;color:#10201a;border:2px solid #cfd8e3;border-bottom-width:5px;cursor:pointer">Sign out other devices</button></div>
     <div style="${sec}"><h2 style="${h2}">Delete Account</h2>
       <p style="${mu}">This account will no longer be available, and all your saved data will be permanently deleted.</p>
-      <button class="btn" type="button" id="delAcct" style="width:100%;background:#ff3b30;color:#fff;font-weight:700">Delete Account</button></div>
+      <button type="button" id="delAcct" style="display:block;width:100%;font:inherit;font-weight:700;font-size:1rem;padding:14px;border-radius:14px;background:#ff3b30;color:#fff;border:0;border-bottom:5px solid #d62c22;cursor:pointer">Delete Account</button></div>
     </section>${footer()}`;
   $("#soOthers").onclick = async (e) => {
     const b = e.currentTarget;
