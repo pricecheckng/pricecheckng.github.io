@@ -17,6 +17,19 @@
         .pcn-msg.ai { background: #fff; border: 1px solid #e1e9e4; color: #10201a; align-self: flex-start; border-bottom-left-radius: 4px; }
         .pcn-msg.user { background: #12a150; color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
         
+
+        .pcn-chat-box{position:relative}
+        .pcn-menu-btn{background:none;border:0;color:#fff;padding:4px 10px 4px 0;margin-right:2px;cursor:pointer;display:flex;align-items:center}
+        .pcn-drawer-bg{display:none;position:absolute;inset:0;background:rgba(0,0,0,.45);z-index:5}
+        .pcn-drawer{position:absolute;top:0;bottom:0;left:0;width:78%;max-width:320px;background:#fff;color:#10201a;z-index:6;transform:translateX(-102%);transition:transform .2s;overflow-y:auto;padding:calc(14px + env(safe-area-inset-top)) 10px 20px;box-shadow:4px 0 20px rgba(0,0,0,.2)}
+        .pcn-chat-box.dopen .pcn-drawer{transform:none}
+        .pcn-chat-box.dopen .pcn-drawer-bg{display:block}
+        .pcn-drawer h3{margin:0 6px 10px;font-size:18px;color:#12a150}
+        .pcn-drawer a,.pcn-drawer button.dl{display:flex;align-items:center;gap:10px;width:100%;text-align:left;font:inherit;font-size:15px;font-weight:600;color:#10201a;text-decoration:none;background:none;border:0;border-radius:10px;padding:11px 10px;cursor:pointer}
+        .pcn-drawer a:active,.pcn-drawer button.dl:active{background:#eef7f2}
+        .pcn-drawer .dl-new{background:#eef7f2;color:#0e7a3c}
+        .pcn-drawer .dl-h{margin:14px 10px 4px;font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#5a6b62}
+        .pcn-drawer .dl-sub a{padding-left:20px;font-weight:500}
         /* Suggested Prompt Chips */
         .pcn-promo { margin-top: 18px; padding: 16px; border-radius: 16px; background: #eef7f2; border: 1px solid #cfe6d8; color: #10201a; }
         .pcn-promo .pp-h { display: flex; gap: 12px; align-items: flex-start; color: #12a150; }
@@ -139,9 +152,29 @@
       </style>
       <div class="pcn-chat-box">
         <div class="pcn-chat-header">
-          <span>✦ PCN AI Assistant</span>
+          <span style="display:flex;align-items:center"><button type="button" class="pcn-menu-btn" id="pcnMenuBtn" aria-label="Open menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg></button>✦ PCN AI Assistant</span>
           <span class="pcn-close" id="pcnClose"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12"/></svg></span>
         </div>
+        <div class="pcn-drawer-bg" id="pcnDrawerBg"></div>
+        <nav class="pcn-drawer" id="pcnDrawer" aria-label="PCN AI menu">
+          <h3>&#10022; PCN AI</h3>
+          <button type="button" class="dl dl-new" id="pcnNewChat">+ New chat</button>
+          <a href="ai-alerts.html">&#128276; Alerts</a>
+          <a href="news.html">&#128240; Top news</a>
+          <a href="ai-charts.html">&#128200; AI charts</a>
+          <div class="dl-h">Explore</div>
+          <div class="dl-sub">
+            <a href="chain-ranking.html">On-chain</a>
+            <a href="rsi-macd.html">Technical analysis</a>
+            <a href="movers.html">Gainers &amp; losers</a>
+            <a href="funding-rates.html">Funding rates</a>
+            <a href="fear-greed.html">Fear &amp; Greed</a>
+            <a href="altcoin-season.html">Altcoin season</a>
+            <a href="bitcoin-treasuries.html">Bitcoin treasuries</a>
+            <a href="coins.html">All coins</a>
+          </div>
+          <a href="index.html#portfolio">&#129302; Portfolio</a>
+        </nav>
         <div class="pcn-chat-body" id="pcnMsgs">
           <div class="pcn-promo" id="pcnPromo"><div class="pp-h"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v3M7 18v3M17 3v2M17 15v6"/><rect x="5" y="6" width="4" height="12" rx="1"/><rect x="15" y="5" width="4" height="10" rx="1"/></svg><div><b>Meet Agentic Charts</b><i>New</i><p>An AI analyst that lives in your charts.</p></div></div><a class="pp-b" href="/ai-agent-chart?s=BTC">Try It Now</a></div>
           <div class="pcn-prompts-title" id="pcnPromptTitle">Ask PCN AI</div>
@@ -186,6 +219,18 @@
 
     var modal = document.getElementById('pcn-chat-modal');
     document.getElementById('pcnClose').onclick = function () { modal.classList.remove('open', 'typing'); };
+    var cbx = modal.querySelector('.pcn-chat-box');
+    function dr(o){ cbx.classList.toggle('dopen', o); }
+    document.getElementById('pcnMenuBtn').onclick = function () { dr(true); };
+    document.getElementById('pcnDrawerBg').onclick = function () { dr(false); };
+    document.getElementById('pcnNewChat').onclick = function () {
+      dr(false);
+      var m = document.getElementById('pcnMsgs');
+      m.querySelectorAll('.pcn-msg').forEach(function (x) { x.remove(); });
+      ['pcnPrompts', 'pcnPromptTitle', 'pcnPromo'].forEach(function (id) { var e = document.getElementById(id); if (e) e.style.display = ''; });
+      m.scrollTop = 0;
+    };
+
 
     // Keep the chat above the phone keyboard: size the box to the part of the screen you can actually see
     var chatBox = modal.querySelector('.pcn-chat-box');
