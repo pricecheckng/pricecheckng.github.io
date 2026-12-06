@@ -40,9 +40,20 @@ function miss(ip: string, now: number) {
   if (misses.size > 5000) for (const [k, v] of misses) if (now - v.t > 60000) misses.delete(k);
 }
 
+// Only requests that came through our Cloudflare Worker (api.pricecheckng.com.ng) carry this secret header.
+// The code stores only its SHA-256 fingerprint, so the secret itself is not in the repo.
+const EDGE_HASH = "7016566dc558379ebf143e51cc3d7404c776284c791425b61447b0e9bd3e0857";
+async function fromEdge(req: Request): Promise<boolean> {
+  const v = req.headers.get("x-pcn-edge");
+  if (!v || v.length > 100) return false;
+  const d = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(v)));
+  return Array.from(d).map((b) => b.toString(16).padStart(2, "0")).join("") === EDGE_HASH;
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
   if (req.method !== "GET") return send(405, { error: "method_not_allowed" });
+  if (!(await fromEdge(req))) return send(403, { error: "use_api_host", hint: "Call https://api.pricecheckng.com.ng instead." });
 
   const now = Date.now(), ip = visitor(req);
   if (blocked(ip, now)) return send(429, { error: "too_many_invalid_requests", hint: "Wait a minute and check your key." }, { "Retry-After": "60" });

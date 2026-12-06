@@ -125,9 +125,8 @@ $("ktb").onclick = async () => {
   o.textContent = "Testing...";
   try {
     const q = "prices?symbols=btc&currency=ngn", h = { headers: { "x-api-key": k } };
-    let r, via = "api.pricecheckng.com.ng";
-    try { r = await fetch("https://api.pricecheckng.com.ng/" + q, h); if (r.status === 404 || r.status >= 500) throw 0; }
-    catch (e) { via = "direct"; r = await fetch("https://inufnxvilubbsrcusakt.supabase.co/functions/v1/api/" + q, h); }
+    const via = "api.pricecheckng.com.ng";
+    const r = await fetch("https://api.pricecheckng.com.ng/" + q, h);
     const t = await r.text();
     o.textContent = (r.ok ? "Working. Status " : "Problem. Status ") + r.status + " (via " + via + ")\n" + t.slice(0, 600);
     if (r.ok) run("get");
