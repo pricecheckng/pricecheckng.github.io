@@ -5033,7 +5033,7 @@ function renderSecurity() {
   const h2 = "font-size:1.35rem;margin:0 0 8px";
   const mu = "opacity:.72;margin:0 0 10px;line-height:1.5";
   view.innerHTML = `<section class="page"><h1 style="margin-bottom:6px">Login and security</h1>
-    <p style="${mu}"><a href="#account">&larr; Account</a></p>
+    <p style="${mu}"><a href="#market">&larr; Back</a></p>
     <div style="${sec}"><h2 style="${h2}">Email</h2><p style="${mu}">${esc(u.email || "")}</p></div>
     <div style="${sec}"><h2 style="${h2}">Sign-in</h2>
       <p style="${mu}">You sign in with <b>${esc(prov)}</b>. We never see or store a password.</p>
@@ -5075,7 +5075,7 @@ async function renderComms() {
   const row = (title, desc, sw2, dim) => `<div style="display:flex;align-items:center;gap:14px;padding:18px 0;${dim ? "opacity:.45" : ""}"><div style="flex:1"><div style="font-weight:700;font-size:1.02rem">${title}</div><div style="opacity:.72;line-height:1.45;margin-top:2px">${desc}</div></div>${sw2}</div>`;
   const line = "border-top:1px solid rgba(127,127,127,.22)";
   view.innerHTML = `<section class="page"><h1 style="margin-bottom:6px">Manage communications</h1>
-    <p style="opacity:.72;margin:0 0 6px"><a href="#account">&larr; Account</a></p>
+    <p style="opacity:.72;margin:0 0 6px"><a href="#market">&larr; Back</a></p>
     <p style="opacity:.72;line-height:1.5">Choose the messages you want from us. We only message you about what you switch on here, and we send no marketing emails.</p>
     ${row("Telegram alerts", hasTg ? "Your alerts and messages arrive in Telegram. Switch off to disconnect." : "Switch on to connect Telegram. All the messages below are sent there.", hasTg ? sw(true, "data-tg-disconnect", "Telegram alerts") : sw(false, "data-tg-connect", "Telegram alerts"))}
     <div style="${line}"></div>
@@ -5095,7 +5095,7 @@ function renderFeedback() {
   }
   acctCss();
   let score = null;
-  view.innerHTML = `<section class="page acct"><h1>Help us improve</h1><p class="acct-sub"><a href="#account">&larr; Account</a><br>Your honest opinion, good and bad. It takes one minute.</p>
+  view.innerHTML = `<section class="page acct"><h1>Help us improve</h1><p class="acct-sub"><a href="#market">&larr; Back</a><br>Your honest opinion, good and bad. It takes one minute.</p>
     <div class="ac-card"><h3>How likely are you to recommend PriceCheck NG to a friend or colleague?</h3>
       <div id="fbScore" style="display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px">${Array.from({ length: 11 }, (_, i) => `<button type="button" class="btn ghost" data-s="${i}" style="width:auto;min-width:40px;padding:8px 10px">${i}</button>`).join("")}</div>
       <div style="display:flex;justify-content:space-between;font-size:.8rem;opacity:.7"><span>Not at all likely</span><span>Extremely likely</span></div></div>

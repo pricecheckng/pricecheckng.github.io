@@ -1,4 +1,4 @@
-const CACHE = "pricecheck-ng-v418";
+const CACHE = "pricecheck-ng-v419";
 const SHELL = ["./", "index.html", "styles.css", "app.js", "config.js", "manifest.webmanifest", "icon-green-192.png"];
 
 self.addEventListener("install", (e) => {
