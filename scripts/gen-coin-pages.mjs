@@ -178,7 +178,7 @@ table.mk{margin:10px 0 0;font-size:.88rem}table.mk th{font-size:.75rem;color:var
 .note{color:var(--mut);font-size:.85rem;margin-top:14px}
 footer{border-top:1px solid var(--line);padding:18px 20px;text-align:center;color:var(--mut);font-size:.9rem}
 footer a{color:var(--mut)}`;
-const logo = `<img src="/icon-192.png" width="34" height="34" alt="" style="display:block">`;
+const logo = `<img src="/logo-p.png" width="34" height="34" alt="" style="display:block">`;
 const CUR = [["NGN", "Nigerian naira"], ["GBP", "British pound"], ["EUR", "Euro"], ["GHS", "Ghanaian cedi"], ["ZAR", "South African rand"], ["KES", "Kenyan shilling"], ["TZS", "Tanzanian shilling"], ["UGX", "Ugandan shilling"], ["CAD", "Canadian dollar"], ["AUD", "Australian dollar"], ["AED", "UAE dirham"], ["CNY", "Chinese yuan"], ["INR", "Indian rupee"], ["JPY", "Japanese yen"]];
 
 // Plain-text facts for one coin, written into the page so Google sees real, different content on every coin page.
