@@ -5080,6 +5080,7 @@ async function renderComms() {
     <h2 style="font-size:1.3rem;margin:22px 0 0">Telegram messages</h2>
     ${hasTg ? "" : `<p style="opacity:.72;margin:6px 0 0">Connect Telegram above to switch these on.</p>`}
     ${row("Daily summary", "A short market summary every day at the hour you choose.", sw(ds.data?.enabled, "data-ds-toggle", "Daily summary", !hasTg), !hasTg)}
+    ${ds.data?.enabled && hasTg ? `<div style="display:flex;align-items:center;gap:14px;padding:0 0 18px"><div style="flex:1"><div style="font-weight:700">Send at</div><div style="opacity:.72;line-height:1.45;margin-top:2px">Your time zone: ${esc(browserTz())} (found from your phone).</div></div><select class="ac-sel" data-ds-hour aria-label="Send at" style="min-width:120px">${Array.from({ length: 24 }, (_, h) => `<option value="${h}"${h === (ds.data.hour ?? 8) ? " selected" : ""}>${hourLabel(h)}</option>`).join("")}</select></div>` : ""}
     ${row("Bitcoin and Ethereum moves", "A message when either moves 5% or more in 24 hours.", sw(mp.data?.majors, 'data-mv="majors"', "Bitcoin and Ethereum moves", !hasTg), !hasTg)}
     ${row("My watchlist moves", "A message when a coin on your watchlist moves 10% or more in 24 hours.", sw(mp.data?.watchlist, 'data-mv="watchlist"', "Watchlist moves", !hasTg), !hasTg)}
     <p style="opacity:.72;margin:14px 0 0;font-size:.9rem">Price alerts you set on a coin are always sent to Telegram while it is connected.</p>
