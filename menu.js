@@ -16,6 +16,7 @@
     ['My account', '', '#account'],
     ["Developer's dashboard", '', 'api'],
     ['Login and security', '', '#security'],
+    ['Manage communications', '', '#communications'],
     ['Help us improve', '', 'contact']
   ]};
   var GROUPS = [
