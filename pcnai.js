@@ -173,7 +173,7 @@
             <a href="bitcoin-treasuries.html">Bitcoin treasuries</a>
             <a href="coins.html">All coins</a>
           </div>
-          <a href="index.html#portfolio">&#129302; Portfolio</a>
+          <a href="index.html#portfolio">&#128202; Portfolio</a>
         </nav>
         <div class="pcn-chat-body" id="pcnMsgs">
           <div class="pcn-promo" id="pcnPromo"><div class="pp-h"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v3M7 18v3M17 3v2M17 15v6"/><rect x="5" y="6" width="4" height="12" rx="1"/><rect x="15" y="5" width="4" height="10" rx="1"/></svg><div><b>Meet Agentic Charts</b><i>New</i><p>An AI analyst that lives in your charts.</p></div></div><a class="pp-b" href="/ai-agent-chart?s=BTC">Try It Now</a></div>
