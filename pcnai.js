@@ -162,18 +162,44 @@
           <a href="ai-alerts.html">&#128276; Alerts</a>
           <a href="news.html">&#128240; Top news</a>
           <a href="ai-charts.html">&#128200; AI charts</a>
-          <div class="dl-h">Explore</div>
+          <a href="index.html#portfolio">&#128202; Portfolio</a>
+          <div class="dl-h">Market</div>
           <div class="dl-sub">
-            <a href="chain-ranking.html">On-chain</a>
-            <a href="rsi-macd.html">Technical analysis</a>
             <a href="movers.html">Gainers &amp; losers</a>
-            <a href="funding-rates.html">Funding rates</a>
+            <a href="heatmap.html">Heatmap</a>
             <a href="fear-greed.html">Fear &amp; Greed</a>
             <a href="altcoin-season.html">Altcoin season</a>
-            <a href="bitcoin-treasuries.html">Bitcoin treasuries</a>
+            <a href="market-cycle.html">Market cycle</a>
+            <a href="stablecoins.html">Stablecoins</a>
+            <a href="exchanges.html">Exchanges</a>
             <a href="coins.html">All coins</a>
           </div>
-          <a href="index.html#portfolio">&#128202; Portfolio</a>
+          <div class="dl-h">Analysis</div>
+          <div class="dl-sub">
+            <a href="rsi-macd.html">Technical analysis</a>
+            <a href="funding-rates.html">Funding rates</a>
+            <a href="chain-ranking.html">On-chain</a>
+            <a href="bitcoin-treasuries.html">Bitcoin treasuries</a>
+            <a href="news-mentions.html">Most mentioned in news</a>
+            <a href="coin-risk.html">Coin risk</a>
+            <a href="compare.html">Compare coins</a>
+          </div>
+          <div class="dl-h">Tools</div>
+          <div class="dl-sub">
+            <a href="p2p.html">P2P rates (Naira)</a>
+            <a href="converter.html">Converter</a>
+            <a href="profit-calculator.html">Profit calculator</a>
+            <a href="gas.html">Gas fees</a>
+            <a href="capcheck.html">Cap check</a>
+          </div>
+          <div class="dl-h">Learn</div>
+          <div class="dl-sub">
+            <a href="learn-scams.html">Avoid scams</a>
+            <a href="learn-candlesticks.html">Candlesticks</a>
+            <a href="learn-stablecoins.html">Stablecoins explained</a>
+            <a href="glossary.html">Glossary</a>
+            <a href="faq.html">FAQ</a>
+          </div>
         </nav>
         <div class="pcn-chat-body" id="pcnMsgs">
           <div class="pcn-promo" id="pcnPromo"><div class="pp-h"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v3M7 18v3M17 3v2M17 15v6"/><rect x="5" y="6" width="4" height="12" rx="1"/><rect x="15" y="5" width="4" height="10" rx="1"/></svg><div><b>Meet Agentic Charts</b><i>New</i><p>An AI analyst that lives in your charts.</p></div></div><a class="pp-b" href="/ai-agent-chart?s=BTC">Try It Now</a></div>
