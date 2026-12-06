@@ -5069,6 +5069,8 @@ async function renderComms() {
     sb.from("move_prefs").select("majors,watchlist").maybeSingle(),
   ]);
   const hasTg = !!tg.data;
+  const dsOn = !!ds.data?.enabled && hasTg;
+  const dsHour = ds.data?.hour ?? 8;
   const sw = (on, attr, label, off) => `<button type="button" class="ac-sw${on ? " on" : ""}" role="switch" aria-checked="${!!on}" aria-label="${label}" ${off ? "disabled" : attr}><i></i></button>`;
   const row = (title, desc, sw2, dim) => `<div style="display:flex;align-items:center;gap:14px;padding:18px 0;${dim ? "opacity:.45" : ""}"><div style="flex:1"><div style="font-weight:700;font-size:1.02rem">${title}</div><div style="opacity:.72;line-height:1.45;margin-top:2px">${desc}</div></div>${sw2}</div>`;
   const line = "border-top:1px solid rgba(127,127,127,.22)";
@@ -5079,10 +5081,9 @@ async function renderComms() {
     <div style="${line}"></div>
     <h2 style="font-size:1.3rem;margin:22px 0 0">Telegram messages</h2>
     ${hasTg ? "" : `<p style="opacity:.72;margin:6px 0 0">Connect Telegram above to switch these on.</p>`}
-    ${row("Daily summary", "A short market summary every day at the hour you choose.", sw(ds.data?.enabled, "data-ds-toggle", "Daily summary", !hasTg), !hasTg)}
-    ${ds.data?.enabled && hasTg ? `<div style="display:flex;align-items:center;gap:14px;padding:0 0 18px"><div style="flex:1"><div style="font-weight:700">Send at</div><div style="opacity:.72;line-height:1.45;margin-top:2px">Your time zone: ${esc(browserTz())} (found from your phone).</div></div><select class="ac-sel" data-ds-hour aria-label="Send at" style="min-width:120px">${Array.from({ length: 24 }, (_, h) => `<option value="${h}"${h === (ds.data.hour ?? 8) ? " selected" : ""}>${hourLabel(h)}</option>`).join("")}</select></div>` : ""}
-    ${row("Bitcoin and Ethereum moves", "A message when either moves 5% or more in 24 hours.", sw(mp.data?.majors, 'data-mv="majors"', "Bitcoin and Ethereum moves", !hasTg), !hasTg)}
-    ${row("My watchlist moves", "A message when a coin on your watchlist moves 10% or more in 24 hours.", sw(mp.data?.watchlist, 'data-mv="watchlist"', "Watchlist moves", !hasTg), !hasTg)}
+    ${row("Daily summary", dsOn ? `Every day at <b>${hourLabel(dsHour)}</b> · <a href="#" data-cm-change style="font-weight:700">Change time</a>` : "A short market summary every day at the time you pick.", sw(dsOn, "data-cm-ds", "Daily summary", !hasTg), !hasTg || !dsOn)}
+    ${row("Bitcoin and Ethereum moves", "A message when either moves 5% or more in 24 hours.", sw(mp.data?.majors, 'data-mv="majors"', "Bitcoin and Ethereum moves", !hasTg), !hasTg || !mp.data?.majors)}
+    ${row("My watchlist moves", "A message when a coin on your watchlist moves 10% or more in 24 hours.", sw(mp.data?.watchlist, 'data-mv="watchlist"', "Watchlist moves", !hasTg), !hasTg || !mp.data?.watchlist)}
     <p style="opacity:.72;margin:14px 0 0;font-size:.9rem">Price alerts you set on a coin are always sent to Telegram while it is connected.</p>
     </section>${footer()}`;
 }
@@ -5135,6 +5136,43 @@ function renderInvite() {
     else if (++n > 40) clearInterval(t);
   }, 150);
 }
+
+function summaryTimeSheet(cur) {
+  const sug = [[6, "Morning, before work"], [8, "Start of the day"], [12, "Midday"], [18, "After work"], [21, "Evening"]];
+  openSheet(`<div class="sheet-head"><span></span><div><h2 id="sheetTitle">When should we send it?</h2></div><button class="x" type="button" data-close aria-label="Close">×</button></div>
+    <p class="hint" style="margin-top:0">Pick a time. Your time zone is ${esc(browserTz())}, found from your phone.</p>
+    <div id="dsPick" style="display:grid;gap:8px;margin:6px 0 14px">${sug.map(([h, t]) => `<button type="button" data-h="${h}" style="display:flex;justify-content:space-between;align-items:center;font:inherit;font-weight:700;padding:13px 14px;border-radius:14px;background:#fff;color:#10201a;border:2px solid ${h === cur ? "#12a150" : "#cfd8e3"};border-bottom-width:4px;cursor:pointer"><span>${hourLabel(h)}</span><span style="font-weight:500;opacity:.7;font-size:.85rem">${t}</span></button>`).join("")}</div>
+    <label class="field"><span>Or choose another time</span><select id="dsOther" class="ac-sel" style="width:100%">${Array.from({ length: 24 }, (_, h) => `<option value="${h}"${h === (cur ?? 8) ? " selected" : ""}>${hourLabel(h)}</option>`).join("")}</select></label>
+    <button class="btn" type="button" id="dsOk">Turn on at <span id="dsOkT">${hourLabel(cur ?? 8)}</span></button>`);
+  let pick = cur ?? 8;
+  const mark = () => {
+    document.querySelectorAll("#dsPick [data-h]").forEach((b) => (b.style.borderColor = +b.dataset.h === pick ? "#12a150" : "#cfd8e3"));
+    $("#dsOkT").textContent = hourLabel(pick);
+    $("#dsOther").value = String(pick);
+  };
+  document.querySelectorAll("#dsPick [data-h]").forEach((b) => (b.onclick = () => { pick = +b.dataset.h; mark(); }));
+  $("#dsOther").onchange = (e) => { pick = +e.target.value; mark(); };
+  $("#dsOk").onclick = async () => {
+    const err = await saveSummary({ enabled: true, hour: pick });
+    closeSheet();
+    toast(err ? "Could not save. Try again." : "Daily summary on at " + hourLabel(pick));
+    route();
+  };
+}
+
+document.addEventListener("click", (e) => {
+  const c = e.target.closest("[data-cm-ds],[data-cm-change]");
+  if (!c || !state.user) return;
+  e.preventDefault();
+  (async () => {
+    const { data: row } = await sb.from("daily_summary").select("enabled,hour").maybeSingle();
+    if (c.hasAttribute("data-cm-ds") && row?.enabled) {
+      const err = await saveSummary({ enabled: false });
+      toast(err ? "Could not save. Try again." : "Daily summary off");
+      route();
+    } else summaryTimeSheet(row?.enabled ? row.hour : null);
+  })();
+});
 
 function renderAcctPush(el) {
   if (el) el.innerHTML = "";
