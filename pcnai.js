@@ -176,7 +176,7 @@
           </div>
           <div class="dl-h">Analysis</div>
           <div class="dl-sub">
-            <a href="rsi-macd.html">Technical analysis</a>
+            <a href="technical-analysis.html">Technical analysis</a>
             <a href="funding-rates.html">Funding rates</a>
             <a href="chain-ranking.html">On-chain</a>
             <a href="bitcoin-treasuries.html">Bitcoin treasuries</a>
