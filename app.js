@@ -5056,53 +5056,34 @@ function renderSecurity() {
   $("#delAcct").onclick = deleteAccountSheet;
 }
 
-function renderComms() {
+async function renderComms() {
   if (!state.user) {
     view.innerHTML = gate("Sign in with Google to manage how PriceCheck NG contacts you.");
     return;
   }
   acctCss();
-  view.innerHTML = `<section class="page acct"><h1>Manage communications</h1><p class="acct-sub"><a href="#account">&larr; Account</a><br>Choose how you want to hear from us. We only contact you about the alerts you set. We do not send marketing emails.</p>
-    <div id="pushCard" data-full="1"></div>
-    <div id="tgCard"></div></section>${footer()}`;
-  renderPushCard($("#pushCard"));
-  telegramCardHtml().then((h) => {
-    if ($("#tgCard")) $("#tgCard").innerHTML = h;
-  });
-}
-
-function renderFeedback() {
-  if (!state.user) {
-    view.innerHTML = gate("Sign in with Google to send us your feedback. It keeps spam out and lets us thank you.");
-    return;
-  }
-  acctCss();
-  let score = null;
-  view.innerHTML = `<section class="page acct"><h1>Help us improve</h1><p class="acct-sub"><a href="#account">&larr; Account</a><br>Your honest opinion, good and bad. It takes one minute.</p>
-    <div class="ac-card"><h3>How likely are you to recommend PriceCheck NG to a friend or colleague?</h3>
-      <div id="fbScore" style="display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px">${Array.from({ length: 11 }, (_, i) => `<button type="button" class="btn ghost" data-s="${i}" style="width:auto;min-width:40px;padding:8px 10px">${i}</button>`).join("")}</div>
-      <div style="display:flex;justify-content:space-between;font-size:.8rem;opacity:.7"><span>Not at all likely</span><span>Extremely likely</span></div></div>
-    <div class="ac-card"><h3>What should we improve or add?</h3>
-      <textarea id="fbMsg" rows="5" maxlength="1000" placeholder="Tell us what you like, what annoys you, what is missing" style="width:100%;margin-top:8px;padding:10px;border-radius:12px;border:1px solid rgba(127,127,127,.3);font:inherit;background:transparent;color:inherit"></textarea></div>
-    <p class="err" id="fbErr" hidden></p>
-    <button class="btn" type="button" id="fbSend">Send feedback</button></section>${footer()}`;
-  document.querySelectorAll("#fbScore [data-s]").forEach((b) => {
-    b.onclick = () => {
-      score = +b.dataset.s;
-      document.querySelectorAll("#fbScore [data-s]").forEach((x) => x.classList.toggle("ghost", x !== b));
-    };
-  });
-  $("#fbSend").onclick = async () => {
-    const err = $("#fbErr");
-    err.hidden = true;
-    if (score === null) { err.textContent = "Please pick a number from 0 to 10."; err.hidden = false; return; }
-    const btn = $("#fbSend");
-    btn.disabled = true;
-    const { data, error } = await sb.rpc("submit_feedback", { p_score: score, p_msg: $("#fbMsg").value });
-    btn.disabled = false;
-    if (error || (data !== "ok" && data !== "too_soon")) { err.textContent = "Could not send. Please try again."; err.hidden = false; return; }
-    view.innerHTML = `<section class="page acct"><h1>Thank you</h1><p class="acct-sub">${data === "too_soon" ? "You already sent feedback today. Please come back tomorrow." : "Your feedback was received. We read every message."}</p><a class="btn" href="#market">Back to the market</a></section>${footer()}`;
-  };
+  const uid = state.user.id;
+  const [tg, ds, mp] = await Promise.all([
+    sb.from("telegram_links").select("chat_id").eq("user_id", uid).limit(1).maybeSingle(),
+    sb.from("daily_summary").select("enabled,hour").maybeSingle(),
+    sb.from("move_prefs").select("majors,watchlist").maybeSingle(),
+  ]);
+  const hasTg = !!tg.data;
+  const sw = (on, attr, label, off) => `<button type="button" class="ac-sw${on ? " on" : ""}" role="switch" aria-checked="${!!on}" aria-label="${label}" ${off ? "disabled" : attr}><i></i></button>`;
+  const row = (title, desc, sw2, dim) => `<div style="display:flex;align-items:center;gap:14px;padding:18px 0;${dim ? "opacity:.45" : ""}"><div style="flex:1"><div style="font-weight:700;font-size:1.02rem">${title}</div><div style="opacity:.72;line-height:1.45;margin-top:2px">${desc}</div></div>${sw2}</div>`;
+  const line = "border-top:1px solid rgba(127,127,127,.22)";
+  view.innerHTML = `<section class="page"><h1 style="margin-bottom:6px">Manage communications</h1>
+    <p style="opacity:.72;margin:0 0 6px"><a href="#account">&larr; Account</a></p>
+    <p style="opacity:.72;line-height:1.5">Choose the messages you want from us. We only message you about what you switch on here, and we send no marketing emails.</p>
+    ${row("Telegram alerts", hasTg ? "Your alerts and messages arrive in Telegram. Switch off to disconnect." : "Switch on to connect Telegram. All the messages below are sent there.", hasTg ? sw(true, "data-tg-disconnect", "Telegram alerts") : sw(false, "data-tg-connect", "Telegram alerts"))}
+    <div style="${line}"></div>
+    <h2 style="font-size:1.3rem;margin:22px 0 0">Telegram messages</h2>
+    ${hasTg ? "" : `<p style="opacity:.72;margin:6px 0 0">Connect Telegram above to switch these on.</p>`}
+    ${row("Daily summary", "A short market summary every day at the hour you choose.", sw(ds.data?.enabled, "data-ds-toggle", "Daily summary", !hasTg), !hasTg)}
+    ${row("Bitcoin and Ethereum moves", "A message when either moves 5% or more in 24 hours.", sw(mp.data?.majors, 'data-mv="majors"', "Bitcoin and Ethereum moves", !hasTg), !hasTg)}
+    ${row("My watchlist moves", "A message when a coin on your watchlist moves 10% or more in 24 hours.", sw(mp.data?.watchlist, 'data-mv="watchlist"', "Watchlist moves", !hasTg), !hasTg)}
+    <p style="opacity:.72;margin:14px 0 0;font-size:.9rem">Price alerts you set on a coin are always sent to Telegram while it is connected.</p>
+    </section>${footer()}`;
 }
 
 function renderAcctPush(el) {
