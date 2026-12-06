@@ -124,9 +124,12 @@ $("ktb").onclick = async () => {
   if (/[^\x20-\x7e]/.test(k)) { o.textContent = "That is only the hidden preview of your key, not the full key. The full key is shown once, when you make it. Tap Make a new key, copy the new key straight away, then paste it here."; return; }
   o.textContent = "Testing...";
   try {
-    const r = await fetch("https://inufnxvilubbsrcusakt.supabase.co/functions/v1/api/prices?symbols=btc&currency=ngn", { headers: { "x-api-key": k } });
+    const q = "prices?symbols=btc&currency=ngn", h = { headers: { "x-api-key": k } };
+    let r, via = "api.pricecheckng.com.ng";
+    try { r = await fetch("https://api.pricecheckng.com.ng/" + q, h); if (r.status === 404 || r.status >= 500) throw 0; }
+    catch (e) { via = "direct"; r = await fetch("https://inufnxvilubbsrcusakt.supabase.co/functions/v1/api/" + q, h); }
     const t = await r.text();
-    o.textContent = (r.ok ? "Working. Status " : "Problem. Status ") + r.status + "\n" + t.slice(0, 600);
+    o.textContent = (r.ok ? "Working. Status " : "Problem. Status ") + r.status + " (via " + via + ")\n" + t.slice(0, 600);
     if (r.ok) run("get");
   } catch (e) { o.textContent = "Could not reach the API. Please try again."; }
 };
