@@ -291,7 +291,7 @@ const gate = (text) =>
   `<section class="page"><h1>Sign in</h1><div class="card"><p>${esc(text)}</p><button class="btn" data-auth>Continue with Google</button></div></section>`;
 
 /* ---------- router ---------- */
-const routes = { market: renderMarket, alerts: renderAlerts, account: renderAccount, portfolio: renderPortfolio, admin: renderAdmin };
+const routes = { market: renderMarket, alerts: renderAlerts, account: renderAccount, security: renderSecurity, portfolio: renderPortfolio, admin: renderAdmin };
 function route() {
   Live.clearPage();
   setTimeout(() => Live.scan(), 60);
@@ -4994,6 +4994,43 @@ function renderAccount() {
       $("#adminSlot").innerHTML = `<a class="ac-quiet" href="#admin">Admin dashboard</a>`;
     } else {
       $("#delSlot").innerHTML = `<button class="ac-del" type="button" id="delAcct">Delete my account</button>`;
+      $("#delAcct").onclick = deleteAccountSheet;
+    }
+  });
+  adminCheck(true);
+}
+
+function renderSecurity() {
+  if (!state.user) {
+    view.innerHTML = gate("Sign in with Google to see your login and security settings.");
+    return;
+  }
+  acctCss();
+  const u = state.user;
+  const when = (t) => (t ? new Date(t).toLocaleString([], { dateStyle: "medium", timeStyle: "short" }) : "Not available");
+  const prov = ((u.app_metadata && u.app_metadata.provider) || "google").replace(/^./, (c) => c.toUpperCase());
+  view.innerHTML = `<section class="page acct"><h1>Login and security</h1><p class="acct-sub"><a href="#account">&larr; Account</a></p>
+    <div class="ac-card"><h3>Email</h3><p>${esc(u.email || "")}</p></div>
+    <div class="ac-card"><h3>Sign-in</h3><p>You sign in with <b>${esc(prov)}</b>. We never see or store a password.</p>
+      <p>Last sign-in: <b>${esc(when(u.last_sign_in_at))}</b><br>Account created: <b>${esc(when(u.created_at))}</b></p></div>
+    <div class="ac-card"><h3>Sessions</h3><p>Sign out of every other browser and phone where you are signed in. This device stays signed in.</p>
+      <button class="btn ghost" type="button" id="soOthers">Sign out other devices</button></div>
+    <div id="delSlot"></div></section>${footer()}`;
+  $("#soOthers").onclick = async (e) => {
+    const b = e.currentTarget;
+    b.disabled = true;
+    const { error } = await sb.auth.signOut({ scope: "others" });
+    b.disabled = false;
+    toast(error ? "Could not sign out other devices. Please try again." : "Signed out of all other devices");
+  };
+  const adminCheck = (again) => sb.rpc("is_admin").then(({ data, error }) => {
+    if (!$("#delSlot")) return;
+    if (error || data === null || data === undefined) {
+      if (again) setTimeout(() => adminCheck(false), 1500);
+      return;
+    }
+    if (data !== true) {
+      $("#delSlot").innerHTML = `<div class="ac-card"><h3>Delete account</h3><p>This account will no longer be available, and all your saved data will be permanently deleted.</p><button class="ac-del" type="button" id="delAcct">Delete my account</button></div>`;
       $("#delAcct").onclick = deleteAccountSheet;
     }
   });
