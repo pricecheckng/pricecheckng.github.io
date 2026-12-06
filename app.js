@@ -291,7 +291,7 @@ const gate = (text) =>
   `<section class="page"><h1>Sign in</h1><div class="card"><p>${esc(text)}</p><button class="btn" data-auth>Continue with Google</button></div></section>`;
 
 /* ---------- router ---------- */
-const routes = { market: renderMarket, alerts: renderAlerts, account: renderAccount, security: renderSecurity, portfolio: renderPortfolio, admin: renderAdmin };
+const routes = { market: renderMarket, alerts: renderAlerts, account: renderAccount, security: renderSecurity, communications: renderComms, portfolio: renderPortfolio, admin: renderAdmin };
 function route() {
   Live.clearPage();
   setTimeout(() => Live.scan(), 60);
@@ -5035,6 +5035,21 @@ function renderSecurity() {
     }
   });
   adminCheck(true);
+}
+
+function renderComms() {
+  if (!state.user) {
+    view.innerHTML = gate("Sign in with Google to manage how PriceCheck NG contacts you.");
+    return;
+  }
+  acctCss();
+  view.innerHTML = `<section class="page acct"><h1>Manage communications</h1><p class="acct-sub"><a href="#account">&larr; Account</a><br>Choose how you want to hear from us. We only contact you about the alerts you set. We do not send marketing emails.</p>
+    <div id="pushCard" data-full="1"></div>
+    <div id="tgCard"></div></section>${footer()}`;
+  renderPushCard($("#pushCard"));
+  telegramCardHtml().then((h) => {
+    if ($("#tgCard")) $("#tgCard").innerHTML = h;
+  });
 }
 
 function renderAcctPush(el) {
