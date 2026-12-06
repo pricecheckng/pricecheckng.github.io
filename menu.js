@@ -17,7 +17,7 @@
     ["Developer's dashboard", '', 'api'],
     ['Login and security', '', '#security'],
     ['Manage communications', '', '#communications'],
-    ['Help us improve', '', 'contact']
+    ['Help us improve', '', '#feedback']
   ]};
   var GROUPS = [
     { t: 'Market', rows: [
