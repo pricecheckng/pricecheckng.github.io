@@ -13,7 +13,6 @@
     ['Notifications', '', '#alerts']
   ];
   var ACCT = { t: 'Account', id: 'mAcct', rows: [
-    ['My account', '', '#account'],
     ["Developer's dashboard", '', 'api'],
     ['Login and security', '', '#security'],
     ['Manage communications', '', '#communications'],
