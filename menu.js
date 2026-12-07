@@ -160,7 +160,7 @@
       return;
     }
     var iv = e.target.closest && e.target.closest('a.m-r[href="#invite"]');
-    if (iv) { e.preventDefault(); close(); setTimeout(function () { if (window.pcnInvite) window.pcnInvite(); }, 60); return; }
+    if (iv) { e.preventDefault(); if (window.pcnInvite) window.pcnInvite(); return; }   /* the card opens on top; the menu stays underneath */
     var aa = e.target.closest && e.target.closest('a.m-r[href="#pcnai-alerts"]');
     if (aa) {
       e.preventDefault(); close();
