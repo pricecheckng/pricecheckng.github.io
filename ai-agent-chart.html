@@ -206,6 +206,7 @@
   .ag-note { font-size:11px; color:var(--mut); margin-top:6px; }
   .ag-chips { display:flex; flex-wrap:wrap; gap:8px; padding:6px 0 10px; } .ag-chips button { background:#16241d; border:1px solid var(--line); color:var(--txt); border-radius:16px; font:inherit; font-size:13px; padding:8px 12px; cursor:pointer; }
   .ag-row.sk button { background:transparent!important; border:1.5px solid var(--acc)!important; border-bottom-width:4px!important; border-radius:14px!important; font-weight:700; color:var(--txt); } .ag-row.sk button:active { border-bottom-width:1.5px!important; transform:translateY(2.5px); }
+  .feb { background:transparent; color:var(--txt); border:1.5px solid var(--acc); border-bottom-width:4px; border-radius:12px; padding:6px 12px; margin:4px 3px; font:inherit; font-weight:700; cursor:pointer; }
   .ag-grp { font-size:12px; color:var(--mut); margin:10px 0 6px; font-weight:700; }
   .ag-row { display:flex; gap:8px; overflow-x:auto; padding-bottom:4px; -webkit-overflow-scrolling:touch; scrollbar-width:none; } .ag-row::-webkit-scrollbar { display:none; }
   .ag-row button { flex:none; white-space:nowrap; background:#16241d; border:1px solid var(--line); color:var(--txt); border-radius:18px; font:inherit; font-size:13px; padding:9px 14px; cursor:pointer; }
@@ -1040,6 +1041,22 @@ function renderTypes() {
 $('typeBtn').onclick = () => { renderTypes(); $('typeBg').style.display = 'flex'; };
 $('typeX').onclick = () => { $('typeBg').style.display = 'none'; };
 $('typeBg').onclick = e => { if (e.target.id === 'typeBg') $('typeBg').style.display = 'none'; };
+/* no pair on this exchange: look for the coin on the other exchanges and show where it trades */
+let feTok = 0;
+function findElsewhere(q, box) {
+  const tok = ++feTok;
+  box.insertAdjacentHTML('beforeend', '<div class="empty" id="feMsg" style="padding-top:4px">Checking the other exchanges…</div>');
+  const ks = Object.keys(EXN).filter(k => k !== exch && k !== 'binance' && window.PCNEX && window.PCNEX[k] && window.PCNEX[k].list);
+  const jobs = ks.map(k => Promise.resolve().then(() => window.PCNEX[k].list()).then(st => (st && st.has && st.has(q) ? k : null)).catch(() => null));
+  if (exch !== 'binance') jobs.push(fetch('https://data-api.binance.vision/api/v3/ticker/price?symbol=' + encodeURIComponent(q) + 'USDT').then(r => (r.ok ? 'binance' : null)).catch(() => null));
+  Promise.all(jobs).then(r => {
+    const m = $('feMsg'); if (!m || tok !== feTok || $('shQ').value.trim().toUpperCase() !== q) return;
+    const f = r.filter(Boolean);
+    m.innerHTML = f.length ? 'Found on: ' + f.map(k => '<button type="button" class="feb" data-fe="' + k + '">' + EXN[k] + '</button>').join(' ') + '<br><small>Tap one to switch to it.</small>' : 'Not found on the other exchanges either.';
+  });
+}
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-fe]'); if (b) setEx(b.dataset.fe, true); });
+
 function renderList() {
   const q = $('shQ').value.trim().toUpperCase(), box = $('plist');
   const tkOf = p => tfKind(p.base || p.s);
@@ -1047,6 +1064,7 @@ function renderList() {
   $('pcount').textContent = pairs ? a.length + ' pairs' : '';
   a = [...a.filter(p => favs.includes(p.s)), ...a.filter(p => !favs.includes(p.s))].slice(0, 300);
   box.innerHTML = a.length ? '' : '<div class="empty">No pair found on ' + EXN[exch] + '.</div>';
+  if (!a.length && q.length >= 2 && ptab === 'crypto' && pairs) findElsewhere(q, box);
   a.forEach(p => {
     const r = document.createElement('div'); r.className = 'row';
     r.innerHTML = `<span class="st${favs.includes(p.s) ? ' on' : ''}">${favs.includes(p.s) ? '&#9733;' : '&#9734;'}</span><span class="ico"></span><span class="nm">${p.t === 'spot' ? p.s + '/' + SQ() : String(p.label || p.s).replace(/</g, '') + (p.t === 'perp' ? ' Perp' : '')}<small>${String(p.name).replace(/</g, '')}</small></span><span class="tp">${MTL[p.t]}</span>`;
