@@ -1,0 +1,33 @@
+name: check-coin-logos
+on: workflow_dispatch
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Test every coin logo
+        run: |
+          pip install requests >/dev/null
+          python3 - <<'PY'
+          import requests, json
+          from concurrent.futures import ThreadPoolExecutor
+          K='sb_publishable_Ie4cYhH6WAuWzjG4Vb1qrA_O78ovUqJ'
+          B='https://lbkpdepqymfjgmoouafv.supabase.co/rest/v1/coins'
+          H={'apikey':K,'Authorization':'Bearer '+K}
+          rows=[]
+          for off in range(0,9000,1000):
+              r=requests.get(B+'?select=id,symbol,market_cap_rank,image_url&order=market_cap_rank.asc.nullslast&offset=%d&limit=1000'%off,headers=H,timeout=60).json()
+              if not isinstance(r,list) or not r: break
+              rows+=r
+          print('coins',len(rows))
+          def chk(x):
+              u=x.get('image_url') or ''
+              try:
+                  r=requests.head(u,timeout=20,allow_redirects=True)
+                  return x, r.status_code, int(r.headers.get('content-length') or 0)
+              except Exception as e: return x, 0, 0
+          with ThreadPoolExecutor(24) as ex: res=list(ex.map(chk,rows))
+          bad=[(x['market_cap_rank'],x['id'],x['symbol'],s,l) for x,s,l in res if s!=200 or l<200]
+          print('BAD',len(bad))
+          for b in bad[:80]: print('BADROW',b)
+          json.dump([{'id':b[1],'sym':b[2],'rank':b[0],'status':b[3]} for b in bad],open('bad.json','w'))
+          PY
