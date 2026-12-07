@@ -5431,7 +5431,7 @@ function track(kind, key) {
   track(seen ? "return_visitor" : "new_visitor");
 })();
 import "./tools-card.js";
-import "./invite.js";
+import "./invite.js?v=437";
 
 /* ---------- Organization info for search engines (founder, year, country) ---------- */
 try {
