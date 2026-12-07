@@ -545,6 +545,15 @@ const chart = new window.PCNChart($('cMain'), $('cRsi'), { subEl: $('subWrap'), 
   else if (lastPx) { $('px').closest('.info').classList.remove('hvm'); $('px').classList.remove('hv'); $('px').style.color = ''; $('px').textContent = lastPx; } },
   onText: (i, ty, opt) => window.__pcnText(i, ty, opt), onSel: (i, d) => { try { window.__ntSel && window.__ntSel(i, d); } catch (_) {} }, onHist: () => { try { paintHist(); } catch (_) {} }, onView: (atL, ch, zm) => { $('jumpBtn').classList.toggle('on', !atL || !!ch); $('zoBtn').style.display = zm ? '' : 'none'; }, onTool: t => { if (eyeOff && t !== 'cursor' && t !== 'ruler') setEye(false); paintTool(t); }, onStage: () => { const h = $('dhint'); h.textContent = 'Now touch where point ' + (chart.stage() + 1) + ' goes, then lift'; h.classList.add('on'); }, onDraw: a => { try { const m = JSON.parse(localStorage.getItem(DK) || '{}'); if (a.length) m[symbol] = a; else delete m[symbol]; localStorage.setItem(DK, JSON.stringify(m)); } catch (_) {} paintTool(); } });
 
+// legend badge for the comparison line: "● Bybit  -0.12 pts"
+(function () { const so = chart.setOverlay; if (!so) return;
+  chart.setOverlay = function (o) { const r = so.apply(chart, arguments); try {
+    const leg = document.querySelector('#vChart .leg'); if (!leg) return r; leg.querySelectorAll('.ovl').forEach(x => x.remove());
+    if (o && o.cs && o.cs.length && chart.hasOverlay && chart.hasOverlay()) { let g = ''; const st = chart.ovStats && chart.ovStats();
+      if (st) { const d = st.b - st.a; g = ' <b style="color:var(--mut);font-weight:600">' + (d > 0 ? '+' : d < 0 ? '\u2212' : '') + Math.abs(d).toFixed(2) + ' pts</b>'; }
+      leg.insertAdjacentHTML('beforeend', '<span class="ovl"><i style="background:' + (o.col || '#a21caf') + '"></i>' + String(o.name || 'Compare').replace(/</g, '') + g + '</span>'); }
+  } catch (_) {} return r; };
+})();
 // ---------- drawing tools ----------
 const DK = 'pcn_chart_draw';
 const LN = {"trend": "Trend Line", "ray": "Ray", "info": "Info Line", "extended": "Extended Line", "angle": "Trend Angle", "hline": "Horizontal Line", "hray": "Horizontal Ray", "vline": "Vertical Line", "cross": "Cross Line", "pchan": "Parallel Channel", "regr": "Regression Trend", "flat": "Flat Top/Bottom", "djoint": "Disjoint Channel", "pitch": "Pitchfork", "schiff": "Schiff Pitchfork", "mschiff": "Modified Schiff Pitchfork", "inpitch": "Inside Pitchfork"};
