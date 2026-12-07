@@ -1,0 +1,74 @@
+name: probe-logos
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Look for Elysium, RISE and Strato logos
+        run: |
+          pip install pillow requests >/dev/null
+          python3 - <<'PY'
+          import requests, io, os, re, json
+          from PIL import Image
+          want = {'elysium':['elysium'], 'rise':['rise','rise chain','rise-chain'], 'strato-chain':['strato','stratovm','strato chain']}
+          H={'User-Agent':'Mozilla/5.0'}
+          def save(slug,data,src):
+              try:
+                  im=Image.open(io.BytesIO(data)).convert('RGBA').resize((64,64),Image.LANCZOS); im.save(f'net/c/{slug}.png',optimize=True); print('SAVED',slug,'from',src); return True
+              except Exception as e: print('bad image',slug,src,e); return False
+          done=set()
+          # 1) other DefiLlama names
+          for slug,names in want.items():
+              for n in names+[slug]:
+                  k=re.sub(r'[ ]','-',n)
+                  for u in (f'https://icons.llama.fi/{k}.png',f'https://icons.llama.fi/chains/rsz_{k}.jpg',f'https://icons.llama.fi/{k}.jpg',f'https://icons.llama.fi/chains/rsz_{k}.png'):
+                      try:
+                          r=requests.get(u,headers=H,timeout=20); print(r.status_code,u)
+                          if r.status_code==200 and len(r.content)>300 and slug not in done and save(slug,r.content,u): done.add(slug)
+                      except Exception as e: print('err',u)
+          # 2) CoinGecko asset platforms + search
+          try:
+              ap=requests.get('https://api.coingecko.com/api/v3/asset_platforms',headers=H,timeout=30).json()
+              for x in ap if isinstance(ap,list) else []:
+                  nm=(x.get('name') or '').lower()+' '+(x.get('id') or '')
+                  for slug,names in want.items():
+                      if slug in done: continue
+                      if any(n in nm for n in names):
+                          print('CG platform',x.get('id'),x.get('name'),(x.get('image') or {}).get('large'))
+                          u=(x.get('image') or {}).get('large') or (x.get('image') or {}).get('small')
+                          if u:
+                              r=requests.get(u,headers=H,timeout=20)
+                              if r.status_code==200 and save(slug,r.content,u): done.add(slug)
+          except Exception as e: print('cg fail',e)
+          # 3) ethereum-lists/chains registry (chain names + icons)
+          try:
+              tree=requests.get('https://api.github.com/repos/ethereum-lists/chains/git/trees/master?recursive=1',headers=H,timeout=60).json()['tree']
+              files=[t['path'] for t in tree if t['path'].startswith('_data/chains/')]
+              for f in files:
+                  b=f.lower()
+                  for slug,names in want.items():
+                      if slug in done: continue
+                      if any(re.sub(' ','',n) in b for n in names):
+                          j=requests.get('https://raw.githubusercontent.com/ethereum-lists/chains/master/'+f,timeout=20).json()
+                          print('REG',f,j.get('name'),j.get('icon'))
+                          ic=j.get('icon')
+                          if ic:
+                              ij=requests.get(f'https://raw.githubusercontent.com/ethereum-lists/chains/master/_data/icons/{ic}.json',timeout=20)
+                              if ij.status_code==200:
+                                  for e in ij.json():
+                                      u=e.get('url','')
+                                      if u.startswith('ipfs://'): u='https://ipfs.io/ipfs/'+u[7:]
+                                      try:
+                                          r=requests.get(u,timeout=25)
+                                          if r.status_code==200 and e.get('format')!='svg' and save(slug,r.content,u): done.add(slug); break
+                                      except Exception: pass
+          except Exception as e: print('reg fail',e)
+          print('DONE',sorted(done))
+          PY
+      - name: Commit
+        run: |
+          git config user.name "github-actions"; git config user.email "actions@github.com"
+          git add net/c; git diff --cached --quiet && echo nothing || (git commit -m "Chain logos: Elysium/RISE/Strato found" && git pull -q --rebase && git push)
