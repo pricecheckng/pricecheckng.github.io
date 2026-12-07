@@ -42,7 +42,7 @@ jobs:
           python3 - <<'PY'
           import requests, io, os
           from PIL import Image
-          K='sb_publishable_SALMPOgCqaPZ4MxzUjt8vg_9yknVQFY'
+          K='sb_publishable_Ie4cYhH6WAuWzjG4Vb1qrA_O78ovUqJ'
           M={'aleo':'aleo','citrea':'citrea','gate-layer':'gatechain-token','kub':'bitkub-coin','movement':'movement','pharos':'pharos-network','zig-chain':'zignaly'}
           r=requests.get('https://lbkpdepqymfjgmoouafv.supabase.co/rest/v1/coins?select=id,image_url&id=in.('+','.join(M.values())+')',headers={'apikey':K,'Authorization':'Bearer '+K},timeout=60).json()
           urls={x['id']:x['image_url'] for x in r}
