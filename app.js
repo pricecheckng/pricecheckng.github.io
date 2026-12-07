@@ -4124,12 +4124,12 @@ async function renderAdmin() {
     return;
   }
   acctCss();
-  view.innerHTML = `<section class="page" id="admPage"><h1>Admin</h1><div class="adm-tabs" id="admTabs"><button data-at="over">Overview</button><button data-at="hist">History data</button><button data-at="users">Users</button><button data-at="msg">Messages</button></div>
-    <div class="adm-p" data-ap="over"><div id="admUsage"></div></div><div class="adm-p" data-ap="hist"><div id="admTurso"></div></div><div class="adm-p" data-ap="users"><div id="adm">${skeleton(3)}</div></div><div class="adm-p" data-ap="msg"><div id="admBroadcast"></div><div id="admFeedback"></div></div></section>`;
+  view.innerHTML = `<section class="page" id="admPage"><h1>Admin</h1><div class="adm-ts"><div class="adm-tsc" id="admTabs" role="tablist"><button data-at="over">Analytics</button><button data-at="users">Accounts</button><button data-at="hist">History</button></div></div>
+    <div class="adm-p" data-ap="over"><div id="admUsage"></div><div id="admFeedback"></div></div><div class="adm-p" data-ap="users"><div id="adm">${skeleton(3)}</div><div id="admBroadcast"></div></div><div class="adm-p" data-ap="hist"><div id="admTurso"></div></div></section>`;
   const showTab = (t) => { try { sessionStorage.setItem("admTab", t); } catch (e) {} document.querySelectorAll("#admTabs button").forEach((b) => b.classList.toggle("on", b.dataset.at === t)); document.querySelectorAll("#admPage .adm-p").forEach((d) => (d.hidden = d.dataset.ap !== t)); };
   $("#admTabs").addEventListener("click", (e) => { const b = e.target.closest("[data-at]"); if (b) showTab(b.dataset.at); });
   let t0 = "over"; try { t0 = sessionStorage.getItem("admTab") || "over"; } catch (e) {}
-  showTab(["over", "hist", "users", "msg"].includes(t0) ? t0 : "over");
+  showTab(["over", "users", "hist"].includes(t0) ? t0 : "over");
   const { data: ok } = await sb.rpc("is_admin");
   if (!$("#adm")) return;
   if (!ok) {
@@ -4958,7 +4958,8 @@ main:has(#pf) .page>h1{font-size:2rem;margin:10px 0 18px}
 .tu-wrap{overflow-x:auto;border:1px solid rgba(127,127,127,.22);border-radius:12px}.tu-t{border-collapse:collapse;width:100%;font-size:.82rem}
 .tu-t th,.tu-t td{padding:7px 10px;text-align:right;white-space:nowrap;border-bottom:1px solid rgba(127,127,127,.15)}.tu-t th:first-child,.tu-t td:first-child{text-align:left}
 .tu-pg{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}.tu-pg .btn{width:auto;padding:8px 16px}
-.adm-tabs{display:flex;gap:8px;margin:0 0 14px;overflow-x:auto}.adm-tabs button{flex:none;padding:9px 16px;border:2px solid rgba(127,127,127,.35);border-bottom-width:4px;border-radius:12px;background:transparent;color:inherit;font:inherit;font-weight:700;cursor:pointer}.adm-tabs button.on{border-color:#12a150;color:#0e7a3c}html.dk .adm-tabs button.on{color:#5be39a;border-color:#2fbf71}.adm-p[hidden]{display:none}
+.adm-ts{border-bottom:1px solid rgba(127,127,127,.28);margin:4px 0 12px}.adm-tsc{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.adm-tsc::-webkit-scrollbar{display:none}.adm-tsc button{flex:none;border:0;background:none;color:inherit;opacity:.6;font:inherit;font-weight:700;font-size:1.02rem;padding:12px 16px;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1px;white-space:nowrap}.adm-tsc button.on{opacity:1;border-bottom-color:#12a150}
+.adm-p[hidden]{display:none}
 @media(min-width:960px){#admPage .tu-cats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 16px}#admPage #adm .adm-sum{max-width:520px}.tu-t{font-size:.9rem}.tu-t th,.tu-t td{padding:8px 14px}}
 .acct h1{margin-bottom:2px}.acct-sub{margin:0 0 14px;opacity:.7}
 .ac-card{border:1px solid rgba(127,127,127,.22);border-radius:18px;padding:14px;margin:0 0 12px;background:rgba(127,127,127,.05)}
