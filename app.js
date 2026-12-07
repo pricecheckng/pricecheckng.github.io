@@ -4123,7 +4123,8 @@ async function renderAdmin() {
     view.innerHTML = gate("Sign in to continue.");
     return;
   }
-  view.innerHTML = `<section class="page"><h1>Admin</h1><div id="admUsage"></div><div id="admBroadcast"></div><div id="admFeedback"></div><div id="adm">${skeleton(3)}</div></section>`;
+  acctCss();
+  view.innerHTML = `<section class="page" id="admPage"><h1>Admin</h1><div class="adm-cols"><div class="adm-l"><div id="admUsage"></div><div id="admTurso"></div><div id="admBroadcast"></div><div id="admFeedback"></div></div><div class="adm-r"><div id="adm">${skeleton(3)}</div></div></div></section>`;
   const { data: ok } = await sb.rpc("is_admin");
   if (!$("#adm")) return;
   if (!ok) {
@@ -4131,6 +4132,7 @@ async function renderAdmin() {
     return;
   }
   loadAdminUsage();
+  loadAdminTurso();
   loadAdminBroadcast();
   loadAdminFeedback();
   await loadAdminUsers();
@@ -4164,6 +4166,52 @@ async function loadAdminUsage() {
     <div class="us-grid">${tiles.map(([l, v]) => `<div><b>${v}</b><small>${l}</small></div>`).join("")}</div>
     <div class="us-bars">${bars}</div><p class="ac-note">Visits per day, last 14 days. Installs in 30 days: ${sum("installs", 30)}.</p>
     ${top ? `<h3 style="margin:14px 0 0;font-size:1rem">Most viewed coins (30 days)</h3>${top}` : ""}</div>`;
+}
+
+/* ---------- admin: what is saved in the long-term history database (Turso), by category ---------- */
+async function tursoCall(qs) {
+  const { data: ss } = await sb.auth.getSession();
+  const tok = ss && ss.session && ss.session.access_token;
+  const res = await fetch(SUPABASE_URL + "/functions/v1/pcn-history?type=admin" + qs, { headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + tok } });
+  const j = await res.json();
+  if (!res.ok) throw new Error(j.error || "failed");
+  return j;
+}
+async function loadAdminTurso() {
+  const box = $("#admTurso");
+  if (!box) return;
+  box.innerHTML = `<div class="ac-card"><h3>Long-term history</h3><p>Loading…</p></div>`;
+  let j;
+  try { j = await tursoCall(""); } catch (e) {
+    if ($("#admTurso")) $("#admTurso").innerHTML = `<div class="ac-card"><h3>Long-term history</h3><p>Could not load: ${esc(e.message)}</p></div>`;
+    return;
+  }
+  if (!$("#admTurso")) return;
+  const cats = {};
+  (j.tables || []).forEach((t) => (cats[t.cat] = cats[t.cat] || []).push(t));
+  const fmtD = (v) => (v == null ? "-" : typeof v === "number" && v > 1e9 ? new Date(v * 1000).toISOString().slice(0, 10) : String(v));
+  box.innerHTML = `<div class="ac-card"><h3>Long-term history</h3><p>What is saved in the history database. Tap a table to look inside.</p>${Object.keys(cats)
+    .map((c) => `<h4 class="tu-cat">${esc(c)}</h4>${cats[c]
+      .map((t) => `<button class="tu-row" data-tu="${esc(t.name)}"><span><b>${esc(t.label)}</b><small>${t.error ? "error: " + esc(t.error) : fmtD(t.first) + " to " + fmtD(t.last)}</small></span><em>${t.error ? "!" : Number(t.rows || 0).toLocaleString()}</em></button>`)
+      .join("")}`)
+    .join("")}<div id="tuView"></div></div>`;
+  box.onclick = (e) => {
+    const b = e.target.closest("[data-tu]");
+    if (b) tursoBrowse(b.dataset.tu, 0);
+    const pg = e.target.closest("[data-tupg]");
+    if (pg) tursoBrowse(pg.dataset.tupg, +pg.dataset.p);
+  };
+}
+async function tursoBrowse(table, page) {
+  const v = $("#tuView");
+  if (!v) return;
+  v.innerHTML = `<p style="margin-top:12px">Loading…</p>`;
+  let j;
+  try { j = await tursoCall("&table=" + encodeURIComponent(table) + "&page=" + page); } catch (e) { v.innerHTML = `<p>Could not load: ${esc(e.message)}</p>`; return; }
+  const cell = (c) => (c == null ? "-" : typeof c === "number" ? (Math.abs(c) >= 1e5 ? Math.round(c).toLocaleString() : String(+c.toPrecision(7))) : esc(String(c).slice(0, 40)));
+  v.innerHTML = `<h4 class="tu-cat" style="margin-top:14px">${esc(j.label)} (newest first)</h4><div class="tu-wrap"><table class="tu-t"><thead><tr>${j.cols.map((c) => `<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${j.rows.map((r) => `<tr>${r.map((c) => `<td>${cell(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
+  <div class="tu-pg"><button class="btn ghost" data-tupg="${esc(table)}" data-p="${Math.max(0, page - 1)}" ${page ? "" : "disabled"}>Newer</button><span>Page ${page + 1}</span><button class="btn ghost" data-tupg="${esc(table)}" data-p="${page + 1}" ${j.rows.length < 50 ? "disabled" : ""}>Older</button></div>`;
+  v.scrollIntoView({ block: "nearest", behavior: "smooth" });
 }
 
 async function loadAdminUsers() {
@@ -4896,6 +4944,14 @@ main:has(#pf) .page>h1{font-size:2rem;margin:10px 0 18px}
 #pf .pf-hold .pf-row{margin:0!important}
 #pf .cp-card{padding:20px}
 }
+.tu-cat{margin:14px 0 4px;font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;opacity:.65}
+.tu-row{display:flex;width:100%;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;margin:0 0 6px;border:1px solid rgba(127,127,127,.25);border-bottom-width:3px;border-radius:12px;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.tu-row small{display:block;opacity:.65;font-size:.78rem;margin-top:2px}.tu-row em{font-style:normal;font-weight:800}
+.tu-wrap{overflow-x:auto;border:1px solid rgba(127,127,127,.22);border-radius:12px}.tu-t{border-collapse:collapse;width:100%;font-size:.82rem}
+.tu-t th,.tu-t td{padding:7px 10px;text-align:right;white-space:nowrap;border-bottom:1px solid rgba(127,127,127,.15)}.tu-t th:first-child,.tu-t td:first-child{text-align:left}
+.tu-pg{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}.tu-pg .btn{width:auto;padding:8px 16px}
+.adm-cols{display:block}
+@media(min-width:960px){.adm-cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;align-items:start}.adm-r{position:sticky;top:12px}.tu-t{font-size:.88rem}}
 .acct h1{margin-bottom:2px}.acct-sub{margin:0 0 14px;opacity:.7}
 .ac-card{border:1px solid rgba(127,127,127,.22);border-radius:18px;padding:14px;margin:0 0 12px;background:rgba(127,127,127,.05)}
 .ac-card h3{margin:0 0 2px;font-size:1.05rem}
