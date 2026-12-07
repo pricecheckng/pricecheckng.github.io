@@ -1,0 +1,42 @@
+name: save-chain-logos
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  save:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download chain logos
+        run: |
+          pip install pillow requests >/dev/null
+          python3 - <<'PY'
+          import requests, io, os, re, json
+          from PIL import Image
+          r = requests.post('https://inufnxvilubbsrcusakt.supabase.co/rest/v1/rpc/chain_rank_get',
+              headers={'apikey':'sb_publishable_SALMPOgCqaPZ4MxzUjt8vg_9yknVQFY','Authorization':'Bearer sb_publishable_SALMPOgCqaPZ4MxzUjt8vg_9yknVQFY','Content-Type':'application/json'}, data='{}', timeout=60)
+          rows = r.json(); rows = rows if isinstance(rows, list) else rows.get('rows', rows.get('data', []))
+          names = sorted({str(x['n']) for x in rows if x.get('n')})
+          print('chains', len(names))
+          os.makedirs('net/c', exist_ok=True)
+          ok = miss = 0; missing = []
+          for n in names:
+              slug = re.sub(r' ', '-', n.lower())
+              out = f'net/c/{slug}.png'
+              if os.path.exists(out): ok += 1; continue
+              got = None
+              for u in (f'https://icons.llama.fi/chains/rsz_{slug}.jpg', f'https://icons.llama.fi/{slug}.png', f'https://icons.llama.fi/chains/rsz_{slug}.png'):
+                  try:
+                      x = requests.get(u, timeout=20)
+                      if x.status_code == 200 and len(x.content) > 200: got = x.content; break
+                  except Exception: pass
+              if not got: miss += 1; missing.append(n); continue
+              try:
+                  im = Image.open(io.BytesIO(got)).convert('RGBA'); im = im.resize((64, 64), Image.LANCZOS); im.save(out, optimize=True); ok += 1
+              except Exception: miss += 1; missing.append(n)
+          print('saved', ok, 'missing', miss); print('MISSING:', json.dumps(missing))
+          PY
+      - name: Commit
+        run: |
+          git config user.name "github-actions"; git config user.email "actions@github.com"
+          git add net/c; git diff --cached --quiet && echo nothing || (git commit -m "Save chain logos from DefiLlama on our own site" && git pull -q --rebase && git push)
