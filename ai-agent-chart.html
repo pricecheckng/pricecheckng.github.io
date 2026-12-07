@@ -1056,16 +1056,17 @@ function findElsewhere(q, box) {
   const tok = ++feTok;
   box.insertAdjacentHTML('beforeend', '<div class="empty" id="feMsg" style="padding-top:4px">Checking the other exchanges…</div>');
   const ks = Object.keys(EXN).filter(k => k !== exch && k !== 'binance' && window.PCNEX && window.PCNEX[k] && window.PCNEX[k].list);
-  const lim = (pr) => Promise.race([pr, new Promise(res => setTimeout(() => res(null), 7000))]);   // never wait on a slow exchange
-  const jobs = ks.map(k => lim(Promise.resolve().then(() => window.PCNEX[k].list()).then(st => (st && st.has && st.has(q) ? k : null)).catch(() => null)));
-  if (exch !== 'binance') jobs.push(lim(fetch('https://data-api.binance.vision/api/v3/ticker/price?symbol=' + encodeURIComponent(q) + 'USDT').then(r => (r.ok ? 'binance' : null)).catch(() => null)));
-  const found = [];
+  const lim = (k, pr) => Promise.race([pr, new Promise(res => setTimeout(() => res({ k, err: 1 }), 7000))]);   // never wait on a slow exchange
+  const jobs = ks.map(k => lim(k, Promise.resolve().then(() => window.PCNEX[k].list()).then(st => ({ k, ok: !!(st && st.has && st.has(q)) })).catch(() => ({ k, err: 1 }))));
+  if (exch !== 'binance') jobs.push(lim('binance', fetch('https://data-api.binance.vision/api/v3/ticker/price?symbol=' + encodeURIComponent(q) + 'USDT').then(r => (r.ok ? { k: 'binance', ok: true } : r.status === 400 ? { k: 'binance', ok: false } : { k: 'binance', err: 1 })).catch(() => ({ k: 'binance', err: 1 }))));
+  const found = [], failed = [];
   const paint = (done) => {
     const m = $('feMsg'); if (!m || tok !== feTok || $('shQ').value.trim().toUpperCase() !== q) return;
-    if (found.length) m.innerHTML = 'Found on: ' + found.map(k => '<button type="button" class="feb" data-fe="' + k + '">' + EXN[k] + '</button>').join(' ') + '<br><small>' + (done ? 'Tap one to switch to it.' : 'Still checking the rest… tap one to switch.') + '</small>';
-    else if (done) m.textContent = 'Not found on the other exchanges either.';
+    const bad = failed.length ? '<br><small>Could not check: ' + failed.map(k => EXN[k]).join(', ') + '. Try again in a moment.</small>' : '';
+    if (found.length) m.innerHTML = 'Found on: ' + found.map(k => '<button type="button" class="feb" data-fe="' + k + '">' + EXN[k] + '</button>').join(' ') + '<br><small>' + (done ? 'Tap one to switch to it.' : 'Still checking the rest… tap one to switch.') + '</small>' + (done ? bad : '');
+    else if (done) m.innerHTML = failed.length ? 'Not found on the exchanges we could check.' + bad : 'Not found on the other exchanges either.';
   };
-  jobs.forEach(j => j.then(k => { if (k) { found.push(k); paint(false); } }));
+  jobs.forEach(j => j.then(r => { if (r && r.ok) { found.push(r.k); paint(false); } else if (r && r.err) failed.push(r.k); }));
   Promise.all(jobs).then(() => paint(true));
 }
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-fe]'); if (b) setEx(b.dataset.fe, true); });

@@ -1,0 +1,29 @@
+name: check-coin-listing
+on:
+  workflow_dispatch:
+    inputs:
+      sym:
+        description: coin symbol, e.g. EGO
+        default: EGO
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Look for the coin on each exchange
+        env:
+          S: ${{ github.event.inputs.sym }}
+        run: |
+          S=$(echo "$S" | tr -cd 'A-Za-z0-9' | tr a-z A-Z)
+          g(){ curl -s -m 25 -o /tmp/o -w "%{http_code}" "$2" | sed "s/^/$1 http /"; }
+          has(){ grep -qi "$1" /tmp/o && echo " -> LISTED ($1)" || echo " -> not in response"; }
+          g binance "https://api.binance.com/api/v3/ticker/price?symbol=${S}USDT"; cat /tmp/o | head -c 150; echo
+          g okx "https://www.okx.com/api/v5/public/instruments?instType=SPOT"; has "\"${S}-USDT\""
+          g okx-swap "https://www.okx.com/api/v5/public/instruments?instType=SWAP"; has "\"${S}-USDT-SWAP\""
+          g bybit "https://api.bybit.com/v5/market/instruments-info?category=spot&limit=1000"; has "\"${S}USDT\""
+          g bybit-lin "https://api.bybit.com/v5/market/instruments-info?category=linear&limit=1000"; has "\"${S}USDT\""
+          g bitget "https://api.bitget.com/api/v2/spot/public/symbols"; has "\"${S}USDT\""
+          g gate "https://api.gateio.ws/api/v4/spot/currency_pairs"; has "\"${S}_USDT\""
+          g mexc "https://api.mexc.com/api/v3/exchangeInfo"; has "\"${S}USDT\""
+          g mexc-fut "https://contract.mexc.com/api/v1/contract/detail"; has "\"${S}_USDT\""
+          g kucoin "https://api.kucoin.com/api/v2/symbols"; has "\"${S}-USDT\""
+          g aster "https://fapi.asterdex.com/fapi/v1/exchangeInfo"; has "\"${S}USDT\""
