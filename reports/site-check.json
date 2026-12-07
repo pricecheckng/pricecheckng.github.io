@@ -1,5 +1,5 @@
 {
- "when": "2026-12-06 14:11 UTC",
+ "when": "2026-12-07 16:37 UTC",
  "base": "https://pricecheckng.com.ng",
  "scope": "quick",
  "pass": 99,
@@ -11,7 +11,7 @@
    "name": "/",
    "status": "pass",
    "detail": "",
-   "ms": 3098,
+   "ms": 3143,
    "shot": ""
   },
   {
@@ -19,7 +19,7 @@
    "name": "/bitcoin-price",
    "status": "pass",
    "detail": "",
-   "ms": 3053,
+   "ms": 2859,
    "shot": ""
   },
   {
@@ -27,7 +27,7 @@
    "name": "/ai-agent-chart?s=BTC",
    "status": "pass",
    "detail": "",
-   "ms": 2867,
+   "ms": 3005,
    "shot": ""
   },
   {
@@ -35,71 +35,7 @@
    "name": "/multi-chart",
    "status": "pass",
    "detail": "",
-   "ms": 2625,
-   "shot": ""
-  },
-  {
-   "group": "Pages",
-   "name": "/terms",
-   "status": "pass",
-   "detail": "",
-   "ms": 2591,
-   "shot": ""
-  },
-  {
-   "group": "Pages",
-   "name": "/categories",
-   "status": "pass",
-   "detail": "",
-   "ms": 2588,
-   "shot": ""
-  },
-  {
-   "group": "Pages",
-   "name": "/funding-rates",
-   "status": "pass",
-   "detail": "",
-   "ms": 2665,
-   "shot": ""
-  },
-  {
-   "group": "Pages",
-   "name": "/ai-charts",
-   "status": "pass",
-   "detail": "",
-   "ms": 2614,
-   "shot": ""
-  },
-  {
-   "group": "Pages",
-   "name": "/coins",
-   "status": "pass",
-   "detail": "",
-   "ms": 2676,
-   "shot": ""
-  },
-  {
-   "group": "Pages",
-   "name": "/predict",
-   "status": "pass",
-   "detail": "",
-   "ms": 2801,
-   "shot": ""
-  },
-  {
-   "group": "Pages",
-   "name": "/about",
-   "status": "pass",
-   "detail": "",
-   "ms": 2574,
-   "shot": ""
-  },
-  {
-   "group": "Pages",
-   "name": "/news-mentions",
-   "status": "pass",
-   "detail": "",
-   "ms": 2583,
+   "ms": 2698,
    "shot": ""
   },
   {
@@ -107,239 +43,7 @@
    "name": "/compare?c=dogecoin,shiba-inu",
    "status": "pass",
    "detail": "",
-   "ms": 2584,
-   "shot": ""
-  },
-  {
-   "group": "Pages",
-   "name": "/ai-agent-chart",
-   "status": "pass",
-   "detail": "",
-   "ms": 2683,
-   "shot": ""
-  },
-  {
-   "group": "Pages",
-   "name": "/compare",
-   "status": "pass",
-   "detail": "",
-   "ms": 2531,
-   "shot": ""
-  },
-  {
-   "group": "Pages",
-   "name": "/heatmap",
-   "status": "pass",
-   "detail": "",
-   "ms": 2586,
-   "shot": ""
-  },
-  {
-   "group": "Pages",
-   "name": "/network-check",
-   "status": "pass",
-   "detail": "",
-   "ms": 2588,
-   "shot": ""
-  },
-  {
-   "group": "Pages",
-   "name": "/movers",
-   "status": "pass",
-   "detail": "",
-   "ms": 2585,
-   "shot": ""
-  },
-  {
-   "group": "Pages",
-   "name": "/converter",
-   "status": "pass",
-   "detail": "",
-   "ms": 2588,
-   "shot": ""
-  },
-  {
-   "group": "Pages",
-   "name": "/technical-analysis",
-   "status": "pass",
-   "detail": "",
-   "ms": 2622,
-   "shot": ""
-  },
-  {
-   "group": "Pages",
-   "name": "/compare?c=ethereum,solana",
-   "status": "pass",
-   "detail": "",
-   "ms": 2531,
-   "shot": ""
-  },
-  {
-   "group": "Pages",
-   "name": "/exchanges",
-   "status": "pass",
-   "detail": "",
-   "ms": 2590,
-   "shot": ""
-  },
-  {
-   "group": "Pages",
-   "name": "/learn-scams",
-   "status": "pass",
-   "detail": "",
-   "ms": 2592,
-   "shot": ""
-  },
-  {
-   "group": "Pages",
-   "name": "/contact",
-   "status": "pass",
-   "detail": "",
-   "ms": 2587,
-   "shot": ""
-  },
-  {
-   "group": "Pages",
-   "name": "/coin-risk",
-   "status": "pass",
-   "detail": "",
-   "ms": 2599,
-   "shot": ""
-  },
-  {
-   "group": "Pages",
-   "name": "/widget",
-   "status": "pass",
-   "detail": "",
-   "ms": 2589,
-   "shot": ""
-  },
-  {
-   "group": "Pages",
-   "name": "/privacy",
-   "status": "pass",
-   "detail": "",
-   "ms": 2589,
-   "shot": ""
-  },
-  {
-   "group": "Pages",
-   "name": "/compare?c=bitcoin,solana",
-   "status": "pass",
-   "detail": "",
-   "ms": 2592,
-   "shot": ""
-  },
-  {
-   "group": "Pages",
-   "name": "/bitcoin-treasuries",
-   "status": "pass",
-   "detail": "",
-   "ms": 2597,
-   "shot": ""
-  },
-  {
-   "group": "Pages",
-   "name": "/p2p",
-   "status": "pass",
-   "detail": "",
-   "ms": 2585,
-   "shot": ""
-  },
-  {
-   "group": "Pages",
-   "name": "/learn-candlesticks",
-   "status": "pass",
-   "detail": "",
-   "ms": 2604,
-   "shot": ""
-  },
-  {
-   "group": "Pages",
-   "name": "/treasuries",
-   "status": "pass",
-   "detail": "",
-   "ms": 2578,
-   "shot": ""
-  },
-  {
-   "group": "Pages",
-   "name": "/faq",
-   "status": "pass",
-   "detail": "",
-   "ms": 2615,
-   "shot": ""
-  },
-  {
-   "group": "Pages",
-   "name": "/compare?c=ethereum,binancecoin",
-   "status": "pass",
-   "detail": "",
-   "ms": 2530,
-   "shot": ""
-  },
-  {
-   "group": "Pages",
-   "name": "/telegram-bot",
-   "status": "pass",
-   "detail": "",
-   "ms": 2587,
-   "shot": ""
-  },
-  {
-   "group": "Pages",
-   "name": "/market-chart",
-   "status": "pass",
-   "detail": "",
-   "ms": 2629,
-   "shot": ""
-  },
-  {
-   "group": "Pages",
-   "name": "/data-sources",
-   "status": "pass",
-   "detail": "",
-   "ms": 2592,
-   "shot": ""
-  },
-  {
-   "group": "Pages",
-   "name": "/altcoin-season",
-   "status": "pass",
-   "detail": "",
-   "ms": 2592,
-   "shot": ""
-  },
-  {
-   "group": "Pages",
-   "name": "/chain-ranking",
-   "status": "pass",
-   "detail": "",
-   "ms": 2578,
-   "shot": ""
-  },
-  {
-   "group": "Pages",
-   "name": "/stablecoins",
-   "status": "pass",
-   "detail": "",
-   "ms": 2582,
-   "shot": ""
-  },
-  {
-   "group": "Pages",
-   "name": "/gas",
-   "status": "pass",
-   "detail": "",
-   "ms": 2574,
-   "shot": ""
-  },
-  {
-   "group": "Pages",
-   "name": "/glossary",
-   "status": "pass",
-   "detail": "",
-   "ms": 2587,
+   "ms": 2638,
    "shot": ""
   },
   {
@@ -347,23 +51,15 @@
    "name": "/profit-calculator",
    "status": "pass",
    "detail": "",
-   "ms": 2585,
+   "ms": 2629,
    "shot": ""
   },
   {
    "group": "Pages",
-   "name": "/fear-greed",
+   "name": "/network-check",
    "status": "pass",
    "detail": "",
-   "ms": 2584,
-   "shot": ""
-  },
-  {
-   "group": "Pages",
-   "name": "/p2p-check",
-   "status": "pass",
-   "detail": "",
-   "ms": 2599,
+   "ms": 2639,
    "shot": ""
   },
   {
@@ -371,28 +67,76 @@
    "name": "/learn-market-cap",
    "status": "pass",
    "detail": "",
-   "ms": 2602,
+   "ms": 2653,
    "shot": ""
   },
   {
    "group": "Pages",
-   "name": "/compare?c=bitcoin,ripple",
+   "name": "/compare",
    "status": "pass",
    "detail": "",
-   "ms": 2533,
+   "ms": 2564,
    "shot": ""
   },
   {
    "group": "Pages",
-   "name": "/compare?c=solana,cardano",
+   "name": "/chain-ranking",
    "status": "pass",
    "detail": "",
-   "ms": 2531,
+   "ms": 2757,
    "shot": ""
   },
   {
    "group": "Pages",
-   "name": "/quant-network-price",
+   "name": "/terms",
+   "status": "pass",
+   "detail": "",
+   "ms": 2651,
+   "shot": ""
+  },
+  {
+   "group": "Pages",
+   "name": "/learn-candlesticks",
+   "status": "pass",
+   "detail": "",
+   "ms": 2642,
+   "shot": ""
+  },
+  {
+   "group": "Pages",
+   "name": "/gas",
+   "status": "pass",
+   "detail": "",
+   "ms": 2630,
+   "shot": ""
+  },
+  {
+   "group": "Pages",
+   "name": "/converter",
+   "status": "pass",
+   "detail": "",
+   "ms": 2656,
+   "shot": ""
+  },
+  {
+   "group": "Pages",
+   "name": "/telegram-bot",
+   "status": "pass",
+   "detail": "",
+   "ms": 2623,
+   "shot": ""
+  },
+  {
+   "group": "Pages",
+   "name": "/contact",
+   "status": "pass",
+   "detail": "",
+   "ms": 2716,
+   "shot": ""
+  },
+  {
+   "group": "Pages",
+   "name": "/market-cycle",
    "status": "pass",
    "detail": "",
    "ms": 2636,
@@ -400,175 +144,167 @@
   },
   {
    "group": "Pages",
-   "name": "/syrup-price",
+   "name": "/rsi-macd",
    "status": "pass",
    "detail": "",
-   "ms": 2614,
+   "ms": 2634,
    "shot": ""
   },
   {
    "group": "Pages",
-   "name": "/sentient-price",
+   "name": "/news-mentions",
    "status": "pass",
    "detail": "",
-   "ms": 2619,
+   "ms": 2791,
    "shot": ""
   },
   {
    "group": "Pages",
-   "name": "/linea-price",
+   "name": "/glossary",
    "status": "pass",
    "detail": "",
-   "ms": 2657,
+   "ms": 2633,
    "shot": ""
   },
   {
    "group": "Pages",
-   "name": "/terra-luna-price",
+   "name": "/bitcoin-treasuries",
    "status": "pass",
    "detail": "",
-   "ms": 2591,
+   "ms": 2668,
    "shot": ""
   },
   {
    "group": "Pages",
-   "name": "/gala-price",
+   "name": "/stablecoins",
    "status": "pass",
    "detail": "",
-   "ms": 2614,
+   "ms": 2624,
    "shot": ""
   },
   {
    "group": "Pages",
-   "name": "/pi-network-price",
+   "name": "/compare?c=ethereum,solana",
    "status": "pass",
    "detail": "",
-   "ms": 2618,
+   "ms": 2646,
    "shot": ""
   },
   {
    "group": "Pages",
-   "name": "/ronin-price",
+   "name": "/ai-charts",
    "status": "pass",
    "detail": "",
-   "ms": 2578,
+   "ms": 2778,
    "shot": ""
   },
   {
    "group": "Pages",
-   "name": "/hermez-network-token-price",
+   "name": "/methodology",
    "status": "pass",
    "detail": "",
-   "ms": 2599,
+   "ms": 2617,
    "shot": ""
   },
   {
    "group": "Pages",
-   "name": "/cross-2-price",
+   "name": "/privacy",
    "status": "pass",
    "detail": "",
-   "ms": 2615,
+   "ms": 2640,
    "shot": ""
   },
   {
    "group": "Pages",
-   "name": "/cap-4-price",
+   "name": "/p2p",
    "status": "pass",
    "detail": "",
-   "ms": 2658,
+   "ms": 2660,
    "shot": ""
   },
   {
    "group": "Pages",
-   "name": "/unitas-price",
+   "name": "/compare?c=bitcoin,solana",
    "status": "pass",
    "detail": "",
-   "ms": 2582,
+   "ms": 2559,
    "shot": ""
   },
   {
    "group": "Pages",
-   "name": "/dolphin-2-price",
+   "name": "/coin-risk",
    "status": "pass",
    "detail": "",
-   "ms": 2587,
+   "ms": 2734,
    "shot": ""
   },
   {
    "group": "Pages",
-   "name": "/tokenised-gbp-price",
+   "name": "/compare?c=solana,cardano",
    "status": "pass",
    "detail": "",
-   "ms": 2591,
+   "ms": 2561,
    "shot": ""
   },
   {
    "group": "Pages",
-   "name": "/ong-price",
+   "name": "/compare?c=ethereum,binancecoin",
    "status": "pass",
    "detail": "",
-   "ms": 2585,
+   "ms": 2562,
    "shot": ""
   },
   {
    "group": "Pages",
-   "name": "/golem-ai-chart",
+   "name": "/movers",
    "status": "pass",
    "detail": "",
-   "ms": 2614,
+   "ms": 2623,
    "shot": ""
   },
   {
    "group": "Pages",
-   "name": "/bfusd-ai-chart",
+   "name": "/track-token",
    "status": "pass",
    "detail": "",
-   "ms": 2579,
+   "ms": 2627,
    "shot": ""
   },
   {
    "group": "Pages",
-   "name": "/aioz-network-ai-chart",
+   "name": "/altcoin-season",
    "status": "pass",
    "detail": "",
-   "ms": 2577,
+   "ms": 2662,
    "shot": ""
   },
   {
    "group": "Pages",
-   "name": "/whitebit-ai-chart",
+   "name": "/faq",
    "status": "pass",
    "detail": "",
-   "ms": 2594,
+   "ms": 2628,
    "shot": ""
   },
   {
    "group": "Pages",
-   "name": "/soon-2-ai-chart",
+   "name": "/learn-scams",
    "status": "pass",
    "detail": "",
-   "ms": 2669,
+   "ms": 2631,
    "shot": ""
   },
   {
    "group": "Pages",
-   "name": "/derive-ai-chart",
+   "name": "/categories",
    "status": "pass",
    "detail": "",
-   "ms": 2616,
+   "ms": 2632,
    "shot": ""
   },
   {
    "group": "Pages",
-   "name": "/xdce-crowd-sale-ai-chart",
-   "status": "pass",
-   "detail": "",
-   "ms": 2601,
-   "shot": ""
-  },
-  {
-   "group": "Pages",
-   "name": "/crypto-com-chain-ai-chart",
+   "name": "/p2p-check",
    "status": "pass",
    "detail": "",
    "ms": 2673,
@@ -576,50 +312,314 @@
   },
   {
    "group": "Pages",
-   "name": "/exchange-lbank",
+   "name": "/predict",
    "status": "pass",
    "detail": "",
-   "ms": 2612,
+   "ms": 2828,
    "shot": ""
   },
   {
    "group": "Pages",
-   "name": "/exchange-mexc",
+   "name": "/funding-rates",
    "status": "pass",
    "detail": "",
-   "ms": 2586,
+   "ms": 2632,
    "shot": ""
   },
   {
    "group": "Pages",
-   "name": "/exchange-bitbank",
+   "name": "/learn-fear-greed",
    "status": "pass",
    "detail": "",
-   "ms": 2586,
+   "ms": 2685,
    "shot": ""
   },
   {
    "group": "Pages",
-   "name": "/exchange-btcturk",
+   "name": "/ai-agent-chart",
    "status": "pass",
    "detail": "",
-   "ms": 2602,
+   "ms": 2670,
    "shot": ""
   },
   {
    "group": "Pages",
-   "name": "/category-gaming",
+   "name": "/widget",
    "status": "pass",
    "detail": "",
-   "ms": 2637,
+   "ms": 2632,
    "shot": ""
   },
   {
    "group": "Pages",
-   "name": "/category-smart-contract-platforms",
+   "name": "/fear-greed",
    "status": "pass",
    "detail": "",
-   "ms": 2650,
+   "ms": 2642,
+   "shot": ""
+  },
+  {
+   "group": "Pages",
+   "name": "/data-sources",
+   "status": "pass",
+   "detail": "",
+   "ms": 2629,
+   "shot": ""
+  },
+  {
+   "group": "Pages",
+   "name": "/news",
+   "status": "pass",
+   "detail": "",
+   "ms": 2644,
+   "shot": ""
+  },
+  {
+   "group": "Pages",
+   "name": "/about",
+   "status": "pass",
+   "detail": "",
+   "ms": 2633,
+   "shot": ""
+  },
+  {
+   "group": "Pages",
+   "name": "/compare?c=bitcoin,ripple",
+   "status": "pass",
+   "detail": "",
+   "ms": 2562,
+   "shot": ""
+  },
+  {
+   "group": "Pages",
+   "name": "/pharos-network-price",
+   "status": "pass",
+   "detail": "",
+   "ms": 2665,
+   "shot": ""
+  },
+  {
+   "group": "Pages",
+   "name": "/aster-2-price",
+   "status": "pass",
+   "detail": "",
+   "ms": 2653,
+   "shot": ""
+  },
+  {
+   "group": "Pages",
+   "name": "/yearn-finance-price",
+   "status": "pass",
+   "detail": "",
+   "ms": 2633,
+   "shot": ""
+  },
+  {
+   "group": "Pages",
+   "name": "/zerebro-price",
+   "status": "pass",
+   "detail": "",
+   "ms": 2663,
+   "shot": ""
+  },
+  {
+   "group": "Pages",
+   "name": "/mimblewimblecoin-price",
+   "status": "pass",
+   "detail": "",
+   "ms": 2646,
+   "shot": ""
+  },
+  {
+   "group": "Pages",
+   "name": "/paypal-usd-price",
+   "status": "pass",
+   "detail": "",
+   "ms": 2644,
+   "shot": ""
+  },
+  {
+   "group": "Pages",
+   "name": "/filecoin-price",
+   "status": "pass",
+   "detail": "",
+   "ms": 2649,
+   "shot": ""
+  },
+  {
+   "group": "Pages",
+   "name": "/wemix-token-price",
+   "status": "pass",
+   "detail": "",
+   "ms": 2636,
+   "shot": ""
+  },
+  {
+   "group": "Pages",
+   "name": "/kava-price",
+   "status": "pass",
+   "detail": "",
+   "ms": 2706,
+   "shot": ""
+  },
+  {
+   "group": "Pages",
+   "name": "/novachargex-coin-price",
+   "status": "pass",
+   "detail": "",
+   "ms": 2653,
+   "shot": ""
+  },
+  {
+   "group": "Pages",
+   "name": "/virtual-protocol-price",
+   "status": "pass",
+   "detail": "",
+   "ms": 2674,
+   "shot": ""
+  },
+  {
+   "group": "Pages",
+   "name": "/rain-price",
+   "status": "pass",
+   "detail": "",
+   "ms": 2645,
+   "shot": ""
+  },
+  {
+   "group": "Pages",
+   "name": "/mina-protocol-price",
+   "status": "pass",
+   "detail": "",
+   "ms": 2787,
+   "shot": ""
+  },
+  {
+   "group": "Pages",
+   "name": "/plasma-price",
+   "status": "pass",
+   "detail": "",
+   "ms": 2629,
+   "shot": ""
+  },
+  {
+   "group": "Pages",
+   "name": "/chip-2-price",
+   "status": "pass",
+   "detail": "",
+   "ms": 2632,
+   "shot": ""
+  },
+  {
+   "group": "Pages",
+   "name": "/ape-and-pepe-ai-chart",
+   "status": "pass",
+   "detail": "",
+   "ms": 2631,
+   "shot": ""
+  },
+  {
+   "group": "Pages",
+   "name": "/sui-ai-chart",
+   "status": "pass",
+   "detail": "",
+   "ms": 2636,
+   "shot": ""
+  },
+  {
+   "group": "Pages",
+   "name": "/solana-ai-chart",
+   "status": "pass",
+   "detail": "",
+   "ms": 2648,
+   "shot": ""
+  },
+  {
+   "group": "Pages",
+   "name": "/chainlink-ai-chart",
+   "status": "pass",
+   "detail": "",
+   "ms": 2750,
+   "shot": ""
+  },
+  {
+   "group": "Pages",
+   "name": "/syrup-ai-chart",
+   "status": "pass",
+   "detail": "",
+   "ms": 2647,
+   "shot": ""
+  },
+  {
+   "group": "Pages",
+   "name": "/hedera-hashgraph-ai-chart",
+   "status": "pass",
+   "detail": "",
+   "ms": 2624,
+   "shot": ""
+  },
+  {
+   "group": "Pages",
+   "name": "/lido-dao-ai-chart",
+   "status": "pass",
+   "detail": "",
+   "ms": 2662,
+   "shot": ""
+  },
+  {
+   "group": "Pages",
+   "name": "/grass-ai-chart",
+   "status": "pass",
+   "detail": "",
+   "ms": 2702,
+   "shot": ""
+  },
+  {
+   "group": "Pages",
+   "name": "/category-streaming",
+   "status": "pass",
+   "detail": "",
+   "ms": 2674,
+   "shot": ""
+  },
+  {
+   "group": "Pages",
+   "name": "/exchange-luno",
+   "status": "pass",
+   "detail": "",
+   "ms": 2630,
+   "shot": ""
+  },
+  {
+   "group": "Pages",
+   "name": "/category-launchpad",
+   "status": "pass",
+   "detail": "",
+   "ms": 2658,
+   "shot": ""
+  },
+  {
+   "group": "Pages",
+   "name": "/category-stablecoins",
+   "status": "pass",
+   "detail": "",
+   "ms": 2654,
+   "shot": ""
+  },
+  {
+   "group": "Pages",
+   "name": "/category-cloud-hosting",
+   "status": "pass",
+   "detail": "",
+   "ms": 2634,
+   "shot": ""
+  },
+  {
+   "group": "Pages",
+   "name": "/exchange-bitfinex",
+   "status": "pass",
+   "detail": "",
+   "ms": 2645,
    "shot": ""
   },
   {
@@ -627,7 +627,7 @@
    "name": "Home shows live prices",
    "status": "pass",
    "detail": "",
-   "ms": 901,
+   "ms": 1172,
    "shot": ""
   },
   {
@@ -635,7 +635,7 @@
    "name": "Bitcoin page shows a price and chart",
    "status": "pass",
    "detail": "",
-   "ms": 2647,
+   "ms": 2738,
    "shot": ""
   },
   {
@@ -643,7 +643,7 @@
    "name": "Converter works",
    "status": "pass",
    "detail": "",
-   "ms": 4558,
+   "ms": 5404,
    "shot": ""
   },
   {
@@ -651,7 +651,7 @@
    "name": "P2P rates load",
    "status": "pass",
    "detail": "",
-   "ms": 1348,
+   "ms": 1468,
    "shot": ""
   },
   {
@@ -659,7 +659,7 @@
    "name": "Alerts tab opens",
    "status": "pass",
    "detail": "",
-   "ms": 4697,
+   "ms": 4757,
    "shot": ""
   },
   {
@@ -667,7 +667,7 @@
    "name": "Portfolio tab opens",
    "status": "pass",
    "detail": "",
-   "ms": 4675,
+   "ms": 4746,
    "shot": ""
   },
   {
@@ -675,7 +675,7 @@
    "name": "AI tab opens",
    "status": "pass",
    "detail": "",
-   "ms": 4692,
+   "ms": 4774,
    "shot": ""
   },
   {
@@ -683,7 +683,7 @@
    "name": "Account tab opens",
    "status": "pass",
    "detail": "",
-   "ms": 4695,
+   "ms": 4748,
    "shot": ""
   },
   {
@@ -691,7 +691,7 @@
    "name": "AI chart draws candles (phone)",
    "status": "pass",
    "detail": "",
-   "ms": 7164,
+   "ms": 7315,
    "shot": ""
   },
   {
@@ -699,7 +699,7 @@
    "name": "AI chart draws candles (desktop)",
    "status": "pass",
    "detail": "",
-   "ms": 7278,
+   "ms": 7531,
    "shot": ""
   },
   {
@@ -707,7 +707,7 @@
    "name": "Page opens with 8 charts",
    "status": "pass",
    "detail": "",
-   "ms": 20218,
+   "ms": 20215,
    "shot": ""
   },
   {
@@ -771,7 +771,7 @@
    "name": "coinbase chart loads BTC",
    "status": "pass",
    "detail": "",
-   "ms": 0,
+   "ms": 1,
    "shot": ""
   },
   {
@@ -779,7 +779,7 @@
    "name": "Drawing a line works and is saved",
    "status": "pass",
    "detail": "",
-   "ms": 713,
+   "ms": 698,
    "shot": ""
   },
   {
@@ -787,7 +787,7 @@
    "name": "Layout panel switches to 4 charts",
    "status": "pass",
    "detail": "",
-   "ms": 870,
+   "ms": 856,
    "shot": ""
   },
   {
@@ -795,7 +795,7 @@
    "name": "Pair picker opens and lists coins",
    "status": "pass",
    "detail": "",
-   "ms": 1437,
+   "ms": 736,
    "shot": ""
   },
   {
@@ -803,7 +803,7 @@
    "name": "Sign-in human check (Turnstile) gives a pass token",
    "status": "warn",
    "detail": "Turnstile did not give a token: timeout (a test server can be challenged more than a real phone)",
-   "ms": 26869,
+   "ms": 27121,
    "shot": ""
   },
   {
@@ -811,7 +811,7 @@
    "name": "Home page does not jump while loading",
    "status": "pass",
    "detail": "",
-   "ms": 6303,
+   "ms": 6984,
    "shot": ""
   },
   {
@@ -819,7 +819,7 @@
    "name": "Test account can sign in",
    "status": "fail",
    "detail": "login failed: captcha protection: request disallowed (no captcha_token found)",
-   "ms": 351,
+   "ms": 274,
    "shot": ""
   }
  ]
