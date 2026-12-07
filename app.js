@@ -4124,12 +4124,12 @@ async function renderAdmin() {
     return;
   }
   acctCss();
-  view.innerHTML = `<section class="page" id="admPage"><h1>Admin</h1><div class="adm-ts"><div class="adm-tsc" id="admTabs" role="tablist"><button data-at="over">Analytics</button><button data-at="users">Accounts</button><button data-at="hist">History</button></div></div>
-    <div class="adm-p" data-ap="over"><div id="admUsage"></div><div id="admFeedback"></div></div><div class="adm-p" data-ap="users"><div id="adm">${skeleton(3)}</div><div id="admBroadcast"></div></div><div class="adm-p" data-ap="hist"><div id="admTurso"></div></div></section>`;
+  view.innerHTML = `<section class="page" id="admPage"><h1>Admin</h1><div class="adm-ts"><div class="adm-tsc" id="admTabs" role="tablist"><button data-at="over">Analytics</button><button data-at="users">Accounts</button><button data-at="hist">History</button><button data-at="fb">PCN AI feedback</button></div></div>
+    <div class="adm-p" data-ap="over"><div id="admUsage"></div></div><div class="adm-p" data-ap="users"><div id="adm">${skeleton(3)}</div><div id="admBroadcast"></div></div><div class="adm-p" data-ap="hist"><div id="admTurso"></div></div><div class="adm-p" data-ap="fb"><div id="admFeedback"></div></div></section>`;
   const showTab = (t) => { try { sessionStorage.setItem("admTab", t); } catch (e) {} document.querySelectorAll("#admTabs button").forEach((b) => b.classList.toggle("on", b.dataset.at === t)); document.querySelectorAll("#admPage .adm-p").forEach((d) => (d.hidden = d.dataset.ap !== t)); };
   $("#admTabs").addEventListener("click", (e) => { const b = e.target.closest("[data-at]"); if (b) showTab(b.dataset.at); });
   let t0 = "over"; try { t0 = sessionStorage.getItem("admTab") || "over"; } catch (e) {}
-  showTab(["over", "users", "hist"].includes(t0) ? t0 : "over");
+  showTab(["over", "users", "hist", "fb"].includes(t0) ? t0 : "over");
   const { data: ok } = await sb.rpc("is_admin");
   if (!$("#adm")) return;
   if (!ok) {
