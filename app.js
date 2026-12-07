@@ -4197,7 +4197,7 @@ async function loadAdminTurso() {
     .join("")}<div id="tuView"></div></div>`;
   box.onclick = (e) => {
     const b = e.target.closest("[data-tu]");
-    if (b) tursoBrowse(b.dataset.tu, 0);
+    if (b) { const vv = $("#tuView"); if (vv) { vv.innerHTML = ""; vv.removeAttribute("style"); } tursoBrowse(b.dataset.tu, 0); }
     const pg = e.target.closest("[data-tupg]");
     if (pg) tursoBrowse(pg.dataset.tupg, +pg.dataset.p);
   };
@@ -4205,13 +4205,16 @@ async function loadAdminTurso() {
 async function tursoBrowse(table, page) {
   const v = $("#tuView");
   if (!v) return;
-  v.innerHTML = `<p style="margin-top:12px">Loading…</p>`;
+  const first = !v.firstElementChild;   // first open of a table: scroll to it; paging: stay where you are
+  if (first) v.innerHTML = `<p style="margin-top:12px">Loading…</p>`;
+  else { v.style.minHeight = v.offsetHeight + "px"; v.style.opacity = ".5"; v.style.pointerEvents = "none"; }   // keep the old rows on screen so the page does not jump
   let j;
-  try { j = await tursoCall("&table=" + encodeURIComponent(table) + "&page=" + page); } catch (e) { v.innerHTML = `<p>Could not load: ${esc(e.message)}</p>`; return; }
+  try { j = await tursoCall("&table=" + encodeURIComponent(table) + "&page=" + page); } catch (e) { v.style.opacity = ""; v.style.pointerEvents = ""; v.style.minHeight = ""; if (first) v.innerHTML = `<p>Could not load: ${esc(e.message)}</p>`; return; }
   const cell = (c) => (c == null ? "-" : typeof c === "number" ? (Math.abs(c) >= 1e5 ? Math.round(c).toLocaleString() : String(+c.toPrecision(7))) : esc(String(c).slice(0, 40)));
   v.innerHTML = `<h4 class="tu-cat" style="margin-top:14px">${esc(j.label)} (newest first)</h4><div class="tu-wrap"><table class="tu-t"><thead><tr>${j.cols.map((c) => `<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${j.rows.map((r) => `<tr>${r.map((c) => `<td>${cell(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
   <div class="tu-pg"><button class="btn ghost" data-tupg="${esc(table)}" data-p="${Math.max(0, page - 1)}" ${page ? "" : "disabled"}>Newer</button><span>Page ${page + 1}</span><button class="btn ghost" data-tupg="${esc(table)}" data-p="${page + 1}" ${j.rows.length < 50 ? "disabled" : ""}>Older</button></div>`;
-  v.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  v.style.opacity = ""; v.style.pointerEvents = ""; v.style.minHeight = "";
+  if (first) v.scrollIntoView({ block: "nearest", behavior: "smooth" });
 }
 
 async function loadAdminUsers() {
