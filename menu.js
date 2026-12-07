@@ -13,12 +13,12 @@
     ['Notifications', '', '#alerts']
   ];
   var ACCT = { t: 'Account', id: 'mAcct', rows: [
-    ['Invite friends', '', '#invite'],
     ["Developer's dashboard", '', 'api'],
     ['Login and security', '', '#security'],
     ['Manage communications', '', '#communications'],
     ['Help us improve', '', '#feedback'],
-    ['Admin dashboard', '', '#admin', false, null, 'mAdm']
+    ['Admin dashboard', '', '#admin', false, null, 'mAdm'],
+    ['Invite friends', '', '#invite']
   ]};
   var GROUPS = [
     { t: 'Market', rows: [
@@ -159,6 +159,8 @@
       if (!was) { g.classList.add('open'); gh.setAttribute('aria-expanded', 'true'); }
       return;
     }
+    var iv = e.target.closest && e.target.closest('a.m-r[href="#invite"]');
+    if (iv) { e.preventDefault(); close(); setTimeout(function () { if (window.pcnInvite) window.pcnInvite(); }, 60); return; }
     var aa = e.target.closest && e.target.closest('a.m-r[href="#pcnai-alerts"]');
     if (aa) {
       e.preventDefault(); close();

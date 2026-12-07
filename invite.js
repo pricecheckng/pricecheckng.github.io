@@ -208,6 +208,42 @@ function wire(info) {
     };
 }
 
+/* ---- 4. "Invite friends" as a small card that pops up from the menu (no page of its own) ---- */
+const sheetCss = document.createElement("style");
+sheetCss.textContent = `
+.iv-ov{position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center}
+.iv-sh{position:relative;width:100%;max-width:520px;background:#fff;color:#12201a;border-radius:20px 20px 0 0;padding:20px 16px 26px;max-height:88dvh;overflow:auto}
+html.dk .iv-sh{background:#101a15;color:#e8f1ec}
+@media(min-width:720px){.iv-ov{align-items:center}.iv-sh{border-radius:20px}}
+.iv-sh h3{margin:0 28px 0 0;font-size:1.1rem}
+.iv-x{position:absolute;right:12px;top:10px;border:0;background:none;color:inherit;font-size:1.7rem;line-height:1;cursor:pointer;opacity:.7}
+.iv-sh .ac-btn{font:inherit;font-weight:700;color:#0e7a3c;background:transparent;border:2px solid #12a150;border-bottom-width:5px;border-radius:12px;cursor:pointer}
+html.dk .iv-sh .ac-btn{color:#5be39a;border-color:#2fbf71}
+.iv-sh .ac-btn:active{border-bottom-width:2px;transform:translateY(3px)}
+`;
+document.head.appendChild(sheetCss);
+
+async function openInvite() {
+  document.querySelectorAll(".iv-ov").forEach((x) => x.remove());
+  const ov = document.createElement("div");
+  ov.className = "iv-ov";
+  ov.innerHTML = `<div class="iv-sh" role="dialog" aria-label="Invite friends"><button class="iv-x" type="button" aria-label="Close">&times;</button><p style="margin:6px 0">Loading…</p></div>`;
+  const close = () => ov.remove();
+  ov.addEventListener("click", (e) => { if (e.target === ov || e.target.closest(".iv-x")) close(); });
+  document.body.appendChild(ov);
+  const sh = ov.querySelector(".iv-sh");
+  if (!accessToken()) { sh.insertAdjacentHTML("beforeend", ""); sh.querySelector("p").innerHTML = "<b>Invite friends</b><br>Sign in with Google to get your invite link."; return; }
+  const { data } = await rpc("my_invite");
+  if (!data || !data.code) { sh.querySelector("p").textContent = "Could not load your invite link. Try again."; return; }
+  const inner = cardHtml(data)
+    .replace('<details class="ac-card iv-card" id="inviteCard">', '<div id="inviteCard">')
+    .replace(/<summary><h3>([^<]*)<\/h3><span class="iv-chev">[^<]*<\/span><\/summary>/, "<h3>$1</h3>")
+    .replace(/<\/details>\s*$/, "</div>");
+  sh.innerHTML = `<button class="iv-x" type="button" aria-label="Close">&times;</button>` + inner;
+  wire(data);
+}
+window.pcnInvite = openInvite;
+
 let busy = false;
 async function inject() {
   const slot = document.getElementById("tgCard");

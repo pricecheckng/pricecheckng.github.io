@@ -5188,18 +5188,9 @@ function renderFeedback() {
 }
 
 function renderInvite() {
-  if (!state.user) {
-    view.innerHTML = gate("Sign in with Google to get your invite link.");
-    return;
-  }
-  acctCss();
-  view.innerHTML = `<section class="page"><h1>Invite friends</h1><p style="opacity:.72;margin:0 0 10px"><a href="#market">&larr; Back</a></p><div id="tgCard" hidden></div></section>${footer()}`;
-  let n = 0;
-  const t = setInterval(() => {
-    const c = document.getElementById("inviteCard");
-    if (c) { c.open = true; clearInterval(t); }
-    else if (++n > 40) clearInterval(t);
-  }, 150);
+  // no page of its own: open the small card on top of the market page
+  location.replace("#market");
+  setTimeout(() => { if (window.pcnInvite) window.pcnInvite(); }, 150);
 }
 
 function summaryTimeSheet(cur) {
