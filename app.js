@@ -4196,9 +4196,9 @@ async function loadAdminTurso() {
   (j.tables || []).forEach((t) => (cats[t.cat] = cats[t.cat] || []).push(t));
   const fmtD = (v) => (v == null ? "-" : typeof v === "number" && v > 1e9 ? new Date(v * 1000).toISOString().slice(0, 10) : String(v));
   box.innerHTML = `<div class="ac-card"><h3>Long-term history</h3><p>What is saved in the history database. Tap a table to look inside.</p><div class="tu-cats">${Object.keys(cats)
-    .map((c) => `<div><h4 class="tu-cat">${esc(c)}</h4>${cats[c]
+    .map((c) => `<div><h4 class="tu-cat">${esc(c)}</h4><div class="tu-items">${cats[c]
       .map((t) => `<button class="tu-row" data-tu="${esc(t.name)}"><span><b>${esc(t.label)}</b><small>${t.error ? "error: " + esc(t.error) : fmtD(t.first) + " to " + fmtD(t.last)}</small></span><em>${t.error ? "!" : Number(t.rows || 0).toLocaleString()}</em></button>`)
-      .join("")}</div>`)
+      .join("")}</div></div>`)
     .join("")}</div><div id="tuView"></div></div>`;
   box.onclick = (e) => {
     const b = e.target.closest("[data-tu]");
@@ -4960,7 +4960,9 @@ main:has(#pf) .page>h1{font-size:2rem;margin:10px 0 18px}
 .tu-pg{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}.tu-pg .btn{width:auto;padding:8px 16px}
 .adm-ts{border-bottom:1px solid rgba(127,127,127,.28);margin:4px 0 12px}.adm-tsc{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.adm-tsc::-webkit-scrollbar{display:none}.adm-tsc button{flex:none;border:0;background:none;color:inherit;opacity:.6;font:inherit;font-weight:700;font-size:1.02rem;padding:12px 16px;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1px;white-space:nowrap}.adm-tsc button.on{opacity:1;border-bottom-color:#12a150}
 .adm-p[hidden]{display:none}
-@media(min-width:960px){#admPage .tu-cats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 16px}#admPage #adm .adm-sum{max-width:520px}.tu-t{font-size:.9rem}.tu-t th,.tu-t td{padding:8px 14px}}
+.tu-items{display:grid;grid-template-columns:1fr;gap:8px}.tu-items .tu-row{margin:0;height:100%}
+@media(min-width:720px){.tu-items{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}}
+@media(min-width:960px){#admPage #adm .adm-sum{max-width:520px}.tu-t{font-size:.9rem}.tu-t th,.tu-t td{padding:8px 14px}}
 .acct h1{margin-bottom:2px}.acct-sub{margin:0 0 14px;opacity:.7}
 .ac-card{border:1px solid rgba(127,127,127,.22);border-radius:18px;padding:14px;margin:0 0 12px;background:rgba(127,127,127,.05)}
 .ac-card h3{margin:0 0 2px;font-size:1.05rem}
