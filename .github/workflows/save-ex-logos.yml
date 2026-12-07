@@ -14,7 +14,7 @@ jobs:
           python3 - <<'PY'
           import requests, io, os, time
           from PIL import Image
-          M={'binance':['binance'],'okx':['okex'],'bybit':['bybit_spot'],'aster':['aster','asterdex'],'bitget':['bitget'],'gate':['gate'],'mexc':['mxc'],'coinbase':['gdax'],'hyperliquid':['hyperliquid'],'upbit':['upbit']}
+          M={'binance':['binance'],'okx':['okex'],'bybit':['bybit_spot'],'aster':['aster','asterdex'],'bitget':['bitget'],'gate':['gate','gate_io','gateio'],'mexc':['mxc'],'coinbase':['gdax'],'hyperliquid':['hyperliquid'],'upbit':['upbit']}
           for k,ids in M.items():
               out=f'ex/{k}.png'
               for i in ids:
