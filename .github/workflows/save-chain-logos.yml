@@ -36,6 +36,23 @@ jobs:
               except Exception: miss += 1; missing.append(n)
           print('saved', ok, 'missing', miss); print('MISSING:', json.dumps(missing))
           PY
+      - name: Fill remaining chains from our own coin logos
+        run: |
+          pip install pillow requests >/dev/null
+          python3 - <<'PY'
+          import requests, io, os
+          from PIL import Image
+          K='sb_publishable_SALMPOgCqaPZ4MxzUjt8vg_9yknVQFY'
+          M={'aleo':'aleo','citrea':'citrea','gate-layer':'gatechain-token','kub':'bitkub-coin','movement':'movement','pharos':'pharos-network','zig-chain':'zignaly'}
+          r=requests.get('https://lbkpdepqymfjgmoouafv.supabase.co/rest/v1/coins?select=id,image_url&id=in.('+','.join(M.values())+')',headers={'apikey':K,'Authorization':'Bearer '+K},timeout=60).json()
+          urls={x['id']:x['image_url'] for x in r}
+          for slug,cid in M.items():
+              out=f'net/c/{slug}.png'
+              if os.path.exists(out) or not urls.get(cid): print('skip',slug); continue
+              try:
+                  im=Image.open(io.BytesIO(requests.get(urls[cid],timeout=30).content)).convert('RGBA').resize((64,64),Image.LANCZOS); im.save(out,optimize=True); print('saved',slug)
+              except Exception as e: print('fail',slug,e)
+          PY
       - name: Commit
         run: |
           git config user.name "github-actions"; git config user.email "actions@github.com"
