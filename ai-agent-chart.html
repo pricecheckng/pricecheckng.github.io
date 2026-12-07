@@ -1517,7 +1517,7 @@ async function chartAction(q, box) {
   }
   const exNames = Object.keys(EXN), exHit = exNames.filter(k => new RegExp('\\b' + k + '\\b').test(t))[0];
   if (/\b(remove|clear|hide|stop|turn off)\b/.test(t) && /(overlay|compar)/.test(t) && chart.hasOverlay && chart.hasOverlay()) {
-    chart.setOverlay(null); return '<p>Done. The comparison line is removed.</p>';
+    chart.setOverlay(null); try { chart.setScale(SCV); } catch (_) {} return '<p>Done. The comparison line is removed and the price scale is back to normal.</p>';
   }
   if (/\b(overlay|compare|comparison|versus|vs)\b/.test(t) && exHit && chart.setOverlay) {
     if (exHit === exch && mt === 'spot') return '<p>You are already looking at ' + EXN[exHit] + '. Pick another exchange to compare with, for example "Overlay ' + (exch === 'bybit' ? 'OKX' : 'Bybit') + '".</p>';
@@ -1534,9 +1534,10 @@ async function chartAction(q, box) {
     return '<p>The screenshot passes the quality check: both lines start level at the left edge, and the chart is in percent so the two venues can be compared fairly.</p><p>' + EXN[exch] + ' ' + BASE() + ' is ' + sg(st.a) + ' over this view and ' + EXN[exHit] + ' is ' + sg(st.b) + '. ' + EXN[exHit] + (gap < 0 ? ' trails by ' : ' leads by ') + Math.abs(gap).toFixed(2) + ' percentage points.</p><div class="ag-note">Say "Remove the overlay" to take it off. Not financial advice.</div>';
   }
   if (/\b(clear|remove|erase|delete)\b/.test(t) && /(draw|line|level|mark|everything|\ball\b)/.test(t)) {
-    if (/(everything|\ball\b)/.test(t) && chart.hasOverlay && chart.hasOverlay()) chart.setOverlay(null);
+    const hadOv = !!(chart.hasOverlay && chart.hasOverlay());   // the comparison line is something the agent drew too
+    if (hadOv) { chart.setOverlay(null); try { chart.setScale(SCV); } catch (_) {} }
     await readChart(); const n = await stg(box, 'pen', 'clear_lines', 'removed the lines the agent drew', () => chart.clearAI(), n => n + ' removed');
-    return '<p>' + (n ? 'Done. I removed the lines I drew. Your own drawings are still there.' : 'I have no lines on the chart right now. Your own drawings stay until you delete them.') + '</p>';
+    return '<p>' + (n || hadOv ? 'Done. I removed what I drew' + (hadOv ? ', including the comparison line, and the price scale is back to normal' : '') + '. Your own drawings are still there.' : 'I have no lines on the chart right now. Your own drawings stay until you delete them.') + '</p>';
   }
   if (draw && /(support|resistance|level)/.test(t)) {
     await readChart();
