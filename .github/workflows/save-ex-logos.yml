@@ -1,0 +1,34 @@
+name: save-ex-logos
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  save:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download exchange logos
+        run: |
+          pip install pillow requests >/dev/null
+          mkdir -p ex
+          python3 - <<'PY'
+          import requests, io, os, time
+          from PIL import Image
+          M={'binance':['binance'],'okx':['okex'],'bybit':['bybit_spot'],'aster':['aster','asterdex'],'bitget':['bitget'],'gate':['gate'],'mexc':['mxc'],'coinbase':['gdax'],'hyperliquid':['hyperliquid'],'upbit':['upbit']}
+          for k,ids in M.items():
+              out=f'ex/{k}.png'
+              for i in ids:
+                  try:
+                      r=requests.get('https://api.coingecko.com/api/v3/exchanges/'+i,timeout=30)
+                      if r.status_code==429: time.sleep(40); r=requests.get('https://api.coingecko.com/api/v3/exchanges/'+i,timeout=30)
+                      u=r.json().get('image')
+                      if not u: continue
+                      im=Image.open(io.BytesIO(requests.get(u,timeout=30).content)).convert('RGBA').resize((48,48),Image.LANCZOS); im.save(out,optimize=True); print('saved',k,i); break
+                  except Exception as e: print('fail',k,i,e)
+                  time.sleep(3)
+              else: print('MISSING',k)
+          PY
+      - name: Commit
+        run: |
+          git config user.name "github-actions"; git config user.email "actions@github.com"
+          git add ex; git diff --cached --quiet && echo nothing || (git commit -m "Save exchange logos on our own site" && git pull -q --rebase && git push)
