@@ -1211,7 +1211,7 @@ function ensureFresh(force) {
 }
 let agMode = (() => { try { const m = localStorage.getItem('pcn_ai_mode'); return m === 'quick' || m === 'deep' || m === 'ultra' ? m : 'pro'; } catch (_) { return 'pro'; } })();
 const MN = { quick: 'Quick', pro: 'Pro', deep: 'Deep', ultra: 'Ultra' };
-function paintAgMode() { $('agMode').innerHTML = MN[agMode] + ' &#9662;'; document.querySelectorAll('#agModeMenu button').forEach(b => b.classList.toggle('on', b.dataset.m === agMode)); }
+function paintAgMode() { $('agMode').innerHTML = MN[agMode] + ' &#9662;'; try { $('agIn').maxLength = agMode === 'ultra' ? 700 : 380; } catch (_) {} document.querySelectorAll('#agModeMenu button').forEach(b => b.classList.toggle('on', b.dataset.m === agMode)); }
 paintAgMode();
 const LF = {};
 function paintLeft() { document.querySelectorAll('#agModeMenu [data-lf]').forEach(x => { const v = LF[x.dataset.lf]; x.textContent = v == null ? '' : '~' + v + ' question' + (v === 1 ? '' : 's') + ' left'; }); }
