@@ -180,6 +180,7 @@
   .sk-r .a { display:flex; gap:8px; margin-top:10px; } .sk-r .a button { flex:1; background:none; border:1.5px solid var(--line); color:var(--txt); font:inherit; font-size:13px; font-weight:800; padding:8px 0; border-radius:10px; cursor:pointer; } .sk-r .a button.use { border-color:var(--g,#22c55e); color:var(--g,#22c55e); } .sk-r .a button.del { flex:0 0 auto; padding:8px 12px; color:#ef4444; border-color:#ef444466; }
   #skForm { margin:8px 16px 0; display:flex; flex-direction:column; gap:8px; } #skForm input, #skForm textarea { background:var(--panel); border:1.5px solid var(--line); color:var(--txt); font:inherit; font-size:14px; padding:10px 12px; border-radius:12px; resize:none; } .sk-b { display:flex; gap:8px; } .sk-b button { flex:1; background:none; border:1.5px solid var(--line); color:var(--txt); font:inherit; font-weight:800; padding:10px 0; border-radius:10px; cursor:pointer; } .sk-b #skSave { border-color:var(--g,#22c55e); color:var(--g,#22c55e); }
   .sk-r .t .sw { flex:0 0 auto; width:40px; height:24px; border-radius:12px; border:1.5px solid var(--line); background:var(--bg); position:relative; cursor:pointer; padding:0; } .sk-r .t .sw::after { content:''; position:absolute; top:2px; left:2px; width:17px; height:17px; border-radius:50%; background:var(--mut); transition:left .15s; } .sk-r .t .sw.on { background:#16a34a; border-color:#16a34a; } .sk-r .t .sw.on::after { left:18px; background:#fff; } .sk-r.off .t span, .sk-r.off .d { opacity:.5; }
+  .sk-r .p ol { margin:4px 0 8px; padding-left:18px; } .sk-r .p li { margin-bottom:4px; } .sk-r .p b { color:var(--mut); font-size:11px; text-transform:uppercase; letter-spacing:.4px; }
   .sv-sk { display:inline-block; margin-top:8px; background:none; border:1.5px solid var(--line); color:var(--g,#22c55e); font:inherit; font-size:12px; font-weight:800; padding:5px 10px; border-radius:10px; cursor:pointer; }
   .sk-e { margin:8px 16px 0; padding:14px; border:1.5px dashed var(--line); border-radius:14px; color:var(--mut); font-size:13px; text-align:center; }
 
@@ -1178,10 +1179,10 @@ function showView(v) {
 document.querySelectorAll('.tb').forEach(b => b.onclick = () => showView(b.dataset.v));
 // ---------- Skills tab ----------
 const SKB = [
-  ['chart-review', 'Reads the trend, RSI, moving averages and levels, then gives an upside and downside case.', 'Review this chart like an analyst.'],
-  ['support-resistance', 'Marks the nearest support and resistance zones on the chart.', 'Mark the support and resistance.'],
-  ['momentum-check', 'Says whether momentum is bullish or bearish and why.', 'Is momentum bullish or bearish?'],
-  ['moving-averages', 'Adds the 50 and 200 averages so you can see the trend.', 'Add the 50 and 200 averages.'],
+  ['chart-review', 'Reads the trend, RSI, moving averages and levels, then gives an upside and downside case.', 'Review this chart like an analyst.', "A full read of the chart: trend, momentum, levels and what would prove the next move.", ["Name the pair, timeframe and live price. The newest candle is still forming, so use the last finished close for any confirmation.", "Trend: compare price with the 50 and 200 period averages and say whether they slope with or against price.", "Momentum: give RSI14 and what it means. Do not call RSI between 40 and 60 overbought or oversold.", "Levels: give the nearest support and resistance from the data, with distance in percent and number of touches. A level with one touch is weak.", "Volatility: use ATR14 to say how far price normally moves in one candle, and size every level against it.", "Volume: compare the last 5 finished candles with the previous 20. Say if activity supports the move.", "Finish with an upside case and a downside case, each with the finished close that would prove it. This is a read, not a prediction."]],
+  ['support-resistance', 'Marks the nearest support and resistance zones on the chart.', 'Mark the support and resistance.', "Where price may react: the nearest support and resistance zones.", ["List up to 3 supports and 3 resistances, using only the Levels line in the data. Never invent a level.", "For each, give the price, the distance from price in percent and in ATR14, and the number of touches.", "Treat each level as a zone about half an ATR wide, not a single price.", "One touch is weak. Two or more touches is more reliable.", "Say which level price is nearest to and what a finished close beyond it would mean.", "If a level is more than 20 percent away, say it is far away and does not matter now."]],
+  ['momentum-check', 'Says whether momentum is bullish or bearish and why.', 'Is momentum bullish or bearish?', "Whether momentum is bullish, bearish or neutral, and whether it agrees with the trend.", ["Give RSI14. Read above 55 as bullish momentum, below 45 as bearish, and in between as neutral. Say this is a reading, not a signal.", "Compare the volume of the last 5 finished candles with the previous 20. Strong momentum needs rising volume.", "Compare price with the 50 and 200 averages and say where price sits in the recent range.", "Say whether momentum agrees with the trend or fights it.", "End with the one thing that would change this read. Do not predict."]],
+  ['moving-averages', 'Adds the 50 and 200 averages so you can see the trend.', 'Add the 50 and 200 averages.', "How price sits against the 50 and 200 period averages.", ["Name the averages by the chart timeframe, for example the 50-period 4h average.", "Give the distance of price from each average in percent and in ATR14.", "Say whether price is above or below each, and whether the 50 is above or below the 200.", "Do not call a golden cross or death cross unless the data shows the averages crossing.", "Say that averages lag price, and which average is the nearest support or resistance now."]],
   ['price-range', 'Draws the current trading range.', 'Draw the current range.'],
   ['zoom-to-move', 'Zooms in on the latest big drop so you can study it.', 'Zoom in on the crash.'],
   ['compare-exchanges', 'Lays the same coin from another exchange over this chart to compare prices.', 'Overlay Bybit'],
@@ -1199,16 +1200,16 @@ const skIsOn = (name, mine) => !skOff().includes(skKey(name, mine));
 function featuredSkills() {
   const out = []; skLoad().forEach(m => { if (skIsOn(m.n, true)) out.push({ label: m.n, prompt: m.p }); });
   const F = ['chart-review', 'momentum-check', 'zoom-to-move', 'compare-exchanges'];
-  F.concat(SKB.map(b => b[0]).filter(n => !F.includes(n))).forEach(n => { const b = SKB.find(x => x[0] === n); if (b && skIsOn(n, false)) out.push({ label: b[2], prompt: b[2] }); });
+  F.concat(SKB.map(b => b[0]).filter(n => !F.includes(n))).forEach(n => { const b = SKB.find(x => x[0] === n); if (b && skIsOn(n, false)) out.push({ label: b[2], prompt: b[2], skill: b[4] ? b[0] : undefined }); });
   return out.slice(0, 4);
 }
-function runSkill(prompt) { showView('vChart'); setOpen(true); ask(prompt); }
-function skRow(name, desc, prompt, tag, idx) {
+function runSkill(prompt, name) { showView('vChart'); setOpen(true); ask(prompt, name); }
+function skRow(name, desc, prompt, tag, idx, when, steps) {
   const mine = idx != null, on = skIsOn(name, mine);
   const r = document.createElement('div'); r.className = 'sk-r' + (on ? '' : ' off');
-  r.innerHTML = '<div class="t"><button type="button" class="sw' + (on ? ' on' : '') + '" aria-label="Switch ' + esc(name) + ' on or off"></button><span>' + esc(name) + '</span>' + (tag ? '<em>' + tag + '</em>' : '') + '</div>' + (desc ? '<div class="d">' + esc(desc) + '</div>' : '') + '<div class="p">' + esc(prompt) + '</div><div class="a"><button class="use" type="button">Use</button><button class="vw" type="button">View</button>' + (idx != null ? '<button class="del" type="button">Delete</button>' : '') + '</div>';
+  r.innerHTML = '<div class="t"><button type="button" class="sw' + (on ? ' on' : '') + '" aria-label="Switch ' + esc(name) + ' on or off"></button><span>' + esc(name) + '</span>' + (tag ? '<em>' + tag + '</em>' : '') + '</div>' + (desc ? '<div class="d">' + esc(desc) + '</div>' : '') + '<div class="p">' + (steps ? '<b>when it applies</b><br>' + esc(when) + '<br><b>steps the agent follows</b><ol>' + steps.map(x => '<li>' + esc(x) + '</li>').join('') + '</ol><b>your request</b><br>' : '') + esc(prompt) + '</div><div class="a"><button class="use" type="button">Use</button><button class="vw" type="button">View</button>' + (idx != null ? '<button class="del" type="button">Delete</button>' : '') + '</div>';
   r.querySelector('.sw').onclick = () => { const k = skKey(name, mine), a = skOff(), i = a.indexOf(k); if (i >= 0) a.splice(i, 1); else a.push(k); skOffSet(a); renderSkills(); };
-  r.querySelector('.use').onclick = () => runSkill(prompt);
+  r.querySelector('.use').onclick = () => runSkill(prompt, steps ? name : undefined);
   r.querySelector('.vw').onclick = () => r.classList.toggle('open');
   if (idx != null) r.querySelector('.del').onclick = () => { const a = skLoad(); a.splice(idx, 1); skSave(a); renderSkills(); };
   return r;
@@ -1219,7 +1220,7 @@ function renderSkills() {
   if (!mine.length) L.innerHTML = '<div class="sk-e">You have no skills yet. Tap + create skill to save a request you use often.</div>';
   mine.forEach((m, i) => L.appendChild(skRow(m.n, '', m.p, '', i)));
   const B = $('skList'); B.innerHTML = ''; $('skBuilt').textContent = SKB.filter(b => skIsOn(b[0], false)).length + ' of ' + SKB.length + ' on';
-  SKB.forEach(b => B.appendChild(skRow(b[0], b[1], b[2], 'BUILT IN', null)));
+  SKB.forEach(b => B.appendChild(skRow(b[0], b[1], b[2], 'BUILT IN', null, b[3], b[4])));
 }
 $('skNew').onclick = () => { if (skLoad().length >= 20) { alert('You can save up to 20 skills. Delete one first.'); return; } $('skForm').style.display = 'flex'; $('skName').focus(); };
 $('skCancel').onclick = () => { $('skForm').style.display = 'none'; };
@@ -1313,7 +1314,7 @@ setTimeout(() => { if (DESK()) setOpen(true); }, 0);
 window.addEventListener('resize', () => { if (DESK() && !agent.classList.contains('open')) setOpen(true); });
 function setOpen(o) { if (DESK()) o = true; if (!o) { agent.classList.remove('full'); } agent.classList.toggle('open', o); $('vChart').classList.toggle('agopen', o); if (o && !msgsEl.children.length) intro(); setTimeout(() => chart.resize(), 50); }
 const SUGG = [['Skills', ['Review this chart like an analyst.', 'Is momentum bullish or bearish?', 'Zoom in on the crash.', 'Overlay Bybit']], ['Analyze', ['What is the current trend?', 'Where are support and resistance?', 'Is RSI overbought or oversold?', 'Summarize this chart']], ['Find a setup', ['What is the current setup?', 'Outline the upside and downside levels', 'Is price above or below the moving averages?']], ['Add to chart', ['Mark the support and resistance.', 'Draw the current range.', 'Add the 50 and 200 averages.', 'Clear the lines you drew.']]];
-function intro() { msgsEl.innerHTML = '<div class="ag-a"><p>Ask me about the chart you are looking at. I read its price, trend, RSI and support and resistance.</p></div><div class="ag-chips"></div>'; const c = msgsEl.querySelector('.ag-chips'); c.className = 'ag-sug'; SUGG.forEach(g => { const isSk = g[0] === 'Skills'; let items = g[1].map(q => ({ label: q, prompt: q })); if (isSk) { try { items = featuredSkills(); } catch (_) {} if (!items.length) return; } c.insertAdjacentHTML('beforeend', '<div class="ag-grp">' + g[0] + '</div>'); const r = document.createElement('div'); r.className = 'ag-row' + (isSk ? ' sk' : ''); items.forEach(it => { const b = document.createElement('button'); b.type = 'button'; b.textContent = it.label; b.onclick = () => ask(it.prompt); r.appendChild(b); }); c.appendChild(r); }); }
+function intro() { msgsEl.innerHTML = '<div class="ag-a"><p>Ask me about the chart you are looking at. I read its price, trend, RSI and support and resistance.</p></div><div class="ag-chips"></div>'; const c = msgsEl.querySelector('.ag-chips'); c.className = 'ag-sug'; SUGG.forEach(g => { const isSk = g[0] === 'Skills'; let items = g[1].map(q => ({ label: q, prompt: q })); if (isSk) { try { items = featuredSkills(); } catch (_) {} if (!items.length) return; } c.insertAdjacentHTML('beforeend', '<div class="ag-grp">' + g[0] + '</div>'); const r = document.createElement('div'); r.className = 'ag-row' + (isSk ? ' sk' : ''); items.forEach(it => { const b = document.createElement('button'); b.type = 'button'; b.textContent = it.label; b.onclick = () => ask(it.prompt, it.skill); r.appendChild(b); }); c.appendChild(r); }); }
 // saved chats (this phone only)
 const HK = 'pcn_chart_hist'; let cur = null;
 const hLoad = () => { try { return JSON.parse(localStorage.getItem(HK)) || []; } catch (_) { return []; } };
@@ -1781,7 +1782,7 @@ function showAlert(j, host, q) {
   } else { row.remove(); finish(); }
   msgsEl.scrollTop = msgsEl.scrollHeight;
 }
-async function ask(q) {
+async function ask(q, skill) {
   q = (q || '').trim(); if (q.length < 2 || busy) return;
   busy = true; $('agSend').disabled = true;
   await ensureFresh();
@@ -1817,7 +1818,7 @@ async function ask(q) {
   const tok = getToken();
   if (!tok) return done('<p>Please <a href="index.html#account" style="color:#16c784;font-weight:700">sign in with Google</a> to ask questions. It is free.</p>');
   try {
-    const call = t => fetch(SUPABASE_URL + '/functions/v1/pcn-chat2', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SUPABASE_KEY, Authorization: 'Bearer ' + t }, body: JSON.stringify({ question: q, mode: agMode, chart: ctxText, stream: true }) });
+    const call = t => fetch(SUPABASE_URL + '/functions/v1/pcn-chat2', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SUPABASE_KEY, Authorization: 'Bearer ' + t }, body: JSON.stringify({ question: q, mode: agMode, chart: ctxText, stream: true, skill: skill || undefined }) });
     let r = await call(tok);
     if (r.status === 401) { await ensureFresh(tok); const t2 = getToken(); if (t2 && t2 !== tok) r = await call(t2); }
     let j = {};
