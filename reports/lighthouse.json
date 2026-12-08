@@ -1,5 +1,5 @@
 {
- "when": "2026-12-07 16:38 UTC",
+ "when": "2026-12-08 16:12 UTC",
  "base": "https://pricecheckng.com.ng",
  "rows": [
   {
@@ -7,9 +7,9 @@
     "contrast": [
      "<b> :: Fix any of the following: Element has insufficient color contrast of 4.04 (foreground color: #308e66, background color: #ffffff, font size: 9.4pt (12.5px), font",
      "<span class=\"ch mkt-dn\"> :: Fix any of the following: Element has insufficient color contrast of 4.35 (foreground color: #dc2626, background color: #f3f3f3, font size: 8.6pt (11.5px), font",
+     "<span class=\"ch mkt-dn\"> :: Fix any of the following: Element has insufficient color contrast of 4.35 (foreground color: #dc2626, background color: #f3f3f3, font size: 8.6pt (11.5px), font",
+     "<span class=\"ch mkt-dn\"> :: Fix any of the following: Element has insufficient color contrast of 4.35 (foreground color: #dc2626, background color: #f3f3f3, font size: 8.6pt (11.5px), font",
      "<button type=\"button\" class=\"mk-nc on\" role=\"radio\" aria-checked=\"true\" data-n=\"\"> :: Fix any of the following: Element has insufficient color contrast of 2.16 (foreground color: #14b866, background color: #d9f0e3, font size: 11.4pt (15.2px), fon",
-     "<span> :: Fix any of the following: Element has insufficient color contrast of 2.69 (foreground color: #96a09a, background color: #ffffff, font size: 8.6pt (11.52px), fon",
-     "<span> :: Fix any of the following: Element has insufficient color contrast of 2.69 (foreground color: #96a09a, background color: #ffffff, font size: 8.6pt (11.52px), fon",
      "<span> :: Fix any of the following: Element has insufficient color contrast of 2.69 (foreground color: #96a09a, background color: #ffffff, font size: 8.6pt (11.52px), fon"
     ],
     "shifts": [
@@ -21,17 +21,17 @@
      "<span>"
     ],
     "label": [
-     "<a class=\"mkt-c\" href=\"fear-greed\" aria-label=\"Fear and Greed index 6\"> :: Fix any of the following: Text inside the element is not included in the accessible name"
+     "<a class=\"mkt-c\" href=\"fear-greed\" aria-label=\"Fear and Greed index 7\"> :: Fix any of the following: Text inside the element is not included in the accessible name"
     ]
    },
    "page": "/",
-   "perf": 77,
+   "perf": 74,
    "seo": 100,
    "a11y": 96,
    "bp": 93,
-   "lcp": "5.0 s",
-   "cls": "0.046",
-   "tbt": "20 ms",
+   "lcp": "5.9 s",
+   "cls": "0.034",
+   "tbt": "0 ms",
    "issues": [
     "Browser errors were logged to the console",
     "Displays images with incorrect aspect ratio",
@@ -49,19 +49,19 @@
     "label": []
    },
    "page": "/bitcoin-price",
-   "perf": 93,
+   "perf": 99,
    "seo": 100,
    "a11y": 100,
    "bp": 100,
-   "lcp": "2.6 s",
+   "lcp": "1.7 s",
    "cls": "0.01",
    "tbt": "0 ms",
    "issues": [
-    "Largest Contentful Paint element",
     "Eliminate render-blocking resources",
     "Use efficient cache lifetimes",
     "Network dependency tree",
-    "Render blocking requests"
+    "Render blocking requests",
+    "Serve static assets with an efficient cache policy"
    ]
   },
   {
@@ -74,19 +74,19 @@
     "label": []
    },
    "page": "/bitcoin-ai-chart",
-   "perf": 94,
+   "perf": 99,
    "seo": 100,
    "a11y": 100,
    "bp": 100,
-   "lcp": "2.5 s",
+   "lcp": "1.8 s",
    "cls": "0.015",
    "tbt": "0 ms",
    "issues": [
     "Eliminate render-blocking resources",
+    "Use efficient cache lifetimes",
     "Network dependency tree",
     "Render blocking requests",
-    "Serve static assets with an efficient cache policy",
-    "Serve images in next-gen formats"
+    "Serve static assets with an efficient cache policy"
    ]
   },
   {
@@ -105,11 +105,11 @@
     ]
    },
    "page": "/p2p",
-   "perf": 92,
+   "perf": 93,
    "seo": 100,
    "a11y": 95,
    "bp": 100,
-   "lcp": "2.8 s",
+   "lcp": "3.0 s",
    "cls": "0.053",
    "tbt": "0 ms",
    "issues": [
@@ -130,19 +130,19 @@
     "label": []
    },
    "page": "/converter",
-   "perf": 94,
+   "perf": 99,
    "seo": 100,
    "a11y": 100,
    "bp": 100,
-   "lcp": "2.5 s",
-   "cls": "0.013",
+   "lcp": "1.7 s",
+   "cls": "0.017",
    "tbt": "0 ms",
    "issues": [
     "Eliminate render-blocking resources",
+    "Use efficient cache lifetimes",
     "Network dependency tree",
     "Render blocking requests",
-    "Serve static assets with an efficient cache policy",
-    "Serve images in next-gen formats"
+    "Serve static assets with an efficient cache policy"
    ]
   },
   {
@@ -154,19 +154,19 @@
     "label": []
    },
    "page": "/coins",
-   "perf": 92,
+   "perf": 96,
    "seo": 100,
    "a11y": 100,
    "bp": 100,
-   "lcp": "2.5 s",
+   "lcp": "1.7 s",
    "cls": "0.099",
    "tbt": "0 ms",
    "issues": [
     "Eliminate render-blocking resources",
+    "Use efficient cache lifetimes",
     "Network dependency tree",
     "Render blocking requests",
-    "Serve static assets with an efficient cache policy",
-    "Serve images in next-gen formats"
+    "Serve static assets with an efficient cache policy"
    ]
   },
   {
@@ -178,19 +178,19 @@
     "label": []
    },
    "page": "/ethereum-price",
-   "perf": 93,
+   "perf": 99,
    "seo": 100,
    "a11y": 100,
    "bp": 100,
-   "lcp": "2.6 s",
+   "lcp": "1.7 s",
    "cls": "0.01",
    "tbt": "0 ms",
    "issues": [
-    "Largest Contentful Paint element",
     "Eliminate render-blocking resources",
     "Use efficient cache lifetimes",
     "Network dependency tree",
-    "Render blocking requests"
+    "Render blocking requests",
+    "Serve static assets with an efficient cache policy"
    ]
   }
  ]
