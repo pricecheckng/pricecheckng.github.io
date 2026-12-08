@@ -179,6 +179,8 @@
   .sk-r .d { color:var(--mut); font-size:13px; margin-top:3px; } .sk-r .p { display:none; margin-top:8px; font-size:13px; padding:8px 10px; border-radius:10px; background:var(--bg); border:1px dashed var(--line); } .sk-r.open .p { display:block; }
   .sk-r .a { display:flex; gap:8px; margin-top:10px; } .sk-r .a button { flex:1; background:none; border:1.5px solid var(--line); color:var(--txt); font:inherit; font-size:13px; font-weight:800; padding:8px 0; border-radius:10px; cursor:pointer; } .sk-r .a button.use { border-color:var(--g,#22c55e); color:var(--g,#22c55e); } .sk-r .a button.del { flex:0 0 auto; padding:8px 12px; color:#ef4444; border-color:#ef444466; }
   #skForm { margin:8px 16px 0; display:flex; flex-direction:column; gap:8px; } #skForm input, #skForm textarea { background:var(--panel); border:1.5px solid var(--line); color:var(--txt); font:inherit; font-size:14px; padding:10px 12px; border-radius:12px; resize:none; } .sk-b { display:flex; gap:8px; } .sk-b button { flex:1; background:none; border:1.5px solid var(--line); color:var(--txt); font:inherit; font-weight:800; padding:10px 0; border-radius:10px; cursor:pointer; } .sk-b #skSave { border-color:var(--g,#22c55e); color:var(--g,#22c55e); }
+  .sk-r .t .sw { flex:0 0 auto; width:40px; height:24px; border-radius:12px; border:1.5px solid var(--line); background:var(--bg); position:relative; cursor:pointer; padding:0; } .sk-r .t .sw::after { content:''; position:absolute; top:2px; left:2px; width:17px; height:17px; border-radius:50%; background:var(--mut); transition:left .15s; } .sk-r .t .sw.on { background:#16a34a; border-color:#16a34a; } .sk-r .t .sw.on::after { left:18px; background:#fff; } .sk-r.off .t span, .sk-r.off .d { opacity:.5; }
+  .sv-sk { display:inline-block; margin-top:8px; background:none; border:1.5px solid var(--line); color:var(--g,#22c55e); font:inherit; font-size:12px; font-weight:800; padding:5px 10px; border-radius:10px; cursor:pointer; }
   .sk-e { margin:8px 16px 0; padding:14px; border:1.5px dashed var(--line); border-radius:14px; color:var(--mut); font-size:13px; text-align:center; }
 
   .tabbar { display:flex; border-top:1px solid var(--line); background:var(--panel); padding-bottom:env(safe-area-inset-bottom); }
@@ -1188,10 +1190,24 @@ const SKB = [
 const SKK = 'pcn_chart_skills';
 const skLoad = () => { try { const a = JSON.parse(localStorage.getItem(SKK)); return Array.isArray(a) ? a : []; } catch (_) { return []; } };
 const skSave = a => { try { localStorage.setItem(SKK, JSON.stringify(a.slice(0, 20))); } catch (_) {} };
+const SKO = 'pcn_chart_skills_off';
+const skOff = () => { try { const a = JSON.parse(localStorage.getItem(SKO)); return Array.isArray(a) ? a : []; } catch (_) { return []; } };
+const skOffSet = a => { try { localStorage.setItem(SKO, JSON.stringify(a)); } catch (_) {} };
+const skKey = (name, mine) => (mine ? 'm:' : 'b:') + name;
+const skIsOn = (name, mine) => !skOff().includes(skKey(name, mine));
+// the skills shown on the empty chat: your own first, then the built-in ones, only those switched on
+function featuredSkills() {
+  const out = []; skLoad().forEach(m => { if (skIsOn(m.n, true)) out.push({ label: m.n, prompt: m.p }); });
+  const F = ['chart-review', 'momentum-check', 'zoom-to-move', 'compare-exchanges'];
+  F.concat(SKB.map(b => b[0]).filter(n => !F.includes(n))).forEach(n => { const b = SKB.find(x => x[0] === n); if (b && skIsOn(n, false)) out.push({ label: b[2], prompt: b[2] }); });
+  return out.slice(0, 4);
+}
 function runSkill(prompt) { showView('vChart'); setOpen(true); ask(prompt); }
 function skRow(name, desc, prompt, tag, idx) {
-  const r = document.createElement('div'); r.className = 'sk-r';
-  r.innerHTML = '<div class="t"><span>' + esc(name) + '</span>' + (tag ? '<em>' + tag + '</em>' : '') + '</div>' + (desc ? '<div class="d">' + esc(desc) + '</div>' : '') + '<div class="p">' + esc(prompt) + '</div><div class="a"><button class="use" type="button">Use</button><button class="vw" type="button">View</button>' + (idx != null ? '<button class="del" type="button">Delete</button>' : '') + '</div>';
+  const mine = idx != null, on = skIsOn(name, mine);
+  const r = document.createElement('div'); r.className = 'sk-r' + (on ? '' : ' off');
+  r.innerHTML = '<div class="t"><button type="button" class="sw' + (on ? ' on' : '') + '" aria-label="Switch ' + esc(name) + ' on or off"></button><span>' + esc(name) + '</span>' + (tag ? '<em>' + tag + '</em>' : '') + '</div>' + (desc ? '<div class="d">' + esc(desc) + '</div>' : '') + '<div class="p">' + esc(prompt) + '</div><div class="a"><button class="use" type="button">Use</button><button class="vw" type="button">View</button>' + (idx != null ? '<button class="del" type="button">Delete</button>' : '') + '</div>';
+  r.querySelector('.sw').onclick = () => { const k = skKey(name, mine), a = skOff(), i = a.indexOf(k); if (i >= 0) a.splice(i, 1); else a.push(k); skOffSet(a); renderSkills(); };
   r.querySelector('.use').onclick = () => runSkill(prompt);
   r.querySelector('.vw').onclick = () => r.classList.toggle('open');
   if (idx != null) r.querySelector('.del').onclick = () => { const a = skLoad(); a.splice(idx, 1); skSave(a); renderSkills(); };
@@ -1199,10 +1215,10 @@ function skRow(name, desc, prompt, tag, idx) {
 }
 function renderSkills() {
   const mine = skLoad(), L = $('skMine'); L.innerHTML = '';
-  $('skCount').textContent = mine.length + ' of 20';
+  $('skCount').textContent = mine.filter(m => skIsOn(m.n, true)).length + ' on \u00b7 up to 20';
   if (!mine.length) L.innerHTML = '<div class="sk-e">You have no skills yet. Tap + create skill to save a request you use often.</div>';
   mine.forEach((m, i) => L.appendChild(skRow(m.n, '', m.p, '', i)));
-  const B = $('skList'); B.innerHTML = ''; $('skBuilt').textContent = SKB.length + ' skills';
+  const B = $('skList'); B.innerHTML = ''; $('skBuilt').textContent = SKB.filter(b => skIsOn(b[0], false)).length + ' of ' + SKB.length + ' on';
   SKB.forEach(b => B.appendChild(skRow(b[0], b[1], b[2], 'BUILT IN', null)));
 }
 $('skNew').onclick = () => { if (skLoad().length >= 20) { alert('You can save up to 20 skills. Delete one first.'); return; } $('skForm').style.display = 'flex'; $('skName').focus(); };
@@ -1297,7 +1313,7 @@ setTimeout(() => { if (DESK()) setOpen(true); }, 0);
 window.addEventListener('resize', () => { if (DESK() && !agent.classList.contains('open')) setOpen(true); });
 function setOpen(o) { if (DESK()) o = true; if (!o) { agent.classList.remove('full'); } agent.classList.toggle('open', o); $('vChart').classList.toggle('agopen', o); if (o && !msgsEl.children.length) intro(); setTimeout(() => chart.resize(), 50); }
 const SUGG = [['Skills', ['Review this chart like an analyst.', 'Is momentum bullish or bearish?', 'Zoom in on the crash.', 'Overlay Bybit']], ['Analyze', ['What is the current trend?', 'Where are support and resistance?', 'Is RSI overbought or oversold?', 'Summarize this chart']], ['Find a setup', ['What is the current setup?', 'Outline the upside and downside levels', 'Is price above or below the moving averages?']], ['Add to chart', ['Mark the support and resistance.', 'Draw the current range.', 'Add the 50 and 200 averages.', 'Clear the lines you drew.']]];
-function intro() { msgsEl.innerHTML = '<div class="ag-a"><p>Ask me about the chart you are looking at. I read its price, trend, RSI and support and resistance.</p></div><div class="ag-chips"></div>'; const c = msgsEl.querySelector('.ag-chips'); c.className = 'ag-sug'; SUGG.forEach(g => { c.insertAdjacentHTML('beforeend', '<div class="ag-grp">' + g[0] + '</div>'); const r = document.createElement('div'); r.className = 'ag-row' + (g[0] === 'Skills' ? ' sk' : ''); g[1].forEach(q => { const b = document.createElement('button'); b.type = 'button'; b.textContent = q; b.onclick = () => ask(q); r.appendChild(b); }); c.appendChild(r); }); }
+function intro() { msgsEl.innerHTML = '<div class="ag-a"><p>Ask me about the chart you are looking at. I read its price, trend, RSI and support and resistance.</p></div><div class="ag-chips"></div>'; const c = msgsEl.querySelector('.ag-chips'); c.className = 'ag-sug'; SUGG.forEach(g => { const isSk = g[0] === 'Skills'; let items = g[1].map(q => ({ label: q, prompt: q })); if (isSk) { try { items = featuredSkills(); } catch (_) {} if (!items.length) return; } c.insertAdjacentHTML('beforeend', '<div class="ag-grp">' + g[0] + '</div>'); const r = document.createElement('div'); r.className = 'ag-row' + (isSk ? ' sk' : ''); items.forEach(it => { const b = document.createElement('button'); b.type = 'button'; b.textContent = it.label; b.onclick = () => ask(it.prompt); r.appendChild(b); }); c.appendChild(r); }); }
 // saved chats (this phone only)
 const HK = 'pcn_chart_hist'; let cur = null;
 const hLoad = () => { try { return JSON.parse(localStorage.getItem(HK)) || []; } catch (_) { return []; } };
@@ -1816,10 +1832,13 @@ async function ask(q) {
     if (r.status === 429) return done('<p>You have used your ' + (j.limit || '') + ' ' + MN[agMode] + ' questions for today. They reset at 1:00 AM Nigeria time. You can switch mode below.</p>');
     if (!r.ok || !j.answer) return done('<p>PCN AI could not answer right now. Please try again in a moment.</p>');
     let ans = String(j.answer).replace(/\n+\s*Sources:[\s\S]*$/, '').replace(/\(?https?:\/\/[^\s<)]+\)?/g, '').replace(/\[([^\]]+)\]\(\)/g, '$1').trim().replace(/^\s*(Upside case|Downside case|What changes the read)\s*:/gmi, '**$1:**');
-    const outHtml = md(ans) + '<div class="ag-note">' + (j.left != null ? j.left + ' ' + MN[agMode] + ' question' + (j.left === 1 ? '' : 's') + ' left today. ' : '') + 'AI answers can be wrong. Not financial advice.</div>'; if (j.left != null) box.extra(j.left + ' ' + MN[agMode] + ' left'); done(outHtml); saveTurn(q, a.innerHTML);
+    const outHtml = md(ans) + '<div class="ag-note">' + (j.left != null ? j.left + ' ' + MN[agMode] + ' question' + (j.left === 1 ? '' : 's') + ' left today. ' : '') + 'AI answers can be wrong. Not financial advice.</div><button type="button" class="sv-sk" data-q="' + esc(q.slice(0, 380)) + '">save as skill</button>'; if (j.left != null) box.extra(j.left + ' ' + MN[agMode] + ' left'); done(outHtml); saveTurn(q, a.innerHTML);
   } catch (err) { console.warn('pcn agent', err); done('<p>No connection. Please check your network and try again.</p>'); }
 }
 $('agForm').addEventListener('submit', e => { e.preventDefault(); ask(agIn.value); });
+msgsEl.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.sv-sk'); if (!b) return; const q = b.getAttribute('data-q') || ''; const a = skLoad();
+  if (a.some(x => x.p === q)) { b.textContent = 'already in Skills'; return; } if (a.length >= 20) { b.textContent = 'Skills is full (20)'; return; }
+  const n = q.toLowerCase().replace(/[^a-z0-9 ]/g, ' ').trim().split(/\s+/).slice(0, 3).join('-') || 'my-skill'; a.unshift({ n, p: q }); skSave(a); b.textContent = 'saved to Skills \u2713'; });
 
 
 setPair(); load();
