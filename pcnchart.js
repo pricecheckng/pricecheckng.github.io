@@ -571,12 +571,14 @@
         }
       }
       // MAs
+      mx.save(); mx.beginPath(); mx.rect(0, 0, plotW(), PH - volH); mx.clip();   // keep the moving averages inside the price area
       [['ma50', C.ma50], ['ma200', C.ma200]].forEach(function (m) {
         if (!show[m[0]]) return;
         var a = D[m[0]], started = false; mx.strokeStyle = m[1]; mx.lineWidth = 1.6; mx.beginPath();
         for (var j = Math.max(0, s - 1); j <= Math.min(n - 1, e + 1); j++) { if (a[j] == null) continue; var xx = xOf(j), yy = py(a[j]); if (!started) { mx.moveTo(xx, yy); started = true; } else mx.lineTo(xx, yy); }
         mx.stroke();
       });
+      mx.restore();
       if (OA && D.ovm) {
         var og = false, olast = -1; mx.save(); mx.beginPath(); mx.rect(0, 0, plotW(), PH - volH); mx.clip(); mx.strokeStyle = D.ovm.col; mx.lineWidth = 2; mx.lineJoin = 'round'; mx.beginPath();
         for (var oj = Math.max(0, s - 1); oj <= Math.min(n - 1, e + 1); oj++) { var ovv = OA(oj); if (ovv == null) continue; var ox = xOf(oj), oy = py(ovv); if (!og) { mx.moveTo(ox, oy); og = true; } else mx.lineTo(ox, oy); olast = oj; }
