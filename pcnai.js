@@ -199,7 +199,7 @@
           <button type="button" class="pcn-opt" data-mode="quick"><span><b>Quick</b> <small>&middot; Short, fast answers</small><br><small id="pcnLeftQuick"></small></span><span class="ck">&#10003;</span></button>
           <button type="button" class="pcn-opt" data-mode="pro"><span><b>Pro</b> <small>&middot; Focused research with key numbers</small><br><small id="pcnLeftPro"></small></span><span class="ck">&#10003;</span></button>
           <button type="button" class="pcn-opt" data-mode="deep"><span><b>Deep</b> <small>&middot; Full analysis: TLDR, Deep Dive, Conclusion</small><br><small id="pcnLeftDeep"></small></span><span class="ck">&#10003;</span></button>
-          <button type="button" class="pcn-opt" data-mode="ultra"><span><b>Ultra</b> <small>&middot; 3 AIs compare answers. Slower, 1 a day</small><br><small id="pcnLeftUltra"></small></span><span class="ck">&#10003;</span></button>
+          <button type="button" class="pcn-opt" data-mode="ultra"><span><b>Ultra</b> <small>&middot; Most thorough, cross-checked analysis</small><br><small id="pcnLeftUltra"></small></span><span class="ck">&#10003;</span></button>
           <button type="button" class="pcn-sheet-close" id="pcnSheetClose">Close</button>
         </div></div>
         <div class="pcn-sheet" id="pcnLibSheet"><div class="pcn-sheet-in">
@@ -484,7 +484,7 @@
       document.querySelectorAll('.pcn-opt').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-mode') === m); });
       ['Quick', 'Pro', 'Deep', 'Ultra'].forEach(function (k) {
         var v = LEFT[k.toLowerCase()];
-        document.getElementById('pcnLeft' + k).textContent = v == null ? '' : v + ' question' + (v === 1 ? '' : 's') + ' left today';
+        document.getElementById('pcnLeft' + k).textContent = v == null ? '' : '~' + v + ' question' + (v === 1 ? '' : 's') + ' left';
       });
     }
     async function loadLeft() {
