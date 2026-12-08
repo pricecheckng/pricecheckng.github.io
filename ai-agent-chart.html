@@ -439,7 +439,7 @@ setTimeout(function(){var d=document.getElementById('dtools');if(d)d.classList.a
   }, 7000);
 })();
 </script>
-<script src="pcnchart.js?v=176"></script>
+<script src="pcnchart.js?v=177"></script>
 <script src="chart-ex.js?v=172"></script>
 <script type="module">
 import { ICONS } from "./chart-icons.js?v=167";
@@ -555,6 +555,12 @@ const chart = new window.PCNChart($('cMain'), $('cRsi'), { subEl: $('subWrap'), 
       if (st) { const d = st.b - st.a; g = ' <b style="color:var(--mut);font-weight:600">' + (d > 0 ? '+' : d < 0 ? '\u2212' : '') + Math.abs(d).toFixed(2) + ' pts</b>'; }
       leg.insertAdjacentHTML('beforeend', '<span class="ovl"><i style="background:' + (o.col || '#a21caf') + '"></i>' + String(o.name || 'Compare').replace(/</g, '') + g + '</span>'); }
   } catch (_) {} return r; };
+})();
+// a comparison line belongs to one coin, venue and timeframe: clear it (and its legend badge) when any of them changes
+(function () { const sd = chart.setData; let last = '';
+  chart.setData = function (d, iv) { try { const key = symbol + '|' + exch + '|' + mt + '|' + (iv || interval);
+    if (key !== last && chart.hasOverlay && chart.hasOverlay()) { chart.setOverlay(null); try { chart.setScale(SCV); } catch (_) {} } last = key; } catch (_) {}
+    return sd.apply(chart, arguments); };
 })();
 // ---------- drawing tools ----------
 const DK = 'pcn_chart_draw';

@@ -808,7 +808,7 @@
 
     return {
       setData: function (d, interval) {
-        iv = interval || iv; D.c = d.candles || []; D.levels = d.levels || []; if (D.ov && D.ov.length !== D.c.length) { D.ov = null; D.ovm = null; }
+        iv = interval || iv; D.c = d.candles || []; D.levels = d.levels || []; if (D.ov) { if (D.ovI !== iv || !D.ovMap) { D.ov = null; D.ovm = null; } else { var om = D.ovMap; D.ov = D.c.map(function (k) { return om[k.t] != null ? om[k.t] : null; }); } }   // comparison line: drop it on a timeframe change, re-align it on a refresh
         var fill = function (arr) { var o = new Array(D.c.length).fill(null), m = {}; (arr || []).forEach(function (p) { if (p) m[p.t] = p.v; }); D.c.forEach(function (c, i) { if (m[c.t] != null) o[i] = m[c.t]; }); return o; };
         D.ma50 = fill(d.sma50); D.ma200 = fill(d.sma200); D.rsi = fill(d.rsi14);
         cross = null; size(); fit(); draw();
@@ -840,7 +840,7 @@
       setOverlay: function (o) {
         if (!o || !o.cs || !o.cs.length) { D.ov = null; D.ovm = null; draw(); return; }
         var m = {}; o.cs.forEach(function (k) { m[k.t] = k.c; });
-        D.ov = D.c.map(function (k) { return m[k.t] != null ? m[k.t] : null; }); D.ovm = { name: String(o.name || '').slice(0, 7), col: o.col || '#a21caf' }; draw();
+        D.ovMap = m; D.ovI = iv; D.ov = D.c.map(function (k) { return m[k.t] != null ? m[k.t] : null; }); D.ovm = { name: String(o.name || '').slice(0, 7), col: o.col || '#a21caf' }; draw();
       },
       hasOverlay: function () { return !!D.ov; },
       ovStats: function () {
