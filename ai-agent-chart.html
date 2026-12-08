@@ -175,9 +175,15 @@
   .pgh { padding:16px; font-size:20px; font-weight:800; }
   .sk-h { display:flex; align-items:center; justify-content:space-between; } .sk-h button { background:none; border:1.5px solid var(--g,#22c55e); color:var(--g,#22c55e); font:inherit; font-size:13px; font-weight:800; padding:7px 12px; border-radius:10px; cursor:pointer; }
   .sk-i { margin:0 16px 4px; color:var(--mut); font-size:13px; } #vSkills .grp span { float:right; font-weight:600; }
-  .sk-r { margin:8px 16px 0; padding:12px; border:1.5px solid var(--line); border-radius:14px; background:var(--panel); } .sk-r .t { display:flex; align-items:center; gap:8px; font-weight:800; font-size:15px; } .sk-r .t em { font-style:normal; font-size:10px; font-weight:800; letter-spacing:.4px; color:var(--mut); border:1px solid var(--line); border-radius:6px; padding:1px 6px; }
-  .sk-r .d { color:var(--mut); font-size:13px; margin-top:3px; } .sk-r .p { display:none; margin-top:8px; font-size:13px; padding:8px 10px; border-radius:10px; background:var(--bg); border:1px dashed var(--line); } .sk-r.open .p { display:block; }
-  .sk-r .a { display:flex; gap:8px; margin-top:10px; } .sk-r .a button { flex:1; background:none; border:1.5px solid var(--line); color:var(--txt); font:inherit; font-size:13px; font-weight:800; padding:8px 0; border-radius:10px; cursor:pointer; } .sk-r .a button.use { border-color:var(--g,#22c55e); color:var(--g,#22c55e); } .sk-r .a button.del { flex:0 0 auto; padding:8px 12px; color:#ef4444; border-color:#ef444466; }
+  .sk-r { margin:8px 16px 0; padding:12px 12px; border:1.5px solid var(--line); border-radius:14px; background:var(--panel); display:grid; grid-template-columns:auto 1fr auto; align-items:center; column-gap:12px; }
+  .sk-r .m { min-width:0; } .sk-r .t { display:flex; align-items:center; gap:8px; font-weight:800; font-size:15px; min-width:0; } .sk-r .t span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .sk-r .t em { flex:0 0 auto; font-style:normal; font-size:10px; font-weight:800; letter-spacing:.4px; color:var(--mut); border:1px solid var(--line); border-radius:6px; padding:1px 6px; }
+  .sk-r .d { color:var(--mut); font-size:13px; margin-top:2px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .sk-r .sw { flex:0 0 auto; width:44px; height:26px; border-radius:13px; border:1.5px solid var(--line); background:var(--bg); position:relative; cursor:pointer; padding:0; } .sk-r .sw::after { content:''; position:absolute; top:2px; left:2px; width:19px; height:19px; border-radius:50%; background:var(--mut); transition:left .15s; } .sk-r .sw.on { background:#16a34a; border-color:#16a34a; } .sk-r .sw.on::after { left:20px; background:#fff; }
+  .sk-r.off .m { opacity:.5; }
+  .sk-r .a { display:flex; gap:14px; } .sk-r .a button { background:none; border:0; font:inherit; font-size:14px; font-weight:800; padding:6px 2px; cursor:pointer; color:var(--mut); } .sk-r .a button.use { color:var(--g,#22c55e); }
+  .sk-r .p { display:none; grid-column:1 / -1; margin-top:10px; font-size:13px; padding:10px 12px; border-radius:10px; background:var(--bg); border:1px dashed var(--line); } .sk-r.open .p { display:block; } .sk-r .p ol { margin:4px 0 8px; padding-left:18px; } .sk-r .p li { margin-bottom:4px; } .sk-r .p b { color:var(--mut); font-size:11px; text-transform:uppercase; letter-spacing:.4px; }
+  .sk-r .p .del { display:inline-block; margin-top:6px; background:none; border:1.5px solid #ef444466; color:#ef4444; font:inherit; font-size:12px; font-weight:800; padding:5px 10px; border-radius:10px; cursor:pointer; }
+  .sk-e { cursor:pointer; }
   #skForm { margin:8px 16px 0; display:flex; flex-direction:column; gap:8px; } #skForm input, #skForm textarea { background:var(--panel); border:1.5px solid var(--line); color:var(--txt); font:inherit; font-size:14px; padding:10px 12px; border-radius:12px; resize:none; } .sk-b { display:flex; gap:8px; } .sk-b button { flex:1; background:none; border:1.5px solid var(--line); color:var(--txt); font:inherit; font-weight:800; padding:10px 0; border-radius:10px; cursor:pointer; } .sk-b #skSave { border-color:var(--g,#22c55e); color:var(--g,#22c55e); }
   .sk-r .t .sw { flex:0 0 auto; width:40px; height:24px; border-radius:12px; border:1.5px solid var(--line); background:var(--bg); position:relative; cursor:pointer; padding:0; } .sk-r .t .sw::after { content:''; position:absolute; top:2px; left:2px; width:17px; height:17px; border-radius:50%; background:var(--mut); transition:left .15s; } .sk-r .t .sw.on { background:#16a34a; border-color:#16a34a; } .sk-r .t .sw.on::after { left:18px; background:#fff; } .sk-r.off .t span, .sk-r.off .d { opacity:.5; }
   .sk-r .p ol { margin:4px 0 8px; padding-left:18px; } .sk-r .p li { margin-bottom:4px; } .sk-r .p b { color:var(--mut); font-size:11px; text-transform:uppercase; letter-spacing:.4px; }
@@ -1207,7 +1213,7 @@ function runSkill(prompt, name) { showView('vChart'); setOpen(true); ask(prompt,
 function skRow(name, desc, prompt, tag, idx, when, steps) {
   const mine = idx != null, on = skIsOn(name, mine);
   const r = document.createElement('div'); r.className = 'sk-r' + (on ? '' : ' off');
-  r.innerHTML = '<div class="t"><button type="button" class="sw' + (on ? ' on' : '') + '" aria-label="Switch ' + esc(name) + ' on or off"></button><span>' + esc(name) + '</span>' + (tag ? '<em>' + tag + '</em>' : '') + '</div>' + (desc ? '<div class="d">' + esc(desc) + '</div>' : '') + '<div class="p">' + (steps ? '<b>when it applies</b><br>' + esc(when) + '<br><b>steps the agent follows</b><ol>' + steps.map(x => '<li>' + esc(x) + '</li>').join('') + '</ol><b>your request</b><br>' : '') + esc(prompt) + '</div><div class="a"><button class="use" type="button">Use</button><button class="vw" type="button">View</button>' + (idx != null ? '<button class="del" type="button">Delete</button>' : '') + '</div>';
+  r.innerHTML = '<button type="button" class="sw' + (on ? ' on' : '') + '" aria-label="Switch ' + esc(name) + ' on or off"></button><div class="m"><div class="t"><span>' + esc(name) + '</span>' + (tag ? '<em>' + tag + '</em>' : '') + '</div><div class="d">' + esc(desc || prompt) + '</div></div><div class="a"><button class="use" type="button">Use</button><button class="vw" type="button">View</button></div><div class="p">' + (steps ? '<b>when it applies</b><br>' + esc(when) + '<br><b>steps the agent follows</b><ol>' + steps.map(x => '<li>' + esc(x) + '</li>').join('') + '</ol><b>your request</b><br>' : '') + esc(prompt) + (idx != null ? '<br><button class="del" type="button">Delete skill</button>' : '') + '</div>';
   r.querySelector('.sw').onclick = () => { const k = skKey(name, mine), a = skOff(), i = a.indexOf(k); if (i >= 0) a.splice(i, 1); else a.push(k); skOffSet(a); renderSkills(); };
   r.querySelector('.use').onclick = () => runSkill(prompt, steps ? name : undefined);
   r.querySelector('.vw').onclick = () => r.classList.toggle('open');
@@ -1217,10 +1223,10 @@ function skRow(name, desc, prompt, tag, idx, when, steps) {
 function renderSkills() {
   const mine = skLoad(), L = $('skMine'); L.innerHTML = '';
   $('skCount').textContent = mine.filter(m => skIsOn(m.n, true)).length + ' on \u00b7 up to 20';
-  if (!mine.length) L.innerHTML = '<div class="sk-e">You have no skills yet. Tap + create skill to save a request you use often.</div>';
+  if (!mine.length) { L.innerHTML = '<div class="sk-e">+ create your first skill</div>'; L.firstChild.onclick = () => $('skNew').click(); }
   mine.forEach((m, i) => L.appendChild(skRow(m.n, '', m.p, '', i)));
   const B = $('skList'); B.innerHTML = ''; $('skBuilt').textContent = SKB.filter(b => skIsOn(b[0], false)).length + ' of ' + SKB.length + ' on';
-  SKB.forEach(b => B.appendChild(skRow(b[0], b[1], b[2], 'BUILT IN', null, b[3], b[4])));
+  SKB.forEach(b => B.appendChild(skRow(b[0], b[1], b[2], '', null, b[3], b[4])));
 }
 $('skNew').onclick = () => { if (skLoad().length >= 20) { alert('You can save up to 20 skills. Delete one first.'); return; } $('skForm').style.display = 'flex'; $('skName').focus(); };
 $('skCancel').onclick = () => { $('skForm').style.display = 'none'; };
