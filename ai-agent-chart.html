@@ -184,6 +184,10 @@
   .sk-r .p { display:none; grid-column:1 / -1; margin-top:10px; font-size:13px; padding:10px 12px; border-radius:10px; background:var(--bg); border:1px dashed var(--line); } .sk-r.open .p { display:block; } .sk-r .p ol { margin:4px 0 8px; padding-left:18px; } .sk-r .p li { margin-bottom:4px; } .sk-r .p b { color:var(--mut); font-size:11px; text-transform:uppercase; letter-spacing:.4px; }
   .sk-r .p .del { display:inline-block; margin-top:6px; background:none; border:1.5px solid #ef444466; color:#ef4444; font:inherit; font-size:12px; font-weight:800; padding:5px 10px; border-radius:10px; cursor:pointer; }
   .sk-e { cursor:pointer; }
+  .sk-ov { position:fixed; inset:0; background:rgba(0,0,0,.55); z-index:60; display:flex; align-items:flex-end; } .sk-sh { width:100%; background:var(--bg); border-radius:20px 20px 0 0; padding:18px 16px 22px; display:flex; flex-direction:column; gap:10px; } .sk-sh-t { font-size:18px; font-weight:800; } .sk-sh-s { color:var(--mut); font-size:14px; margin-top:-6px; }
+  .sk-opt { text-align:left; background:var(--panel); border:1.5px solid var(--line); color:var(--txt); font:inherit; padding:14px; border-radius:14px; cursor:pointer; display:flex; flex-direction:column; gap:4px; } .sk-opt b { font-size:16px; } .sk-opt em { font-style:normal; font-size:11px; color:var(--g,#22c55e); margin-left:6px; } .sk-opt span { color:var(--mut); font-size:13px; } .sk-x { background:none; border:0; color:var(--mut); font:inherit; font-weight:800; padding:8px; cursor:pointer; }
+  .sk-pg { position:fixed; inset:0; z-index:61; background:var(--bg); overflow:auto; padding:0 16px 30px; display:flex; flex-direction:column; gap:8px; } .sk-pg .sk-top { display:flex; align-items:center; gap:12px; height:52px; font-weight:800; font-size:17px; } .sk-top button { background:none; border:0; color:var(--txt); font-size:24px; cursor:pointer; padding:4px 8px 4px 0; }
+  .sk-pg label { font-size:13px; font-weight:800; margin-top:8px; display:flex; justify-content:space-between; } .sk-pg label i { font-style:normal; color:var(--mut); font-weight:600; } #skFields, #skSay { display:flex; flex-direction:column; gap:8px; } .sk-er { color:#ef4444; font-size:13px; margin:0; } #skSave:disabled { opacity:.4; cursor:default; }
   #skForm { margin:8px 16px 0; display:flex; flex-direction:column; gap:8px; } #skForm input, #skForm textarea { background:var(--panel); border:1.5px solid var(--line); color:var(--txt); font:inherit; font-size:14px; padding:10px 12px; border-radius:12px; resize:none; } .sk-b { display:flex; gap:10px; margin-top:2px; } .sk-b button { flex:1; background:transparent; border:2px solid var(--line); border-bottom-width:5px; color:var(--txt); font:inherit; font-size:15px; font-weight:800; padding:12px 0 10px; border-radius:14px; cursor:pointer; } .sk-b button:active { border-bottom-width:2px; transform:translateY(3px); padding-bottom:13px; } .sk-b #skSave { background:#16a34a; border-color:#15803d; color:#fff; }
   .sk-r .t .sw { flex:0 0 auto; width:40px; height:24px; border-radius:12px; border:1.5px solid var(--line); background:var(--bg); position:relative; cursor:pointer; padding:0; } .sk-r .t .sw::after { content:''; position:absolute; top:2px; left:2px; width:17px; height:17px; border-radius:50%; background:var(--mut); transition:left .15s; } .sk-r .t .sw.on { background:#16a34a; border-color:#16a34a; } .sk-r .t .sw.on::after { left:18px; background:#fff; } .sk-r.off .t span, .sk-r.off .d { opacity:.5; }
   .sk-r .p ol { margin:4px 0 8px; padding-left:18px; } .sk-r .p li { margin-bottom:4px; } .sk-r .p b { color:var(--mut); font-size:11px; text-transform:uppercase; letter-spacing:.4px; }
@@ -354,6 +358,16 @@
     </form>
   </div>
   </div>
+<div id="skSheet" class="sk-ov" style="display:none"><div class="sk-sh"><div class="sk-sh-t">New skill</div><div class="sk-sh-s">How do you want to write it?</div>
+  <button type="button" id="skChat" class="sk-opt"><b>In chat <em>recommended</em></b><span>Say it in plain words. The agent writes the name, when it applies and the steps.</span></button>
+  <button type="button" id="skMan" class="sk-opt"><b>Manually</b><span>Fill in the name, when it applies and the steps yourself.</span></button>
+  <button type="button" id="skShX" class="sk-x">Cancel</button></div></div>
+<div id="skForm" class="sk-pg" style="display:none"><div class="sk-top"><button type="button" id="skBack" aria-label="Back">&#8592;</button><span>New skill</span></div>
+  <div id="skSay" style="display:none"><label>Tell the agent how you check a chart <i id="skSayN">0/400</i></label><textarea id="skSayT" maxlength="400" rows="5" placeholder="For example: when I open a coin I first look at the trend, then RSI, then whether volume is rising, and I only care about 4h."></textarea><div class="sk-b"><button id="skDraft" type="button">Write it for me</button></div><p id="skSayE" class="sk-er"></p></div>
+  <div id="skFields"><label>Name <i id="skNameN">0/30</i></label><input id="skName" maxlength="30" autocomplete="off" placeholder="my-morning-check">
+  <label>When it applies <i id="skWhenN">0/200</i></label><textarea id="skWhen" maxlength="200" rows="2" placeholder="For example: when I open a coin for the first time today"></textarea>
+  <label>Instructions <i id="skPrN">0/1500</i></label><textarea id="skPrompt" maxlength="1500" rows="9" placeholder="1. Check the trend against the 50 and 200 averages.&#10;2. Give RSI14 and what it means.&#10;3. Name the nearest support and resistance."></textarea>
+  <div class="sk-b"><button id="skSave" type="button" disabled>Save skill</button></div></div></div>
   <div id="vWatch" class="view pg" style="display:none">
     <div class="pgh">Watchlist</div>
     <div id="wlist"></div>
@@ -363,11 +377,6 @@
     <p class="sk-i">A skill is a saved request. Tap Use and the agent runs it on the chart you are looking at.</p>
     <div class="grp">Your skills <span id="skCount"></span></div>
     <div id="skMine"></div>
-    <div id="skForm" style="display:none">
-      <input id="skName" maxlength="30" placeholder="Name, for example my-morning-check" autocomplete="off">
-      <textarea id="skPrompt" maxlength="380" rows="4" placeholder="What should the agent do? For example: Review this chart, mark the support and resistance, and tell me what would prove the next move."></textarea>
-      <div class="sk-b"><button id="skSave" type="button">Save skill</button><button id="skCancel" type="button">Cancel</button></div>
-    </div>
     <div class="grp">Built in <span id="skBuilt"></span></div>
     <div id="skList"></div>
   </div>
@@ -1204,18 +1213,18 @@ const skKey = (name, mine) => (mine ? 'm:' : 'b:') + name;
 const skIsOn = (name, mine) => !skOff().includes(skKey(name, mine));
 // the skills shown on the empty chat: your own first, then the built-in ones, only those switched on
 function featuredSkills() {
-  const out = []; skLoad().forEach(m => { if (skIsOn(m.n, true)) out.push({ label: m.n, prompt: m.p }); });
+  const out = []; skLoad().forEach(m => { if (skIsOn(m.n, true)) out.push({ label: m.n, prompt: 'Run my skill "' + m.n + '" on this chart.', text: m.p }); });
   const F = ['chart-review', 'momentum-check', 'zoom-to-move', 'compare-exchanges'];
   F.concat(SKB.map(b => b[0]).filter(n => !F.includes(n))).forEach(n => { const b = SKB.find(x => x[0] === n); if (b && skIsOn(n, false)) out.push({ label: b[2], prompt: b[2], skill: b[4] ? b[0] : undefined }); });
   return out.slice(0, 4);
 }
-function runSkill(prompt, name) { showView('vChart'); setOpen(true); ask(prompt, name); }
+function runSkill(prompt, name, text) { showView('vChart'); setOpen(true); ask(text ? 'Run my skill "' + name + '" on this chart.' : prompt, name, text); }
 function skRow(name, desc, prompt, tag, idx, when, steps) {
   const mine = idx != null, on = skIsOn(name, mine);
   const r = document.createElement('div'); r.className = 'sk-r' + (on ? '' : ' off');
   r.innerHTML = '<button type="button" class="sw' + (on ? ' on' : '') + '" aria-label="Switch ' + esc(name) + ' on or off"></button><div class="m"><div class="t"><span>' + esc(name) + '</span>' + (tag ? '<em>' + tag + '</em>' : '') + '</div><div class="d">' + esc(desc || prompt) + '</div></div><div class="a"><button class="use" type="button">Use</button><button class="vw" type="button">View</button></div><div class="p">' + (steps ? '<b>when it applies</b><br>' + esc(when) + '<br><b>steps the agent follows</b><ol>' + steps.map(x => '<li>' + esc(x) + '</li>').join('') + '</ol><b>your request</b><br>' : '') + esc(prompt) + (idx != null ? '<br><button class="del" type="button">Delete skill</button>' : '') + '</div>';
   r.querySelector('.sw').onclick = () => { const k = skKey(name, mine), a = skOff(), i = a.indexOf(k); if (i >= 0) a.splice(i, 1); else a.push(k); skOffSet(a); renderSkills(); };
-  r.querySelector('.use').onclick = () => runSkill(prompt, steps ? name : undefined);
+  r.querySelector('.use').onclick = () => (mine ? runSkill(prompt, name, prompt) : runSkill(prompt, steps ? name : undefined));
   r.querySelector('.vw').onclick = () => r.classList.toggle('open');
   if (idx != null) r.querySelector('.del').onclick = () => { const a = skLoad(); a.splice(idx, 1); skSave(a); renderSkills(); };
   return r;
@@ -1224,16 +1233,41 @@ function renderSkills() {
   const mine = skLoad(), L = $('skMine'); L.innerHTML = '';
   $('skCount').textContent = mine.filter(m => skIsOn(m.n, true)).length + ' on \u00b7 up to 20';
   if (!mine.length) { L.innerHTML = '<div class="sk-e">+ create your first skill</div>'; L.firstChild.onclick = () => $('skNew').click(); }
-  mine.forEach((m, i) => L.appendChild(skRow(m.n, '', m.p, '', i)));
+  mine.forEach((m, i) => L.appendChild(skRow(m.n, m.w || '', m.p, '', i, m.w, null)));
   const B = $('skList'); B.innerHTML = ''; $('skBuilt').textContent = SKB.filter(b => skIsOn(b[0], false)).length + ' of ' + SKB.length + ' on';
   SKB.forEach(b => B.appendChild(skRow(b[0], b[1], b[2], '', null, b[3], b[4])));
 }
-$('skNew').onclick = () => { if (skLoad().length >= 20) { alert('You can save up to 20 skills. Delete one first.'); return; } $('skForm').style.display = 'flex'; $('skName').focus(); };
-$('skCancel').onclick = () => { $('skForm').style.display = 'none'; };
+const skShow = (el, on) => { el.style.display = on ? 'flex' : 'none'; };
+const skCnt = () => { [['skName', 'skNameN', 30], ['skWhen', 'skWhenN', 200], ['skPrompt', 'skPrN', 1500]].forEach(x => { $(x[1]).textContent = $(x[0]).value.length + '/' + x[2]; }); $('skSave').disabled = !($('skName').value.trim() && $('skPrompt').value.trim().length >= 5); $('skSayN').textContent = $('skSayT').value.length + '/400'; };
+['skName', 'skWhen', 'skPrompt', 'skSayT'].forEach(i => $(i).addEventListener('input', skCnt));
+function skOpen(say, vals) {
+  $('skName').value = (vals && vals.n) || ''; $('skWhen').value = (vals && vals.w) || ''; $('skPrompt').value = (vals && vals.p) || ''; $('skSayT').value = ''; $('skSayE').textContent = '';
+  skShow($('skSheet'), false); skShow($('skForm'), true); $('skSay').style.display = say ? 'flex' : 'none'; $('skFields').style.display = say ? 'none' : 'flex'; skCnt();
+}
+$('skNew').onclick = () => { if (skLoad().length >= 20) { alert('You can save up to 20 skills. Delete one first.'); return; } skShow($('skSheet'), true); };
+$('skShX').onclick = () => skShow($('skSheet'), false);
+$('skSheet').onclick = e => { if (e.target === $('skSheet')) skShow($('skSheet'), false); };
+$('skMan').onclick = () => skOpen(false);
+$('skChat').onclick = () => skOpen(true);
+$('skBack').onclick = () => skShow($('skForm'), false);
+$('skDraft').onclick = async () => {
+  const t = $('skSayT').value.trim(), btn = $('skDraft'), er = $('skSayE'); er.textContent = '';
+  if (t.length < 15) { er.textContent = 'Say a bit more, at least one full sentence.'; return; }
+  const tok = getToken(); if (!tok) { er.textContent = 'Please sign in with Google first.'; return; }
+  btn.disabled = true; btn.textContent = 'Writing...';
+  try {
+    const call = k => fetch(SUPABASE_URL + '/functions/v1/pcn-chat2', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SUPABASE_KEY, Authorization: 'Bearer ' + k }, body: JSON.stringify({ question: t, mode: 'quick', draft: true }) });
+    let r = await call(tok); if (r.status === 401) { await ensureFresh(tok); const t2 = getToken(); if (t2 && t2 !== tok) r = await call(t2); }
+    const j = await r.json().catch(() => ({}));
+    if (r.ok && j.draft) { skOpen(false, { n: j.draft.name, w: j.draft.when, p: j.draft.steps }); }
+    else er.textContent = r.status === 429 ? 'You have used your questions for today. Try again tomorrow, or write it manually.' : 'Could not write it now. Try again, or write it manually.';
+  } catch (_) { er.textContent = 'No connection. Try again.'; }
+  btn.disabled = false; btn.textContent = 'Write it for me';
+};
 $('skSave').onclick = () => {
-  const n = $('skName').value.trim().replace(/\s+/g, '-').slice(0, 30), p = $('skPrompt').value.trim().slice(0, 380);
-  if (!n || p.length < 5) { alert('Give the skill a name and tell the agent what to do.'); return; }
-  const a = skLoad(); a.unshift({ n, p }); skSave(a); $('skName').value = ''; $('skPrompt').value = ''; $('skForm').style.display = 'none'; renderSkills();
+  const n = $('skName').value.trim().replace(/\s+/g, '-').slice(0, 30), p = $('skPrompt').value.trim().slice(0, 1500), w = $('skWhen').value.trim().slice(0, 200);
+  if (!n || p.length < 5) return;
+  const a = skLoad(); a.unshift({ n, p, w }); skSave(a); skShow($('skForm'), false); renderSkills();
 };
 
 
@@ -1320,7 +1354,7 @@ setTimeout(() => { if (DESK()) setOpen(true); }, 0);
 window.addEventListener('resize', () => { if (DESK() && !agent.classList.contains('open')) setOpen(true); });
 function setOpen(o) { if (DESK()) o = true; if (!o) { agent.classList.remove('full'); } agent.classList.toggle('open', o); $('vChart').classList.toggle('agopen', o); if (o && !msgsEl.children.length) intro(); setTimeout(() => chart.resize(), 50); }
 const SUGG = [['Skills', ['Review this chart like an analyst.', 'Is momentum bullish or bearish?', 'Zoom in on the crash.', 'Overlay Bybit']], ['Analyze', ['What is the current trend?', 'Where are support and resistance?', 'Is RSI overbought or oversold?', 'Summarize this chart']], ['Find a setup', ['What is the current setup?', 'Outline the upside and downside levels', 'Is price above or below the moving averages?']], ['Add to chart', ['Mark the support and resistance.', 'Draw the current range.', 'Add the 50 and 200 averages.', 'Clear the lines you drew.']]];
-function intro() { msgsEl.innerHTML = '<div class="ag-a"><p>Ask me about the chart you are looking at. I read its price, trend, RSI and support and resistance.</p></div><div class="ag-chips"></div>'; const c = msgsEl.querySelector('.ag-chips'); c.className = 'ag-sug'; SUGG.forEach(g => { const isSk = g[0] === 'Skills'; let items = g[1].map(q => ({ label: q, prompt: q })); if (isSk) { try { items = featuredSkills(); } catch (_) {} if (!items.length) return; } c.insertAdjacentHTML('beforeend', '<div class="ag-grp">' + g[0] + '</div>'); const r = document.createElement('div'); r.className = 'ag-row' + (isSk ? ' sk' : ''); items.forEach(it => { const b = document.createElement('button'); b.type = 'button'; b.textContent = it.label; b.onclick = () => ask(it.prompt, it.skill); r.appendChild(b); }); c.appendChild(r); }); }
+function intro() { msgsEl.innerHTML = '<div class="ag-a"><p>Ask me about the chart you are looking at. I read its price, trend, RSI and support and resistance.</p></div><div class="ag-chips"></div>'; const c = msgsEl.querySelector('.ag-chips'); c.className = 'ag-sug'; SUGG.forEach(g => { const isSk = g[0] === 'Skills'; let items = g[1].map(q => ({ label: q, prompt: q })); if (isSk) { try { items = featuredSkills(); } catch (_) {} if (!items.length) return; } c.insertAdjacentHTML('beforeend', '<div class="ag-grp">' + g[0] + '</div>'); const r = document.createElement('div'); r.className = 'ag-row' + (isSk ? ' sk' : ''); items.forEach(it => { const b = document.createElement('button'); b.type = 'button'; b.textContent = it.label; b.onclick = () => ask(it.prompt, it.skill || (it.text ? it.label : undefined), it.text); r.appendChild(b); }); c.appendChild(r); }); }
 // saved chats (this phone only)
 const HK = 'pcn_chart_hist'; let cur = null;
 const hLoad = () => { try { return JSON.parse(localStorage.getItem(HK)) || []; } catch (_) { return []; } };
@@ -1788,7 +1822,7 @@ function showAlert(j, host, q) {
   } else { row.remove(); finish(); }
   msgsEl.scrollTop = msgsEl.scrollHeight;
 }
-async function ask(q, skill) {
+async function ask(q, skill, skillText) {
   q = (q || '').trim(); if (q.length < 2 || busy) return;
   busy = true; $('agSend').disabled = true;
   await ensureFresh();
@@ -1824,7 +1858,7 @@ async function ask(q, skill) {
   const tok = getToken();
   if (!tok) return done('<p>Please <a href="index.html#account" style="color:#16c784;font-weight:700">sign in with Google</a> to ask questions. It is free.</p>');
   try {
-    const call = t => fetch(SUPABASE_URL + '/functions/v1/pcn-chat2', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SUPABASE_KEY, Authorization: 'Bearer ' + t }, body: JSON.stringify({ question: q, mode: agMode, chart: ctxText, stream: true, skill: skill || undefined }) });
+    const call = t => fetch(SUPABASE_URL + '/functions/v1/pcn-chat2', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SUPABASE_KEY, Authorization: 'Bearer ' + t }, body: JSON.stringify({ question: q, mode: agMode, chart: ctxText, stream: true, skill: skillText ? undefined : (skill || undefined), skillText: skillText || undefined }) });
     let r = await call(tok);
     if (r.status === 401) { await ensureFresh(tok); const t2 = getToken(); if (t2 && t2 !== tok) r = await call(t2); }
     let j = {};
