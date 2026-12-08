@@ -1002,6 +1002,7 @@ async function load(retry) {
     const d = await r.json(); loadMs = Math.round(performance.now() - tL);
     if (my !== token) return;
     if (!r.ok || d.error) throw new Error(d.error || r.status);
+    try { const lv2 = exAnalysis(d.candles).levels; if (lv2 && lv2.length) d.analysis.levels = lv2; } catch (_) {}   // nearby swing levels, not months-old extremes
     chart.setData({ candles: d.candles, sma50: d.series.sma50, sma200: d.series.sma200, rsi14: d.series.rsi14, levels: (d.analysis.levels || []) }, interval);
     loadDrawings(); chart.setTool('cursor');
     lastD = d; source = d.source; dayOpen = d.analysis.today ? d.analysis.today.open : null;
@@ -1421,11 +1422,15 @@ function exAnalysis(cs) {
   let rsi = null; if (L > 15) { let g = 0, l = 0; for (let i = 1; i <= 14; i++) { const d = cl[i] - cl[i - 1]; d > 0 ? g += d : l -= d; } g /= 14; l /= 14; for (let i = 15; i < L; i++) { const d = cl[i] - cl[i - 1]; g = (g * 13 + (d > 0 ? d : 0)) / 14; l = (l * 13 + (d < 0 ? -d : 0)) / 14; } rsi = l === 0 ? 100 : 100 - 100 / (1 + g / l); }
   const w = cs.slice(-200), pv = [], W = 5;
   for (let i = W; i < w.length - W; i++) { let hi = true, lo = true; for (let j = i - W; j <= i + W; j++) { if (w[j].h > w[i].h) hi = false; if (w[j].l < w[i].l) lo = false; } if (hi) pv.push(w[i].h); if (lo) pv.push(w[i].l); }
+  { const r = cs.slice(-60), V = 2; for (let i = V; i < r.length - V; i++) { let hi = true, lo = true; for (let j = i - V; j <= i + V; j++) { if (r[j].h > r[i].h) hi = false; if (r[j].l < r[i].l) lo = false; } if (hi) pv.push(r[i].h); if (lo) pv.push(r[i].l); } }   // recent swings need fewer bars to confirm
+  { const r = cs.slice(-40); if (r.length > 8) { pv.push(Math.max.apply(null, r.map(k => k.h))); pv.push(Math.min.apply(null, r.map(k => k.l))); } }   // the latest high and low always count
   const px = cl[L - 1], cluster = []; pv.sort((a, b) => a - b).forEach(p => { const c = cluster[cluster.length - 1]; if (c && Math.abs(p / c.sum * c.n - 1) < 0.006) { c.sum += p; c.n++; } else cluster.push({ sum: p, n: 1 }); });
   const lv = cluster.map(c => ({ price: c.sum / c.n, touches: c.n })).map(c => Object.assign(c, { kind: c.price >= px ? 'resistance' : 'support' }));
-  const near = (k) => lv.filter(x => x.kind === k).sort((a, b) => Math.abs(a.price - px) - Math.abs(b.price - px)).slice(0, 3);
+  const near = (k) => { const all = lv.filter(x => x.kind === k).sort((a, b) => Math.abs(a.price - px) - Math.abs(b.price - px)), close = all.filter(x => Math.abs(x.price / px - 1) < 0.2); return (close.length ? close : all).slice(0, 3); };   // levels within 20% of price first; a far level only when nothing is nearby
   return { sma50: sma(50), sma200: sma(200), ema50: ema(50), ema200: ema(200), rsi14: rsi, levels: near('support').concat(near('resistance')) };
 }
+function atrLine() { try { const c = lastD.candles, N = 14; if (c.length < N + 2) return ''; let s = 0; for (let i = c.length - N - 1; i < c.length - 1; i++) { const k = c[i], pc = c[i - 1].c; s += Math.max(k.h - k.l, Math.abs(k.h - pc), Math.abs(k.l - pc)); } return 'ATR14 (average candle range, closed candles): ' + fmt(s / N) + '. '; } catch (_) { return ''; } }
+function liveLine() { try { const c = lastD.candles; if (c.length < 3) return ''; return 'The newest candle is still forming (live), so its close is not confirmed. The last finished candle closed at ' + fmt(c[c.length - 2].c) + '. '; } catch (_) { return ''; } }
 function chartContext(q) {
   const d = lastD; if (!d) return '';
   const a = d.analysis, t = a.today, c = chart.last(), n = v => v == null ? 'n/a' : fmt(v), cs = d.candles.slice(-5);
@@ -1446,7 +1451,7 @@ function chartContext(q) {
   return `Pair: ${LBL()} (${MTL[mt]}) on ${EXN[exch]}, timeframe ${tf}. Live price: ${n(c ? c.c : a.price)}.\n` +
     (t && t.open ? `Today (viewer's day): open ${n(t.open)}, high ${n(t.high)}, low ${n(t.low)}, change ${(((c ? c.c : a.price) / t.open - 1) * 100).toFixed(2)}%, volume ${n(t.volume)} ${BASE()}${t.qvol > 0 ? ' (about ' + cmp(+t.qvol) + ' ' + QT() + ')' : ''}.\n` : '') +
     `RSI14 ${a.rsi14 == null ? 'n/a' : (+a.rsi14).toFixed(1)}; SMA50 ${n(a.sma50)}; SMA200 ${n(a.sma200)}; EMA50 ${n(a.ema50)}; EMA200 ${n(a.ema200)}. These are 50-period and 200-period averages of ${tf} candles.\nLevels: ${lv}.\n` + rv +
-    'INSTRUCTION: Name moving averages by the chart timeframe, for example "50-period ' + tf + ' moving average". Never call them daily or "50-day" unless the timeframe is 1D. When you give volume, always state its unit. Answer from this chart data. Stay on the chart: price, trend, range, volume trend, moving averages, RSI, support and resistance. If the question asks about the range or volume, answer it with the exact numbers given for range and volume trend. If no support level is listed, say price is near its recent lows. Do not add news, ETF, whale or stablecoin context unless the question asks for it. Use only numbers given here and never invent a level.\n' +
+    atrLine() + liveLine() + 'INSTRUCTION: Name moving averages by the chart timeframe, for example "50-period ' + tf + ' moving average". Never call them daily or "50-day" unless the timeframe is 1D. When you give volume, always state its unit. Answer from this chart data. Stay on the chart: price, trend, range, volume trend, moving averages, RSI, support and resistance. If the question asks about the range or volume, answer it with the exact numbers given for range and volume trend. If no support level is listed, say price is near its recent lows. Do not add news, ETF, whale or stablecoin context unless the question asks for it. Use only numbers given here and never invent a level.\n' +
     (full ? 'FORMAT: Write about 120 to 170 words in plain short paragraphs, no bullet lists, no headings. First paragraph: one or two sentences on the pair, timeframe, live price, trend and RSI. Then three paragraphs that each start with a label: "Upside case:" (what price must close above, using the listed resistance and moving averages, and how far away it is), "Downside case:" (what price must close below, using the listed support or recent lows, and how far away it is), "What changes the read:" (the one level or RSI move that would flip the view). End there. Do not give financial advice.\n' : 'FORMAT: Answer the question directly in 2 to 5 short sentences. No headings. Do not repeat the whole chart summary.\n') +
     'Last 5 candles (UTC time, open/high/low/close): ' + cs.map(k => new Date(k.t).toISOString().slice(5, 16).replace('T', ' ') + ' ' + n(k.o) + '/' + n(k.h) + '/' + n(k.l) + '/' + n(k.c)).join(' | ');
 }
