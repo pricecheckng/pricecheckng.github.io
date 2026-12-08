@@ -199,6 +199,7 @@
           <button type="button" class="pcn-opt" data-mode="quick"><span><b>Quick</b> <small>&middot; Short, fast answers</small><br><small id="pcnLeftQuick"></small></span><span class="ck">&#10003;</span></button>
           <button type="button" class="pcn-opt" data-mode="pro"><span><b>Pro</b> <small>&middot; Focused research with key numbers</small><br><small id="pcnLeftPro"></small></span><span class="ck">&#10003;</span></button>
           <button type="button" class="pcn-opt" data-mode="deep"><span><b>Deep</b> <small>&middot; Full analysis: TLDR, Deep Dive, Conclusion</small><br><small id="pcnLeftDeep"></small></span><span class="ck">&#10003;</span></button>
+          <button type="button" class="pcn-opt" data-mode="ultra"><span><b>Ultra</b> <small>&middot; 3 AIs compare answers. Slower, 1 a day</small><br><small id="pcnLeftUltra"></small></span><span class="ck">&#10003;</span></button>
           <button type="button" class="pcn-sheet-close" id="pcnSheetClose">Close</button>
         </div></div>
         <div class="pcn-sheet" id="pcnLibSheet"><div class="pcn-sheet-in">
@@ -475,13 +476,13 @@
       } catch (e) {}
       return null;
     }
-    var LEFT = { quick: null, pro: null, deep: null };
-    function getMode() { try { var m = localStorage.getItem('pcn_ai_mode'); return (m === 'deep' || m === 'pro') ? m : 'quick'; } catch (e) { return 'quick'; } }
+    var LEFT = { quick: null, pro: null, deep: null, ultra: null };
+    function getMode() { try { var m = localStorage.getItem('pcn_ai_mode'); return (m === 'ultra' || m === 'deep' || m === 'pro') ? m : 'quick'; } catch (e) { return 'quick'; } }
     function paintMode() {
       var m = getMode();
-      document.getElementById('pcnMode').innerHTML = ({ deep: 'Deep', pro: 'Pro', quick: 'Quick' })[m] + ' &#9662;';
+      document.getElementById('pcnMode').innerHTML = ({ ultra: 'Ultra', deep: 'Deep', pro: 'Pro', quick: 'Quick' })[m] + ' &#9662;';
       document.querySelectorAll('.pcn-opt').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-mode') === m); });
-      ['Quick', 'Pro', 'Deep'].forEach(function (k) {
+      ['Quick', 'Pro', 'Deep', 'Ultra'].forEach(function (k) {
         var v = LEFT[k.toLowerCase()];
         document.getElementById('pcnLeft' + k).textContent = v == null ? '' : v + ' question' + (v === 1 ? '' : 's') + ' left today';
       });
@@ -491,7 +492,7 @@
       try {
         var cfg = await import('./config.js');
         var r = await fetch(cfg.SUPABASE_URL + '/rest/v1/rpc/pcn_chat_left', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: cfg.SUPABASE_KEY, Authorization: 'Bearer ' + tok }, body: '{}' });
-        if (r.ok) { var j = await r.json(); LEFT.quick = j.quick; LEFT.pro = j.pro; LEFT.deep = j.deep; paintMode(); }
+        if (r.ok) { var j = await r.json(); LEFT.quick = j.quick; LEFT.pro = j.pro; LEFT.deep = j.deep; LEFT.ultra = j.ultra; paintMode(); }
       } catch (e) {}
     }
     (function () {
@@ -640,7 +641,7 @@
       if (soft && !r.ok) return null;
       if (j && j.left != null) { LEFT[mode] = j.left; paintMode(); }
       if (r.status === 401) return 'Your sign-in has expired. Please ' + signin + ' again.';
-      if (r.status === 429) return 'You have used your ' + (j.limit || 10) + (mode === 'deep' ? ' Deep' : mode === 'pro' ? ' Pro' : '') + ' questions for today. They reset at 1:00 AM Nigeria time.' + (mode !== 'quick' ? ' You can still use another mode.' : '');
+      if (r.status === 429) return 'You have used your ' + (j.limit || 10) + (mode === 'ultra' ? ' Ultra' : mode === 'deep' ? ' Deep' : mode === 'pro' ? ' Pro' : '') + ' question' + ((j.limit || 10) === 1 ? '' : 's') + ' for today. They reset at 1:00 AM Nigeria time.' + (mode !== 'quick' ? ' You can still use another mode.' : '');
       if (r.status === 503) return 'PCN AI is very busy today. Please try again tomorrow. The question buttons below still work.';
       if (!r.ok || !j.answer) return 'PCN AI could not answer right now. Please try again in a moment.';
       var ans = String(j.answer), srcs = [];

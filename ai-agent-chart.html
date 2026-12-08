@@ -329,7 +329,7 @@
     <div id="agWl"></div>
     <div class="aghead"><span class="agt">Chat with PCN AI <button type="button" id="agHelp" aria-label="What can PCN AI do?">?</button></span><span><button id="agShare" aria-label="Share"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></button><button id="agNew" aria-label="New chat"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12v5a3 3 0 0 1-3 3H9l-5 3V7a3 3 0 0 1 3-3h6"/><path d="M18 3v6M15 6h6"/></svg></button><button id="agHist" aria-label="Past chats"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg></button><button id="agFull" aria-label="Full screen"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button id="agClose" aria-label="Hide chat"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button></span></div>
     <div id="agMsgs"></div>
-    <div id="agModeMenu"><button data-m="quick">Quick<small>Short answer, uses your Quick questions</small></button><button data-m="pro">Pro<small>More detail, uses your Pro questions</small></button><button data-m="deep">Deep<small>Full analysis with news, uses your Deep questions</small></button></div>
+    <div id="agModeMenu"><button data-m="quick">Quick<small>Short answer, uses your Quick questions</small></button><button data-m="pro">Pro<small>More detail, uses your Pro questions</small></button><button data-m="deep">Deep<small>Full analysis with news, uses your Deep questions</small></button><button data-m="ultra">Ultra<small>3 AIs compare answers. Slower, 1 a day</small></button></div>
     <form id="agForm" autocomplete="off">
       <div class="box"><textarea id="agIn" rows="1" placeholder="Ask your agent..." maxlength="380"></textarea>
         <div class="agrow"><button type="button" id="agMode">Pro &#9662;</button><button type="button" id="agMic" aria-label="Speak your question"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button type="submit" id="agSend" aria-label="Send"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M3 20.5v-6.8l9-1.7-9-1.7V3.5L22 12z"/></svg></button></div></div>
@@ -1203,8 +1203,8 @@ function ensureFresh(force) {
   })();
   return _refreshing;
 }
-let agMode = (() => { try { const m = localStorage.getItem('pcn_ai_mode'); return m === 'quick' || m === 'deep' ? m : 'pro'; } catch (_) { return 'pro'; } })();
-const MN = { quick: 'Quick', pro: 'Pro', deep: 'Deep' };
+let agMode = (() => { try { const m = localStorage.getItem('pcn_ai_mode'); return m === 'quick' || m === 'deep' || m === 'ultra' ? m : 'pro'; } catch (_) { return 'pro'; } })();
+const MN = { quick: 'Quick', pro: 'Pro', deep: 'Deep', ultra: 'Ultra' };
 function paintAgMode() { $('agMode').innerHTML = MN[agMode] + ' &#9662;'; document.querySelectorAll('#agModeMenu button').forEach(b => b.classList.toggle('on', b.dataset.m === agMode)); }
 paintAgMode();
 $('agMode').onclick = e => { e.stopPropagation(); $('agModeMenu').classList.toggle('on'); };
