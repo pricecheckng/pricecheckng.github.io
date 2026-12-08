@@ -173,6 +173,14 @@
 
   .view { flex:1; min-height:0; flex-direction:column; } .pg { overflow-y:auto; }
   .pgh { padding:16px; font-size:20px; font-weight:800; }
+  .sk-h { display:flex; align-items:center; justify-content:space-between; } .sk-h button { background:none; border:1.5px solid var(--g,#22c55e); color:var(--g,#22c55e); font:inherit; font-size:13px; font-weight:800; padding:7px 12px; border-radius:10px; cursor:pointer; }
+  .sk-i { margin:0 16px 4px; color:var(--mut); font-size:13px; } #vSkills .grp span { float:right; font-weight:600; }
+  .sk-r { margin:8px 16px 0; padding:12px; border:1.5px solid var(--line); border-radius:14px; background:var(--panel); } .sk-r .t { display:flex; align-items:center; gap:8px; font-weight:800; font-size:15px; } .sk-r .t em { font-style:normal; font-size:10px; font-weight:800; letter-spacing:.4px; color:var(--mut); border:1px solid var(--line); border-radius:6px; padding:1px 6px; }
+  .sk-r .d { color:var(--mut); font-size:13px; margin-top:3px; } .sk-r .p { display:none; margin-top:8px; font-size:13px; padding:8px 10px; border-radius:10px; background:var(--bg); border:1px dashed var(--line); } .sk-r.open .p { display:block; }
+  .sk-r .a { display:flex; gap:8px; margin-top:10px; } .sk-r .a button { flex:1; background:none; border:1.5px solid var(--line); color:var(--txt); font:inherit; font-size:13px; font-weight:800; padding:8px 0; border-radius:10px; cursor:pointer; } .sk-r .a button.use { border-color:var(--g,#22c55e); color:var(--g,#22c55e); } .sk-r .a button.del { flex:0 0 auto; padding:8px 12px; color:#ef4444; border-color:#ef444466; }
+  #skForm { margin:8px 16px 0; display:flex; flex-direction:column; gap:8px; } #skForm input, #skForm textarea { background:var(--panel); border:1.5px solid var(--line); color:var(--txt); font:inherit; font-size:14px; padding:10px 12px; border-radius:12px; resize:none; } .sk-b { display:flex; gap:8px; } .sk-b button { flex:1; background:none; border:1.5px solid var(--line); color:var(--txt); font:inherit; font-weight:800; padding:10px 0; border-radius:10px; cursor:pointer; } .sk-b #skSave { border-color:var(--g,#22c55e); color:var(--g,#22c55e); }
+  .sk-e { margin:8px 16px 0; padding:14px; border:1.5px dashed var(--line); border-radius:14px; color:var(--mut); font-size:13px; text-align:center; }
+
   .tabbar { display:flex; border-top:1px solid var(--line); background:var(--panel); padding-bottom:env(safe-area-inset-bottom); }
   .tb { flex:1; display:flex; flex-direction:column; align-items:center; gap:3px; background:none; border:0; color:var(--mut); font:inherit; font-size:11px; font-weight:700; padding:9px 0 8px; cursor:pointer; }
   .tb.on { color:var(--txt); } .tb.on svg { color:var(--acc); }
@@ -341,6 +349,19 @@
     <div class="pgh">Watchlist</div>
     <div id="wlist"></div>
   </div>
+  <div id="vSkills" class="view pg" style="display:none">
+    <div class="pgh sk-h"><span>Skills</span><button id="skNew" type="button">+ create skill</button></div>
+    <p class="sk-i">A skill is a saved request. Tap Use and the agent runs it on the chart you are looking at.</p>
+    <div class="grp">Your skills <span id="skCount"></span></div>
+    <div id="skMine"></div>
+    <div id="skForm" style="display:none">
+      <input id="skName" maxlength="30" placeholder="Name, for example my-morning-check" autocomplete="off">
+      <textarea id="skPrompt" maxlength="380" rows="4" placeholder="What should the agent do? For example: Review this chart, mark the support and resistance, and tell me what would prove the next move."></textarea>
+      <div class="sk-b"><button id="skSave" type="button">Save skill</button><button id="skCancel" type="button">Cancel</button></div>
+    </div>
+    <div class="grp">Built in <span id="skBuilt"></span></div>
+    <div id="skList"></div>
+  </div>
   <div id="vSet" class="view pg" style="display:none">
     <div class="pgh">Settings</div>
     <div class="grp">Chart</div>
@@ -358,6 +379,7 @@
   <nav class="tabbar">
     <button class="tb on" data-v="vChart"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 4v16M7 8H4v7h3M17 4v16M17 6h-3v8h3"/></svg><span>Chart</span></button>
     <button class="tb" data-v="vWatch"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg><span>Watchlist</span></button>
+    <button class="tb" data-v="vSkills"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg><span>Skills</span></button>
     <button class="tb" data-v="vSet"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Settings</span></button>
   </nav>
 </div>
@@ -1149,8 +1171,48 @@ function showView(v) {
   clearInterval(wlTimer); wlTimer = 0;
   if (v === 'vChart') requestAnimationFrame(() => chart.resize());
   if (v === 'vWatch') { renderWatch(); wlTimer = setInterval(renderWatch, 8000); }
+  if (v === 'vSkills') renderSkills();
 }
 document.querySelectorAll('.tb').forEach(b => b.onclick = () => showView(b.dataset.v));
+// ---------- Skills tab ----------
+const SKB = [
+  ['chart-review', 'Reads the trend, RSI, moving averages and levels, then gives an upside and downside case.', 'Review this chart like an analyst.'],
+  ['support-resistance', 'Marks the nearest support and resistance zones on the chart.', 'Mark the support and resistance.'],
+  ['momentum-check', 'Says whether momentum is bullish or bearish and why.', 'Is momentum bullish or bearish?'],
+  ['moving-averages', 'Adds the 50 and 200 averages so you can see the trend.', 'Add the 50 and 200 averages.'],
+  ['price-range', 'Draws the current trading range.', 'Draw the current range.'],
+  ['zoom-to-move', 'Zooms in on the latest big drop so you can study it.', 'Zoom in on the crash.'],
+  ['compare-exchanges', 'Lays the same coin from another exchange over this chart to compare prices.', 'Overlay Bybit'],
+  ['clean-chart', 'Removes everything the agent drew.', 'Clear the lines you drew.'],
+];
+const SKK = 'pcn_chart_skills';
+const skLoad = () => { try { const a = JSON.parse(localStorage.getItem(SKK)); return Array.isArray(a) ? a : []; } catch (_) { return []; } };
+const skSave = a => { try { localStorage.setItem(SKK, JSON.stringify(a.slice(0, 20))); } catch (_) {} };
+function runSkill(prompt) { showView('vChart'); setOpen(true); ask(prompt); }
+function skRow(name, desc, prompt, tag, idx) {
+  const r = document.createElement('div'); r.className = 'sk-r';
+  r.innerHTML = '<div class="t"><span>' + esc(name) + '</span>' + (tag ? '<em>' + tag + '</em>' : '') + '</div>' + (desc ? '<div class="d">' + esc(desc) + '</div>' : '') + '<div class="p">' + esc(prompt) + '</div><div class="a"><button class="use" type="button">Use</button><button class="vw" type="button">View</button>' + (idx != null ? '<button class="del" type="button">Delete</button>' : '') + '</div>';
+  r.querySelector('.use').onclick = () => runSkill(prompt);
+  r.querySelector('.vw').onclick = () => r.classList.toggle('open');
+  if (idx != null) r.querySelector('.del').onclick = () => { const a = skLoad(); a.splice(idx, 1); skSave(a); renderSkills(); };
+  return r;
+}
+function renderSkills() {
+  const mine = skLoad(), L = $('skMine'); L.innerHTML = '';
+  $('skCount').textContent = mine.length + ' of 20';
+  if (!mine.length) L.innerHTML = '<div class="sk-e">You have no skills yet. Tap + create skill to save a request you use often.</div>';
+  mine.forEach((m, i) => L.appendChild(skRow(m.n, '', m.p, '', i)));
+  const B = $('skList'); B.innerHTML = ''; $('skBuilt').textContent = SKB.length + ' skills';
+  SKB.forEach(b => B.appendChild(skRow(b[0], b[1], b[2], 'BUILT IN', null)));
+}
+$('skNew').onclick = () => { if (skLoad().length >= 20) { alert('You can save up to 20 skills. Delete one first.'); return; } $('skForm').style.display = 'flex'; $('skName').focus(); };
+$('skCancel').onclick = () => { $('skForm').style.display = 'none'; };
+$('skSave').onclick = () => {
+  const n = $('skName').value.trim().replace(/\s+/g, '-').slice(0, 30), p = $('skPrompt').value.trim().slice(0, 380);
+  if (!n || p.length < 5) { alert('Give the skill a name and tell the agent what to do.'); return; }
+  const a = skLoad(); a.unshift({ n, p }); skSave(a); $('skName').value = ''; $('skPrompt').value = ''; $('skForm').style.display = 'none'; renderSkills();
+};
+
 
 document.querySelectorAll('#agTabs button').forEach(b => b.onclick = () => {
   const w = b.dataset.t === 'w'; agent.classList.toggle('wl', w);
