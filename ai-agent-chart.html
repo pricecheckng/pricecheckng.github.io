@@ -1646,12 +1646,12 @@ function zoneLine() {
     const vol = p => { if (!tot) return ''; const b = Math.min(B - 1, Math.max(0, Math.floor((p - lo) / bw))); const r = med ? bins[b] / med : 0; return (r > 1.5 ? 'heavy traded volume here' : r < 0.6 ? 'thin traded volume here' : 'normal traded volume here') + (b === poc ? ' (the most traded band)' : ''); };
     const step = Math.pow(10, Math.floor(Math.log10(lc))) / 2, round = p => { const m = Math.round(p / step) * step; return Math.abs(p - m) <= Math.max(atr * 0.3, p * 0.003) ? m : null; };
     const r40 = c.slice(-40), h40 = Math.max.apply(null, r40.map(k => k.h)), l40 = Math.min.apply(null, r40.map(k => k.l));
-    const cross = p => { let x = 0, prev = null; c.slice(-150).forEach(k => { const s2 = k.c > p ? 1 : -1; if (prev !== null && s2 !== prev) x++; prev = s2; }); return x; };
+    const cross = p => { let x = 0, prev = null; c.slice(-150).forEach(k => { const s2 = k.c > p + atr * 0.5 ? 1 : k.c < p - atr * 0.5 ? -1 : 0; if (s2 === 0) return; if (prev !== null && s2 !== prev) x++; prev = s2; }); return x; };   // only decisive closes (half an ATR beyond the level) count, so chop inside a range is not a flip
     const near = (a, b) => Math.abs(a - b) <= atr * 0.5;
     const rows = lv.map(l => {
       const p = l.price, parts = [(l.kind) + ' ' + fmt(p), (p >= lc ? '+' : '') + ((p / lc - 1) * 100).toFixed(1) + '% / ' + ((p - lc) / atr).toFixed(1) + ' ATR', (l.touches || 1) + ' touches'];
       const rd = round(p); if (rd != null) parts.push('sits on the round number ' + fmt(rd));
-      const roles = []; if (near(p, h40)) roles.push('top edge of the last 40 candles'); if (near(p, l40)) roles.push('bottom edge of the last 40 candles'); if (cross(p) >= 3) roles.push('price has closed on both sides of it ' + cross(p) + ' times, so it may be a flipped zone');
+      const roles = []; if (near(p, h40)) roles.push('top edge of the last 40 candles'); if (near(p, l40)) roles.push('bottom edge of the last 40 candles'); if (cross(p) >= 2) roles.push('price has closed decisively (half an ATR or more) on both sides of it ' + cross(p) + ' times, so it may be a flipped zone');
       if (roles.length) parts.push('role: ' + roles.join('; ')); const v = vol(p); if (v) parts.push(v);
       return parts.join(', ');
     });
@@ -1944,7 +1944,7 @@ async function ask(q, skill, skillText) {
   const a = document.createElement('div'); a.className = 'ag-a'; msgsEl.appendChild(a); const box = mkSteps(a);
   agIn.value = ''; agIn.style.height = 'auto'; msgsEl.scrollTop = msgsEl.scrollHeight;
   skShort = skill === 'support-resistance'; let act = await chartAction(q, box); skShort = false;
-  if (typeof act === 'string' && act.indexOf('__DRAWN__') === 0) { const pr = act.slice(9).split('|'); a.insertAdjacentHTML('beforeend', '<p>I marked ' + pr[0] + ' level' + (pr[0] === '1' ? '' : 's') + ' on the ' + TFN[interval] + ' chart' + (+pr[1] < +pr[0] ? ' (' + (pr[0] - pr[1]) + ' outside the current view, zoom out to see them)' : '') + '. Here is what makes each zone matter:</p>'); act = null; q = 'Explain the support and resistance zones on this chart: ' + q; }
+  if (typeof act === 'string' && act.indexOf('__DRAWN__') === 0) { const pr = act.slice(9).split('|'); a.insertAdjacentHTML('beforeend', '<p>I marked ' + pr[0] + ' level' + (pr[0] === '1' ? '' : 's') + ' on the ' + TFN[interval] + ' chart. Details for each zone are below' + (+pr[1] < +pr[0] ? ' (' + (pr[0] - pr[1]) + ' outside the current view, zoom out to see them)' : '') + '.</p>'); act = null; q = 'Explain the support and resistance zones on this chart: ' + q; }
   let aiRow = null, tAi0 = 0;
   const done = html => { const lv = a.querySelector('.ag-live'); if (lv) lv.remove(); if (aiRow) aiRow.done(ms1(tAi0)); box.end(); a.insertAdjacentHTML('beforeend', html); msgsEl.scrollTop = msgsEl.scrollHeight; busy = false; $('agSend').disabled = false; };
   if (act) { box.extra('free'); done(act); saveTurn(q, a.innerHTML); return; }
