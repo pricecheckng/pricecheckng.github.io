@@ -42,7 +42,7 @@
   #rsiWrap { flex:0 0 18%; min-height:84px; position:relative; border-top:1px solid var(--line); margin-left:44px; }
   #dtools { position:absolute; left:-44px; top:0; bottom:0; width:44px; z-index:4; display:flex; flex-direction:column; align-items:center; gap:0; padding-top:2px; overflow-y:auto; scrollbar-width:none; border-right:1px solid var(--line); }
   #dtools::-webkit-scrollbar { display:none; }
-  #dtools button svg { width:27px; height:27px; } #dtools button { flex:none; width:40px; height:36px; border:0; border-radius:10px; background:none; color:var(--mut); display:inline-flex; align-items:center; justify-content:center; cursor:pointer; }
+  #dtools button svg { width:27px; height:27px; } #dtools button svg[viewBox="0 0 24 24"] { stroke-width:1.15; } #dtools button svg[viewBox="0 0 28 28"] { stroke-width:1.25; } #dtools #dDel svg { width:23px; height:23px; } #dtools button { flex:none; width:40px; height:36px; border:0; border-radius:10px; background:none; color:var(--mut); display:inline-flex; align-items:center; justify-content:center; cursor:pointer; }
   #dtools button.on { background:none; color:var(--acc2,#16c784); } #dtools button.dis { opacity:.35; } #dtools #curBtn.on { background:none; }
   #dFav { display:contents; }
   #dtools hr { width:24px; border:0; border-top:1px solid var(--line); margin:4px 0; }
@@ -337,7 +337,7 @@
   <div id="main"><div id="dtools" role="toolbar" aria-label="Drawing tools">
       <button type="button" id="curBtn" data-tool="cursor" class="on" aria-label="Cursor"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v6M12 15v6M3 12h6M15 12h6"/></svg></button>
       <button type="button" id="lnBtn" data-tool="line" aria-label="Lines"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 17.5l11-11"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="5" r="2"/></svg></button>
-      <button type="button" id="fibBtn" data-tool="fibmenu" aria-label="Fibonacci"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18M3 9h18M3 13h18M3 19h18"/><circle cx="5" cy="19" r="1.8" fill="currentColor"/><circle cx="19" cy="5" r="1.8" fill="currentColor"/></svg></button><button type="button" id="patBtn" data-tool="patmenu" aria-label="Patterns"><svg></svg></button><button type="button" id="gnBtn" data-tool="gnmenu" aria-label="Gann and cycles"><svg></svg></button>
+      <button type="button" id="fibBtn" data-tool="fibmenu" aria-label="Fibonacci"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4.500h18M3 9h15.500M3 13.500h18M5.200 18h15.800"/><circle cx="19.800" cy="9" r="1.700" fill="none"/><circle cx="4" cy="18" r="1.700" fill="none"/></svg></button><button type="button" id="patBtn" data-tool="patmenu" aria-label="Patterns"><svg></svg></button><button type="button" id="gnBtn" data-tool="gnmenu" aria-label="Gann and cycles"><svg></svg></button>
       <button type="button" id="prjBtn" data-tool="prjmenu" aria-label="Projection and measurer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="7" rx="1" fill="currentColor" fill-opacity=".25"/><rect x="4" y="11" width="16" height="9" rx="1"/><path d="M4 11h16"/></svg></button><button type="button" id="brsBtn" data-tool="brsmenu" aria-label="Brushes, arrows and shapes"><svg></svg></button><button type="button" data-tool="text" aria-label="Text"><svg></svg></button><button type="button" id="emBtn" aria-label="Emoji"><svg></svg></button><hr>
       <button type="button" data-tool="ruler" aria-label="Measure"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="8" width="19" height="8" rx="1.5" transform="rotate(-35 12 12)"/><path d="M8 13l1.5 1.2M11 11l1.5 1.2M14 9l1.5 1.2"/></svg></button>
       <button type="button" data-tool="zoom" aria-label="Zoom in"><svg></svg></button><button type="button" id="zoBtn" aria-label="Zoom out" style="display:none"><svg></svg></button><hr><button type="button" id="mgBtn" aria-label="Magnet"><svg></svg></button><button type="button" id="stBtn" aria-label="Stay in drawing mode"><svg></svg></button><button type="button" id="lockBtn" aria-label="Lock drawings"><svg></svg></button><button type="button" id="eyeBtn" aria-label="Hide drawings"><svg></svg></button><hr>
@@ -482,7 +482,7 @@ setTimeout(function(){var d=document.getElementById('dtools');if(d)d.classList.a
 <script src="pcnchart.js?v=177"></script>
 <script src="chart-ex.js?v=172"></script>
 <script type="module">
-import { ICONS } from "./chart-icons.js?v=171";
+import { ICONS } from "./chart-icons.js?v=172";
 window.__pcnMod = true; try { sessionStorage.removeItem("pcnRl"); } catch (_) {}
 import { SUPABASE_URL, SUPABASE_KEY } from './config.js';
 const $ = id => document.getElementById(id);

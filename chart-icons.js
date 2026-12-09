@@ -1,8 +1,8 @@
 // Drawing-tool icons for the chart page. One style for all: 28 grid, thin round lines,
 // small open circles where you tap a point (like the point handles on the chart itself).
-const S = (b) => '<svg width="24" height="24" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">' + b + '</svg>';
+const S = (b) => '<svg width="24" height="24" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">' + b + '</svg>';
 const P = (d, extra) => '<path d="' + d + '"' + (extra || '') + '/>';
-const D = (x, y, r) => '<circle cx="' + x + '" cy="' + y + '" r="' + (r || 2.2) + '"/>';
+const D = (x, y, r) => '<circle cx="' + x + '" cy="' + y + '" r="' + (r || 1.9) + '"/>';
 const F = (x, y, r) => '<circle cx="' + x + '" cy="' + y + '" r="' + (r || 2) + '" fill="currentColor" stroke="none"/>';
 const DASH = ' stroke-dasharray="2 2.6"';
 export const ICONS = {
@@ -110,7 +110,7 @@ export const ICONS = {
   proj: S(P('M5 21l6-9') + P('M14 14l6-9') + P('M5 21l9-7M11 12l9-7', DASH) + D(5, 21, 1.9) + D(11, 12, 1.9) + D(14, 14, 1.9)),
   undo: S(P('M9 7L4.5 11.5 9 16') + P('M5 11.5h10a5 5 0 010 10h-4')),
   redo: S(P('M19 7l4.5 4.5L19 16') + P('M23 11.5H13a5 5 0 000 10h4')),
-  eye: S(P('M3 13s4-7 11-7 11 7 11 7-4 7-11 7S3 13 3 13z') + '<circle cx="14" cy="13" r="3.2"/>' + P('M15 25.500c.800-2.500 2.800-3.800 5-3.500 1.500.200 1.500 2.200-.500 3.200-1.600.800-3.300.800-4.500.300z') + P('M20.500 22c0-1.500 1.800-2 2.500-1l2.800-2.500')),
+  eye: S(P('M4.500 13s3.700-6.500 9.500-6.500S23.500 13 23.500 13s-3.700 6.500-9.500 6.500S4.500 13 4.500 13z') + '<circle cx="14" cy="13" r="3.300"/>' + '<g transform="translate(14.500 17.500) scale(.42)" stroke-width="3.300">' + P('M3.200 23.800H11.500C14.500 23.800 16.800 21.500 16.800 18.800C16.800 15.800 14.800 13.800 12.200 13.800C10.400 13.800 9.200 14.800 8.600 15.600C7 18.500 5 21.500 3.200 23.800z') + P('M17.900 8.700C16.200 9.300 15.500 11.200 16.700 12.600C17.700 13.900 18.600 14.800 19.600 14.700L26.200 8.600') + '</g>'),
   eyeoff: S(P('M3 13s4-7 11-7 11 7 11 7-4 7-11 7S3 13 3 13z') + '<circle cx="14" cy="13" r="3.2"/>' + P('M5 22L23 4')),
   lock: S('<rect x="6" y="12.500" width="16" height="11" rx="2"/>' + P('M9.500 12.500V9a4.500 4.500 0 019 0v3.500') + P('M14 16v3')),
   unlock: S('<rect x="6" y="12.500" width="16" height="11" rx="2"/>' + P('M9.500 12.500V9a4.500 4.500 0 018.600-1.800') + P('M14 16v3')),
@@ -135,9 +135,9 @@ export const ICONS = {
   text: S(P('M7 7V5h14v2M14 5v18M11 23h6')),
   emoji: S('<circle cx="14" cy="14" r="9.5"/>' + P('M10 16.5a5 5 0 008 0') + F(10.8, 11.6, 1.2) + F(17.2, 11.6, 1.2)),
   zoomout: S('<circle cx="12" cy="12" r="7.5"/>' + P('M17.6 17.6L24 24M8.5 12h7')),
-  zoom: S('<circle cx="12" cy="12" r="7.5"/>' + P('M17.6 17.6L24 24M12 8.5v7M8.5 12h7')),
-  stay: S(P('M4 20l1-4L15 6l3 3L8 19z') + P('M13 8l3 3') + P('M14.5 16h6.5v4.5h-6.5z') + P('M16 16v-1.300a1.800 1.800 0 013.400-.800')),
+  zoom: S('<circle cx="12.500" cy="12.500" r="9"/>' + P('M19.200 19.200L24 24M12.500 8.500v8M8.500 12.500h8')),
+  stay: S(P('M4 22.500l1-4.500L16.500 6.500l3.500 3.500L8.500 21.500z') + P('M14 9l3.500 3.500') + '<rect x="15.500" y="18" width="8" height="6" rx="1.200"/>' + P('M17.300 18v-2.200a2.200 2.200 0 014.200-.900') + P('M19.500 20.200v1.600')),
   magnet: S(P('M6 22V13a8 8 0 0116 0v9h-4.500v-9a3.500 3.500 0 00-7 0v9z') + P('M6 18h4.500M17.500 18H22')),
-  layers: S('<path d="M14 5l9 4.6-9 4.6-9-4.6z"/><path d="M5 14l9 4.6 9-4.6"/><path d="M5 18.4l9 4.6 9-4.6"/>'),
-  ruler: S('<rect x="3" y="10" width="22" height="8.5" rx="1.6" transform="rotate(-38 14 14)"/>' + P('M9 17.4l1.8 1.5M12.4 14.8l1.8 1.5M15.8 12.2l1.8 1.5')),
+  layers: S('<path d="M14 3.500l9.500 6-9.500 6-9.500-6z"/><path d="M4.500 13.500L14 19.500l9.500-6"/><path d="M4.500 17.500L14 23.500l9.500-6"/>'),
+  ruler: S('<rect x="2.500" y="10.200" width="23" height="7.600" rx="1.300" transform="rotate(-45 14 14)"/>' + P('M8.200 14.700l2 2M11 11.900l1.500 1.500M13.800 9.100l2 2M16.600 6.300l1.500 1.500')),
 };
