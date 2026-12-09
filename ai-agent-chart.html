@@ -1718,6 +1718,7 @@ async function stg(box, icon, name, desc, work, det, fin, pause) {
 }
 const visTxt = p => { const v = chart.vis(p); return v === 0 ? 'visible' : v > 0 ? 'above the visible range' : 'below the visible range'; };
 const shotStep = box => stg(box, 'cam', 'screenshot', 'captured a chart screenshot', async () => { await raf2(); return chart.snapshot(600); }, r => r ? 'ok' : 'failed', (row, r) => row.img(r), 250);
+let skShort = false;
 async function chartAction(q, box) {
   if (!lastD) return null;
   const nC = lastD.candles.length, t = q.toLowerCase(), c = chart.last(), px = c ? c.c : lastD.analysis.price, lv = lastD.analysis.levels || [];
@@ -1825,11 +1826,12 @@ async function chartAction(q, box) {
     await stg(box, 'pen', 'create', 'marked ' + lv.length + ' level' + (lv.length === 1 ? '' : 's') + ' on the chart', () => tempLevels(), () => lv.length + ' line' + (lv.length === 1 ? '' : 's'));
     await shotStep(box);
     const nv = await stg(box, 'eye', 'read_chart', 'read the chart back to check the lines', () => lv.filter(l => chart.vis(l.price) === 0).length, n => lv.length + ' lines · ' + n + ' visible');
+    if (skShort) return '__DRAWN__' + lv.length + '|' + nv;
     const rs = lv.filter(l => l.kind === 'resistance').sort((a, b) => a.price - b.price), su = lv.filter(l => l.kind === 'support').sort((a, b) => b.price - a.price);
     const pc = v => ((v / px - 1) * 100).toFixed(1) + '%';
-    const li = a => a.map(l => '<li class="lvl" data-p="' + l.price + '">' + fmt(l.price) + ' (' + pc(l.price) + ' from price' + (l.touches ? ', touched ' + l.touches + ' times' : '') + ') – ' + visTxt(l.price) + '</li>').join('');
+    const li = a => a.map(l => '<li class="lvl" data-p="' + l.price + '">' + fmt(l.price) + ' (' + pc(l.price) + ' from price' + (l.touches ? ', touched ' + l.touches + (l.touches === 1 ? ' time' : ' times') : '') + ') – ' + visTxt(l.price) + '</li>').join('');
     return '<p>I marked ' + lv.length + ' level' + (lv.length === 1 ? '' : 's') + ' on the ' + TFN[interval] + ' chart. Price is ' + fmt(px) + '. ' + (nv === lv.length ? 'All of them are inside the current view.' : (nv ? nv + ' of them ' + (nv === 1 ? 'is' : 'are') + ' inside the current view. The rest are outside it, so zoom out or scroll to see them.' : 'None are inside the current view. Zoom out or scroll to see them.')) + '</p>' +
-      (rs.length ? '<h3>Resistance (above)</h3><ul>' + li(rs) + '</ul>' : '') + (su.length ? '<h3>Support (below)</h3><ul>' + li(su) + '</ul>' : '<p>There is no support level below. Price is near its recent lows.</p>') + '<div class="ag-note">Levels come from swing highs and lows that price has touched at least twice. Not financial advice.</div>';
+      (rs.length ? '<h3>Resistance (above)</h3><ul>' + li(rs) + '</ul>' : '') + (su.length ? '<h3>Support (below)</h3><ul>' + li(su) + '</ul>' : '<p>There is no support level below. Price is near its recent lows.</p>') + '<div class="ag-note">Levels come from swing highs and lows where price has turned. A level touched only once is weaker. Not financial advice.</div>';
   }
   if (draw && /(range|high and low|highs and lows|high\/low)/.test(t)) {
     await readChart(); const cs = lastD.candles.slice(-50); let hi = -Infinity, lo = Infinity; cs.forEach(k => { if (k.h > hi) hi = k.h; if (k.l < lo) lo = k.l; });
@@ -1939,7 +1941,8 @@ async function ask(q, skill, skillText) {
   msgsEl.insertAdjacentHTML('beforeend', '<div class="ag-u">' + esc(q) + '</div>');
   const a = document.createElement('div'); a.className = 'ag-a'; msgsEl.appendChild(a); const box = mkSteps(a);
   agIn.value = ''; agIn.style.height = 'auto'; msgsEl.scrollTop = msgsEl.scrollHeight;
-  const act = await chartAction(q, box);
+  skShort = skill === 'support-resistance'; let act = await chartAction(q, box); skShort = false;
+  if (typeof act === 'string' && act.indexOf('__DRAWN__') === 0) { const pr = act.slice(9).split('|'); a.insertAdjacentHTML('beforeend', '<p>I marked ' + pr[0] + ' level' + (pr[0] === '1' ? '' : 's') + ' on the ' + TFN[interval] + ' chart' + (+pr[1] < +pr[0] ? ' (' + (pr[0] - pr[1]) + ' outside the current view, zoom out to see them)' : '') + '. Here is what makes each zone matter:</p>'); act = null; q = 'Explain the support and resistance zones on this chart: ' + q; }
   let aiRow = null, tAi0 = 0;
   const done = html => { const lv = a.querySelector('.ag-live'); if (lv) lv.remove(); if (aiRow) aiRow.done(ms1(tAi0)); box.end(); a.insertAdjacentHTML('beforeend', html); msgsEl.scrollTop = msgsEl.scrollHeight; busy = false; $('agSend').disabled = false; };
   if (act) { box.extra('free'); done(act); saveTurn(q, a.innerHTML); return; }
