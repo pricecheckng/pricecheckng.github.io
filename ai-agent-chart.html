@@ -1595,9 +1595,9 @@ function swingLine() {
       if (pts.length < 2) return ''; const a = pts[pts.length - 2], b = pts[pts.length - 1]; if (b.i === a.i) return '';
       const m = (b.p - a.p) / (b.i - a.i), at = i => a.p + m * (i - a.i); let tch = 0; pts.forEach(q => { if (Math.abs(q.p - at(q.i)) <= atr * 0.35) tch++; });
       let broke = false; for (let i = b.i + 1; i < n; i++) { if (kind === 'L' ? c[i].c < at(i) - atr * 0.1 : c[i].c > at(i) + atr * 0.1) broke = true; }
-      const now = at(n - 1), dist = (lc - now) / atr; return (kind === 'L' ? 'Support' : 'Resistance') + ' line sloping ' + (m > 0 ? 'up' : 'down') + ' through the swing ' + (kind === 'L' ? 'lows ' : 'highs ') + fmt(a.p) + ' and ' + fmt(b.p) + ': ' + tch + ' swing touches, today at ' + fmt(now) + ', price ' + (dist >= 0 ? '+' : '') + dist.toFixed(1) + ' ATR from it, ' + (broke ? 'broken by a finished close' : 'not broken') + '. ';
+      const now = at(n - 1), dist = (lc - now) / atr; if (Math.abs(dist) > 8) return ''; return (kind === 'L' ? 'Support' : 'Resistance') + ' line sloping ' + (m > 0 ? 'up' : 'down') + ' through the swing ' + (kind === 'L' ? 'lows ' : 'highs ') + fmt(a.p) + ' and ' + fmt(b.p) + ': ' + tch + ' swing touches, today at ' + fmt(now) + ', price ' + (dist >= 0 ? '+' : '') + dist.toFixed(1) + ' ATR from it, ' + (broke ? 'broken by a finished close' : 'not broken') + '. ';
     };
-    const tls = (tl(sw.filter(x => x.t === 'L').slice(-3), 'L') + tl(sw.filter(x => x.t === 'H').slice(-3), 'H'));
+    const up = /^up/.test(trend), dn = /^down/.test(trend), tls = ((up || !dn) ? tl(sw.filter(x => x.t === 'L').slice(-3), 'L') : '') + ((dn || !up) ? tl(sw.filter(x => x.t === 'H').slice(-3), 'H') : '');   // only the line that fits the structure; a lows line under a downtrend is a far extrapolation
     return 'SWINGS (' + tf + ', finished candles, oldest to newest, a tag compares a swing with the previous swing of the same kind; EQ means within half an ATR): ' + out.join('; ') + '. Structure: ' + trend + '. ' + pull + prot + (tls ? 'TREND LINES: ' + tls : '') + '\n';
   } catch (_) { return ''; }
 }
