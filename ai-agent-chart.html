@@ -1971,7 +1971,7 @@ async function ask(q, skill, skillText) {
   const tok = getToken();
   if (!tok) return done('<p>Please <a href="index.html#account" style="color:#16c784;font-weight:700">sign in with Google</a> to ask questions. It is free.</p>');
   try {
-    const call = t => fetch(SUPABASE_URL + '/functions/v1/pcn-chat2', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SUPABASE_KEY, Authorization: 'Bearer ' + t }, body: JSON.stringify({ question: q, mode: agMode, chart: ctxFull, stream: true, skill: skillText ? undefined : (skill || undefined), skillText: skillText || undefined }) });
+    const call = t => fetch(SUPABASE_URL + '/functions/v1/pcn-chat2', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SUPABASE_KEY, Authorization: 'Bearer ' + t }, body: JSON.stringify({ question: q, mode: agMode, chart: ctxFull, stream: true, candles: (skill === 'swing-points' || skill === 'trend-lines') && lastD ? lastD.candles.slice(-401).map(k => [k.h, k.l, k.c]) : undefined, tf: TFN[interval], skill: skillText ? undefined : (skill || undefined), skillText: skillText || undefined }) });
     let r = await call(tok);
     if (r.status === 401) { await ensureFresh(tok); const t2 = getToken(); if (t2 && t2 !== tok) r = await call(t2); }
     let j = {};
