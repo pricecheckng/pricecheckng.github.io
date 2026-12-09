@@ -19,7 +19,7 @@
   var N = function (x) { return +x; };
   var JP = function (u, body) { var c = window.AbortController ? new AbortController() : null, t = setTimeout(function () { if (c) c.abort(); }, 8000);
     return fetch(u, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal: c ? c.signal : undefined }).then(function (r) { clearTimeout(t); if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }, function (e) { clearTimeout(t); throw new Error(e && e.name === 'AbortError' ? 'timeout' : (e && e.message) || 'failed'); }); };
-  var MSI = { '15m': 9e5, '1h': 36e5, '4h': 144e5, '1d': 864e5, '1w': 6048e5 };
+  var MSI = { '1m': 6e4, '5m': 3e5, '30m': 18e5, '3h': 108e5, '1M': 2592e6, '15m': 9e5, '1h': 36e5, '4h': 144e5, '1d': 864e5, '1w': 6048e5 };
   var E = {};
   var first = function (tries) {   // run the attempts one after another, use the first that answers with data
     var i = 0, err = null;
@@ -38,7 +38,7 @@
         var s = new Set(); l.forEach(function (x) { if (x.quoteCcy === 'USDT' && x.state === 'live') s.add(String(x.baseCcy).toUpperCase()); }); return s; });
     },
     candles: function (sy, iv) {
-      var bar = { '15m': '15m', '1h': '1H', '4h': '4H', '1d': '1Dutc', '1w': '1Wutc' }[iv];
+      var bar = { '1m': '1m', '5m': '5m', '30m': '30m', '1M': '1Mutc', '15m': '15m', '1h': '1H', '4h': '4H', '1d': '1Dutc', '1w': '1Wutc' }[iv];
       return first(OH.map(function (h) { return function () { return J(h + '/api/v5/market/candles?instId=' + sy + '-USDT&bar=' + bar + '&limit=300').then(function (r) { return r.data || []; }); }; })).then(function (d) {
         return d.map(function (k) { return { t: N(k[0]), o: N(k[1]), h: N(k[2]), l: N(k[3]), c: N(k[4]), v: N(k[5]) }; }).reverse(); });
     },
@@ -55,7 +55,7 @@
         var s = new Set(); ((r.result && r.result.list) || []).forEach(function (x) { if (x.quoteCoin === 'USDT' && x.status === 'Trading') s.add(String(x.baseCoin).toUpperCase()); }); return s; });
     },
     candles: function (sy, iv) {
-      var i = { '15m': '15', '1h': '60', '4h': '240', '1d': 'D', '1w': 'W' }[iv];
+      var i = { '1m': '1', '5m': '5', '30m': '30', '1M': 'M', '15m': '15', '1h': '60', '4h': '240', '1d': 'D', '1w': 'W' }[iv];
       return J('https://api.bybit.com/v5/market/kline?category=spot&symbol=' + sy + 'USDT&interval=' + i + '&limit=500').then(function (r) {
         return ((r.result && r.result.list) || []).map(function (k) { return { t: N(k[0]), o: N(k[1]), h: N(k[2]), l: N(k[3]), c: N(k[4]), v: N(k[5]) }; }).reverse(); });
     },
@@ -72,7 +72,7 @@
         var s = new Set(); (r || []).forEach(function (x) { if (x.quote === 'USDT' && x.trade_status === 'tradable') s.add(String(x.base).toUpperCase()); }); return s; });
     },
     candles: function (sy, iv) {
-      var i = { '15m': '15m', '1h': '1h', '4h': '4h', '1d': '1d', '1w': '7d' }[iv];
+      var i = { '1m': '1m', '5m': '5m', '30m': '30m', '15m': '15m', '1h': '1h', '4h': '4h', '1d': '1d', '1w': '7d' }[iv];
       return J('https://api.gateio.ws/api/v4/spot/candlesticks?currency_pair=' + sy + '_USDT&interval=' + i + '&limit=500').then(function (r) {
         return (r || []).map(function (k) { return { t: N(k[0]) * 1000, o: N(k[5]), h: N(k[3]), l: N(k[4]), c: N(k[2]), v: N(k[6]) }; }); });
     },
@@ -91,9 +91,9 @@
       ]).then(function (a) { return new Set(a); });
     },
     candles: function (sy, iv) {
-      var cm = { '15m': 'Min15', '1h': 'Min60', '4h': 'Hour4', '1d': 'Day1', '1w': 'Week1' }[iv];
-      var v3 = { '15m': ['15m'], '1h': ['60m', '1h'], '4h': ['4h', '240m'], '1d': ['1d', '1D'], '1w': ['1W', '1w'] }[iv];
-      var v2 = { '15m': '15m', '1h': '60m', '4h': '4h', '1d': '1d', '1w': '1W' }[iv];
+      var cm = { '1m': 'Min1', '5m': 'Min5', '30m': 'Min30', '1M': 'Month1', '15m': 'Min15', '1h': 'Min60', '4h': 'Hour4', '1d': 'Day1', '1w': 'Week1' }[iv];
+      var v3 = { '1m': ['1m'], '5m': ['5m'], '30m': ['30m'], '1M': ['1M'], '15m': ['15m'], '1h': ['60m', '1h'], '4h': ['4h', '240m'], '1d': ['1d', '1D'], '1w': ['1W', '1w'] }[iv];
+      var v2 = { '1m': '1m', '5m': '5m', '30m': '30m', '1M': '1M', '15m': '15m', '1h': '60m', '4h': '4h', '1d': '1d', '1w': '1W' }[iv];
       var tries = v3.map(function (i) { return function () { return J('https://api.mexc.com/api/v3/klines?symbol=' + sy + 'USDT&interval=' + i + '&limit=500').then(function (r) {
         return (r || []).map(function (k) { return { t: N(k[0]), o: N(k[1]), h: N(k[2]), l: N(k[3]), c: N(k[4]), v: N(k[5]) }; }); }); }; });
       tries.push(function () { return J('https://www.mexc.com/open/api/v2/market/kline?symbol=' + sy + '_USDT&interval=' + v2 + '&limit=500').then(function (r) {
@@ -117,7 +117,7 @@
         var s = new Set(); (r.data || []).forEach(function (x) { if (x.quoteCoin === 'USDT' && x.status === 'online') s.add(String(x.baseCoin).toUpperCase()); }); return s; });
     },
     candles: function (sy, iv) {
-      var g = { '15m': '15min', '1h': '1h', '4h': '4h', '1d': '1day', '1w': '1week' }[iv];
+      var g = { '1m': '1min', '5m': '5min', '30m': '30min', '1M': '1M', '15m': '15min', '1h': '1h', '4h': '4h', '1d': '1day', '1w': '1week' }[iv];
       return J('https://api.bitget.com/api/v2/spot/market/candles?symbol=' + sy + 'USDT&granularity=' + g + '&limit=500').then(function (r) {
         return asc((r.data || []).map(function (k) { return { t: N(k[0]), o: N(k[1]), h: N(k[2]), l: N(k[3]), c: N(k[4]), v: N(k[5]) }; })); });
     },
@@ -345,6 +345,44 @@
 
   /* build weekly candles (weeks start Monday 00:00 UTC) from daily ones, for markets whose weekly feed is empty */
   function weekly(ds) { var out = [], cur = null; (ds || []).forEach(function (k) { var d = new Date(k.t), w = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()) - ((d.getUTCDay() + 6) % 7) * 864e5; if (!cur || cur.t !== w) { cur = { t: w, o: k.o, h: k.h, l: k.l, c: k.c, v: k.v }; out.push(cur); } else { cur.h = Math.max(cur.h, k.h); cur.l = Math.min(cur.l, k.l); cur.c = k.c; cur.v += k.v; } }); return out; }
+
+  /* Binance spot: used for the extra timeframes (1m, 5m, 30m, 1 month); 15m to 1w still come from our own server */
+  E.binance = {
+    name: 'Binance',
+    list: function () { return Promise.resolve(new Set()); },
+    candles: function (sy, iv) {
+      var i = { '1m': '1m', '5m': '5m', '15m': '15m', '30m': '30m', '1h': '1h', '4h': '4h', '1d': '1d', '1w': '1w', '1M': '1M' }[iv];
+      return J('https://api.binance.com/api/v3/klines?symbol=' + sy + 'USDT&interval=' + i + '&limit=500').then(function (d) {
+        return d.map(function (k) { return { t: N(k[0]), o: N(k[1]), h: N(k[2]), l: N(k[3]), c: N(k[4]), v: N(k[5]) }; }); });
+    },
+    ticker: function (sy) {
+      return J('https://api.binance.com/api/v3/ticker/24hr?symbol=' + sy + 'USDT').then(function (d) { return { last: N(d.lastPrice), open: N(d.openPrice), high: N(d.highPrice), low: N(d.lowPrice), vol: N(d.volume), qvol: N(d.quoteVolume) }; });
+    }
+  };
+
+  /* timeframes an exchange can give: the five basics, 30m and 3h built from smaller candles, and 1m, 5m, 30m, 1 month where the exchange has them itself */
+  var NAT = { binance: ['1m', '5m', '30m', '1M'], okx: ['1m', '5m', '30m', '1M'], bybit: ['1m', '5m', '30m', '1M'], bitget: ['1m', '5m', '30m', '1M'], mexc: ['1m', '5m', '30m', '1M'], gate: ['1m', '5m', '30m'] };
+  var ORDER = ['1m', '5m', '15m', '30m', '1h', '3h', '4h', '1d', '1w', '1M'];
+  E.sup = function (ex, type) {
+    var ok = ['15m', '1h', '4h', '1d', '1w', '30m', '3h'];
+    if ((!type || type === 'spot') && NAT[ex]) NAT[ex].forEach(function (x) { if (ok.indexOf(x) < 0) ok.push(x); });
+    return ORDER.filter(function (x) { return ok.indexOf(x) >= 0; });
+  };
+  var agg = function (cs, step) {   // join smaller candles into bigger ones that start on an exact multiple of the step
+    var out = [], cur = null;
+    (cs || []).forEach(function (k) { var b = Math.floor(k.t / step) * step; if (!cur || cur.t !== b) { cur = { t: b, o: k.o, h: k.h, l: k.l, c: k.c, v: k.v }; out.push(cur); } else { cur.h = Math.max(cur.h, k.h); cur.l = Math.min(cur.l, k.l); cur.c = k.c; cur.v += k.v; } });
+    return out;
+  };
+  var wrap = function (ex, type, A) {
+    if (!A || A.__w || !A.candles) return; A.__w = 1; var inner = A.candles, nat = (!type || type === 'spot') && NAT[ex] || [];
+    A.candles = function (id, iv) {
+      if (nat.indexOf(iv) >= 0 || (iv !== '30m' && iv !== '3h')) return inner.call(A, id, iv);
+      return inner.call(A, id, iv === '3h' ? '1h' : '15m').then(function (c) { return agg(c, iv === '3h' ? 108e5 : 18e5); });
+    };
+  };
+  Object.keys(E).forEach(function (ex) { if (E[ex] && typeof E[ex] === 'object' && E[ex].candles) wrap(ex, 'spot', E[ex]); });
+  Object.keys(M).forEach(function (ex) { Object.keys(M[ex] || {}).forEach(function (t) { wrap(ex, t, M[ex][t]); }); });
+
   E.caps = { binance: ['spot', 'perp', 'future', 'option'], okx: ['spot', 'perp', 'future', 'option'], bybit: ['spot', 'perp', 'future'], gate: ['spot', 'perp', 'future'], bitget: ['spot', 'perp'], mexc: ['spot', 'perp'], aster: ['spot', 'perp'], hyperliquid: ['perp'], coinbase: ['spot'], upbit: ['spot'] };
   E.mk = function (ex, type) { return M[ex] && M[ex][type]; };
 
