@@ -1,6 +1,6 @@
 /* PriceCheck NG - exchange data for the chart page (OKX, Bybit, Gate, MEXC). Binance is handled inside ai-agent-chart. */
 (function () {
-  var ALLOWED = /^https:\/\/(www\.okx\.com|aws\.okx\.com|api\.mexc\.com|contract\.mexc\.com|www\.mexc\.com|api\.upbit\.com|fapi\.binance\.com|eapi\.binance\.com|fapi\.asterdex\.com|api\.bybit\.com|api\.gateio\.ws|api\.bitget\.com)\//;
+  var ALLOWED = /^https:\/\/(www\.okx\.com|aws\.okx\.com|api\.mexc\.com|contract\.mexc\.com|www\.mexc\.com|api\.upbit\.com|fapi\.binance\.com|api\.binance\.com|data-api\.binance\.vision|eapi\.binance\.com|fapi\.asterdex\.com|api\.bybit\.com|api\.gateio\.ws|api\.bitget\.com)\//;
   var direct = function (u, opt, ms) { var c = window.AbortController ? new AbortController() : null, t = setTimeout(function () { if (c) c.abort(); }, ms || 8000);
     return fetch(u, Object.assign({ signal: c ? c.signal : undefined }, opt || {})).then(function (r) { clearTimeout(t); if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }, function (e) { clearTimeout(t); throw new Error(e && e.name === 'AbortError' ? 'timeout' : (e && e.message) || 'failed'); }); };
   /* if an exchange cannot be reached directly (blocked network), ask our own server to fetch it. window.PCNEX_PROXY = { url, key } is set by the page.
@@ -352,11 +352,11 @@
     list: function () { return Promise.resolve(new Set()); },
     candles: function (sy, iv) {
       var i = { '1m': '1m', '5m': '5m', '15m': '15m', '30m': '30m', '1h': '1h', '4h': '4h', '1d': '1d', '1w': '1w', '1M': '1M' }[iv];
-      return J('https://api.binance.com/api/v3/klines?symbol=' + sy + 'USDT&interval=' + i + '&limit=500').then(function (d) {
+      return first(['https://api.binance.com/api/v3', 'https://data-api.binance.vision/api/v3'].map(function (h) { return function () { return J(h + '/klines?symbol=' + sy + 'USDT&interval=' + i + '&limit=500'); }; })).then(function (d) {
         return d.map(function (k) { return { t: N(k[0]), o: N(k[1]), h: N(k[2]), l: N(k[3]), c: N(k[4]), v: N(k[5]) }; }); });
     },
     ticker: function (sy) {
-      return J('https://api.binance.com/api/v3/ticker/24hr?symbol=' + sy + 'USDT').then(function (d) { return { last: N(d.lastPrice), open: N(d.openPrice), high: N(d.highPrice), low: N(d.lowPrice), vol: N(d.volume), qvol: N(d.quoteVolume) }; });
+      return first(['https://api.binance.com/api/v3', 'https://data-api.binance.vision/api/v3'].map(function (h) { return function () { return J(h + '/ticker/24hr?symbol=' + sy + 'USDT').then(function (d) { return [d]; }); }; })).then(function (a) { return a[0]; }).then(function (d) { return { last: N(d.lastPrice), open: N(d.openPrice), high: N(d.highPrice), low: N(d.lowPrice), vol: N(d.volume), qvol: N(d.quoteVolume) }; });
     }
   };
 
