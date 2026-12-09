@@ -1585,7 +1585,8 @@ function swingLine() {
         const tr = legs.filter(g => g.up === dirUp), T2 = tr[tr.length - 1], T1 = tr[tr.length - 2];
         if (T1 && T2 && T2.k > T1.k) {
           const pb = legs.find(g => g.k === T1.k + 1);
-          pull = 'Pushes in the trend direction (' + (dirUp ? 'up' : 'down') + '): previous ' + fmt(T1.size) + ' (' + (T1.size / atr).toFixed(1) + ' ATR, ' + T1.bars + ' bars); latest ' + fmt(T2.size) + ' (' + (T2.size / atr).toFixed(1) + ' ATR, ' + T2.bars + ' bars), which is ' + (T2.size / T1.size * 100).toFixed(0) + '% of the previous push' + (T2.bars > T1.bars * 1.25 && T2.size < T1.size ? ', slower and smaller' : '') + '. ' + (pb ? 'The pullback between them retraced ' + (pb.size / T1.size * 100).toFixed(0) + '% of the previous push. ' : '');
+          pull = 'Pushes in the trend direction (' + (dirUp ? 'up' : 'down') + '): previous ' + fmt(T1.size) + ' (' + (T1.size / atr).toFixed(1) + ' ATR, ' + T1.bars + ' bars); latest ' + fmt(T2.size) + ' (' + (T2.size / atr).toFixed(1) + ' ATR, ' + T2.bars + ' bars), which is ' + (T2.size / T1.size * 100).toFixed(0) + '% of the previous push' + (T2.bars > T1.bars * 1.25 && T2.size < T1.size ? ', slower and smaller' : '') + '. ' + (pb ? 'The pullback between them retraced ' + (pb.size / T1.size * 100).toFixed(0) + '% of the previous push. ' : '')
+          const pa = legs.find(g => g.k === T2.k + 1); if (pa) pull += 'The pullback after the latest push so far retraced ' + (pa.size / T2.size * 100).toFixed(0) + '% of it (' + (pa.size / atr).toFixed(1) + ' ATR, ' + pa.bars + ' bars). ';
         }
         const lastSw = sw[sw.length - 1], mv = lc - lastSw.p; pull += 'Since the last swing (' + (lastSw.t === 'H' ? 'high' : 'low') + ' ' + fmt(lastSw.p) + ') price has moved ' + (mv >= 0 ? 'up ' : 'down ') + fmt(Math.abs(mv)) + ' (' + (Math.abs(mv) / atr).toFixed(1) + ' ATR). ';
       }
