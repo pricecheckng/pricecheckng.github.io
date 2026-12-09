@@ -1201,6 +1201,8 @@ const SKB = [
   ['price-range', 'Draws the current trading range.', 'Draw the current range.'],
   ['zoom-to-move', 'Zooms in on the latest big drop so you can study it.', 'Zoom in on the crash.'],
   ['compare-exchanges', 'Lays the same coin from another exchange over this chart to compare prices.', 'Overlay Bybit'],
+  ['swing-points', 'Labels the swings HH, HL, LH or LL and shows whether the trend gains or loses strength.', 'Label the swings and tell me if the trend is gaining or losing strength.', "Labels the swings HH, HL, LH or LL and adds what the tags hide: the size of each leg in ATR, how deep each pullback was and how long each push took. Use for swings, pivots or the HH HL sequence.", ["Use only the SWINGS line in the data. Never invent a swing.", "Read each tag: HH or LH for highs, HL or LL for lows, EQ when two swings are within about half an ATR. Two equal highs or lows are a double test of that price.", "Legs: compare the size of each push in the trend direction, in price and ATR, and each pullback as a share of the push before it. Smaller pushes with deeper pullbacks mean the trend is losing strength before any swing breaks. Bigger pushes with shallow pullbacks mean it is gaining strength.", "Time: compare the bars each push took. A push that takes longer to cover less ground is slowing, even while the tags still read HH and HL.", "End of the sequence: name the swing that protects the trend and the finished close that would end it. Use the line given in the data.", "Say it is a reading of the structure, not a signal. The user most wants to know whether the trend holds and whether it is gaining or losing strength."]],
+  ['trend-lines', 'Finds the trend line a trader would watch and says if it holds or is broken.', 'Find the trend line and tell me if it holds.', "Finds the trend line a trader would watch, through the last swing lows in an uptrend or the last swing highs in a downtrend, and checks its touches, distance and whether a finished close broke it. Use for trend lines, support lines or channel edges.", ["Use only the TREND LINES line in the data. Never invent a line or a price.", "Pick the line that fits the structure: the rising line under an uptrend, the falling line over a downtrend. Say if the structure is mixed and no single line is clean.", "Give the number of swing touches. Two touches is only a candidate line, three or more is a line traders watch.", "Give today's value of the line and the distance of price from it in ATR.", "Say whether a finished close has broken it. A line is broken only by a finished close, never by a wick or the forming candle.", "A line is a zone, not an exact price. Never call a hold or a break a prediction. Say what a finished close beyond it would change."]],
   ['clean-chart', 'Removes everything the agent drew.', 'Clear the lines you drew.'],
 ];
 const SKK = 'pcn_chart_skills';
@@ -1556,6 +1558,37 @@ function exAnalysis(cs) {
   const near = (k) => { const all = lv.filter(x => x.kind === k).sort((a, b) => Math.abs(a.price - px) - Math.abs(b.price - px)), close = all.filter(x => Math.abs(x.price / px - 1) < 0.2); return (close.length ? close : all).slice(0, 3); };   // levels within 20% of price first; a far level only when nothing is nearby
   return { sma50: sma(50), sma200: sma(200), ema50: ema(50), ema200: ema(200), rsi14: rsi, levels: near('support').concat(near('resistance')) };
 }
+// swings, legs and trend lines from FINISHED candles only (the newest candle is still forming)
+function swingLine() {
+  try {
+    const all = lastD.candles.slice(0, -1), c = all.slice(-300), n = c.length, W = 4; if (n < 30) return '';
+    let atr = 0; for (let i = n - 14; i < n; i++) atr += Math.max(c[i].h - c[i].l, Math.abs(c[i].h - c[i - 1].c), Math.abs(c[i].l - c[i - 1].c)); atr /= 14;
+    const raw = [];
+    for (let i = W; i < n - W; i++) { let hi = true, lo = true; for (let j = i - W; j <= i + W; j++) { if (c[j].h > c[i].h) hi = false; if (c[j].l < c[i].l) lo = false; } if (hi) raw.push({ i, t: 'H', p: c[i].h }); if (lo) raw.push({ i, t: 'L', p: c[i].l }); }
+    raw.sort((a, b) => a.i - b.i);
+    const sw = []; raw.forEach(x => { const l = sw[sw.length - 1]; if (l && l.t === x.t) { if ((x.t === 'H' && x.p > l.p) || (x.t === 'L' && x.p < l.p)) sw[sw.length - 1] = x; } else sw.push(x); });   // alternate high, low, high ...
+    if (sw.length < 4) return '';
+    const lastH = {}, tag = x => { const pv = lastH[x.t]; lastH[x.t] = x; if (!pv) return ''; if (Math.abs(x.p - pv.p) <= atr * 0.5) return 'EQ' + x.t; return x.t === 'H' ? (x.p > pv.p ? 'HH' : 'LH') : (x.p > pv.p ? 'HL' : 'LL'); };
+    sw.forEach(x => { x.tag = tag(x); });
+    const tf = TFN[interval], rec = sw.slice(-6), out = [];
+    rec.forEach((x, k) => { const bars = n - 1 - x.i; let leg = ''; if (k > 0) { const p = rec[k - 1], d = Math.abs(x.p - p.p); leg = ', leg ' + (x.p > p.p ? 'up ' : 'down ') + fmt(d) + ' (' + (d / atr).toFixed(1) + ' ATR) in ' + (x.i - p.i) + ' bars'; } out.push((x.tag || x.t) + ' ' + fmt(x.p) + ' (' + bars + ' bars ago' + leg + ')'); });
+    let pull = ''; const L = sw.slice(-4); if (L.length === 4) { const push = Math.abs(L[1].p - L[0].p), back = Math.abs(L[2].p - L[1].p), push2 = Math.abs(L[3].p - L[2].p); pull = 'Pullback depth: the last pullback retraced ' + (back / push * 100).toFixed(0) + '% of the push before it; the latest push is ' + (push2 / push * 100).toFixed(0) + '% the size of the one before. '; }
+    const hs = sw.filter(x => x.t === 'H').slice(-2), ls = sw.filter(x => x.t === 'L').slice(-2), lc = c[n - 1].c;
+    let trend = 'mixed';
+    if (hs.length === 2 && ls.length === 2) { const hu = hs[1].p > hs[0].p, lu = ls[1].p > ls[0].p; trend = hu && lu ? 'uptrend (higher highs and higher lows)' : (!hu && !lu ? 'downtrend (lower highs and lower lows)' : 'mixed (highs and lows disagree)'); }
+    let prot = '';
+    if (/^up/.test(trend)) { const k = ls[1]; prot = 'A finished close below the last higher low ' + fmt(k.p) + ' would end the uptrend (now ' + ((lc / k.p - 1) * 100).toFixed(1) + '% above it, ' + ((lc - k.p) / atr).toFixed(1) + ' ATR). '; }
+    else if (/^down/.test(trend)) { const k = hs[1]; prot = 'A finished close above the last lower high ' + fmt(k.p) + ' would end the downtrend (now ' + ((k.p / lc - 1) * 100).toFixed(1) + '% below it, ' + ((k.p - lc) / atr).toFixed(1) + ' ATR). '; }
+    const tl = (pts, kind) => {
+      if (pts.length < 2) return ''; const a = pts[pts.length - 2], b = pts[pts.length - 1]; if (b.i === a.i) return '';
+      const m = (b.p - a.p) / (b.i - a.i), at = i => a.p + m * (i - a.i); let tch = 0; pts.forEach(q => { if (Math.abs(q.p - at(q.i)) <= atr * 0.35) tch++; });
+      let broke = false; for (let i = b.i + 1; i < n; i++) { if (kind === 'L' ? c[i].c < at(i) - atr * 0.1 : c[i].c > at(i) + atr * 0.1) broke = true; }
+      const now = at(n - 1), dist = (lc - now) / atr; return (kind === 'L' ? 'Support' : 'Resistance') + ' line sloping ' + (m > 0 ? 'up' : 'down') + ' through the swing ' + (kind === 'L' ? 'lows ' : 'highs ') + fmt(a.p) + ' and ' + fmt(b.p) + ': ' + tch + ' swing touches, today at ' + fmt(now) + ', price ' + (dist >= 0 ? '+' : '') + dist.toFixed(1) + ' ATR from it, ' + (broke ? 'broken by a finished close' : 'not broken') + '. ';
+    };
+    const tls = (tl(sw.filter(x => x.t === 'L').slice(-3), 'L') + tl(sw.filter(x => x.t === 'H').slice(-3), 'H'));
+    return 'SWINGS (' + tf + ', finished candles, oldest to newest, a tag compares a swing with the previous swing of the same kind; EQ means within half an ATR): ' + out.join('; ') + '. Structure: ' + trend + '. ' + pull + prot + (tls ? 'TREND LINES: ' + tls : '') + '\n';
+  } catch (_) { return ''; }
+}
 function atrLine() { try { const c = lastD.candles, N = 14; if (c.length < N + 2) return ''; let s = 0; for (let i = c.length - N - 1; i < c.length - 1; i++) { const k = c[i], pc = c[i - 1].c; s += Math.max(k.h - k.l, Math.abs(k.h - pc), Math.abs(k.l - pc)); } return 'ATR14 (average candle range, closed candles): ' + fmt(s / N) + '. '; } catch (_) { return ''; } }
 function liveLine() { try { const c = lastD.candles; if (c.length < 3) return ''; return 'The newest candle is still forming (live), so its close is not confirmed. The last finished candle closed at ' + fmt(c[c.length - 2].c) + '. '; } catch (_) { return ''; } }
 function chartContext(q) {
@@ -1578,7 +1611,7 @@ function chartContext(q) {
   return `Pair: ${LBL()} (${MTL[mt]}) on ${EXN[exch]}, timeframe ${tf}. Live price: ${n(c ? c.c : a.price)}.\n` +
     (t && t.open ? `Today (viewer's day): open ${n(t.open)}, high ${n(t.high)}, low ${n(t.low)}, change ${(((c ? c.c : a.price) / t.open - 1) * 100).toFixed(2)}%, volume ${n(t.volume)} ${BASE()}${t.qvol > 0 ? ' (about ' + cmp(+t.qvol) + ' ' + QT() + ')' : ''}.\n` : '') +
     `RSI14 ${a.rsi14 == null ? 'n/a' : (+a.rsi14).toFixed(1)}; SMA50 ${n(a.sma50)}; SMA200 ${n(a.sma200)}; EMA50 ${n(a.ema50)}; EMA200 ${n(a.ema200)}. These are 50-period and 200-period averages of ${tf} candles.\nLevels: ${lv}.\n` + rv +
-    atrLine() + liveLine() + 'INSTRUCTION: Name moving averages by the chart timeframe, for example "50-period ' + tf + ' moving average". Never call them daily or "50-day" unless the timeframe is 1D. When you give volume, always state its unit. Answer from this chart data. Stay on the chart: price, trend, range, volume trend, moving averages, RSI, support and resistance. If the question asks about the range or volume, answer it with the exact numbers given for range and volume trend. If no support level is listed, say price is near its recent lows. Do not add news, ETF, whale or stablecoin context unless the question asks for it. Use only numbers given here and never invent a level.\n' +
+    (/swing|trend ?line|pivot|higher high|lower low|\bHH\b|\bHL\b|\bLH\b|\bLL\b|structure/i.test(q || '') ? swingLine() : '') + atrLine() + liveLine() + 'INSTRUCTION: Name moving averages by the chart timeframe, for example "50-period ' + tf + ' moving average". Never call them daily or "50-day" unless the timeframe is 1D. When you give volume, always state its unit. Answer from this chart data. Stay on the chart: price, trend, range, volume trend, moving averages, RSI, support and resistance. If the question asks about the range or volume, answer it with the exact numbers given for range and volume trend. If no support level is listed, say price is near its recent lows. Do not add news, ETF, whale or stablecoin context unless the question asks for it. Use only numbers given here and never invent a level.\n' +
     (full ? 'FORMAT: Write about 120 to 170 words in plain short paragraphs, no bullet lists, no headings. First paragraph: one or two sentences on the pair, timeframe, live price, trend and RSI. Then three paragraphs that each start with a label: "Upside case:" (what price must close above, using the listed resistance and moving averages, and how far away it is), "Downside case:" (what price must close below, using the listed support or recent lows, and how far away it is), "What changes the read:" (the one level or RSI move that would flip the view). End there. Do not give financial advice.\n' : 'FORMAT: Answer the question directly in 2 to 5 short sentences. No headings. Do not repeat the whole chart summary.\n') +
     'Last 5 candles (UTC time, open/high/low/close): ' + cs.map(k => new Date(k.t).toISOString().slice(5, 16).replace('T', ' ') + ' ' + n(k.o) + '/' + n(k.h) + '/' + n(k.l) + '/' + n(k.c)).join(' | ');
 }
@@ -1861,7 +1894,7 @@ async function ask(q, skill, skillText) {
   }
   await stg(box, 'eye', 'read_chart', 'read the current view and drawings', () => chart.count(), n => n + ' drawing' + (n === 1 ? '' : 's'), null, 300);
   await stg(box, 'eye', 'read_data', 'loaded the requested history', () => lastD ? lastD.candles.length : 0, n => n + ' candles', null, 300);
-  const ctxText = await stg(box, 'pulse', 'analyze', 'analyzed swings, trend, levels and volatility', () => { if (chart.scan) chart.scan(1100); return chartContext(q); }, () => 'levels, trend, RSI', null, 1100);
+  const ctxText = await stg(box, 'pulse', 'analyze', 'analyzed swings, trend, levels and volatility', () => { if (chart.scan) chart.scan(1100); return chartContext(q + ' ' + (skill || '') + ' ' + (skillText || '')); }, () => 'levels, trend, RSI', null, 1100);
   tAi0 = performance.now(); aiRow = box.add('chat', 'ask_ai', 'running', 'writing the answer from the chart numbers (' + MN[agMode] + ')', true);
   const tok = getToken();
   if (!tok) return done('<p>Please <a href="index.html#account" style="color:#16c784;font-weight:700">sign in with Google</a> to ask questions. It is free.</p>');
