@@ -1572,13 +1572,24 @@ function swingLine() {
     sw.forEach(x => { x.tag = tag(x); });
     const tf = TFN[interval], rec = sw.slice(-6), out = [];
     rec.forEach((x, k) => { const bars = n - 1 - x.i; let leg = ''; if (k > 0) { const p = rec[k - 1], d = Math.abs(x.p - p.p); leg = ', leg ' + (x.p > p.p ? 'up ' : 'down ') + fmt(d) + ' (' + (d / atr).toFixed(1) + ' ATR) in ' + (x.i - p.i) + ' bars'; } out.push((x.tag || x.t) + ' ' + fmt(x.p) + ' (' + bars + ' bars ago' + leg + ')'); });
-    let pull = ''; const L = sw.slice(-4); if (L.length === 4) { const push = Math.abs(L[1].p - L[0].p), back = Math.abs(L[2].p - L[1].p), push2 = Math.abs(L[3].p - L[2].p); pull = 'Pullback depth: the last pullback retraced ' + (back / push * 100).toFixed(0) + '% of the push before it; the latest push is ' + (push2 / push * 100).toFixed(0) + '% the size of the one before. '; }
     const hs = sw.filter(x => x.t === 'H').slice(-2), ls = sw.filter(x => x.t === 'L').slice(-2), lc = c[n - 1].c;
     let trend = 'mixed';
     if (hs.length === 2 && ls.length === 2) { const hu = hs[1].p > hs[0].p, lu = ls[1].p > ls[0].p; trend = hu && lu ? 'uptrend (higher highs and higher lows)' : (!hu && !lu ? 'downtrend (lower highs and lower lows)' : 'mixed (highs and lows disagree)'); }
     let prot = '';
     if (/^up/.test(trend)) { const k = ls[1]; prot = 'A finished close below the last higher low ' + fmt(k.p) + ' would end the uptrend (now ' + ((lc / k.p - 1) * 100).toFixed(1) + '% above it, ' + ((lc - k.p) / atr).toFixed(1) + ' ATR). '; }
     else if (/^down/.test(trend)) { const k = hs[1]; prot = 'A finished close above the last lower high ' + fmt(k.p) + ' would end the downtrend (now ' + ((k.p / lc - 1) * 100).toFixed(1) + '% below it, ' + ((k.p - lc) / atr).toFixed(1) + ' ATR). '; }
+    let pull = '';
+    { const dirUp = /^up/.test(trend), dirDn = /^down/.test(trend);
+      if (dirUp || dirDn) {
+        const legs = []; for (let q = 1; q < sw.length; q++) legs.push({ up: sw[q].p > sw[q - 1].p, size: Math.abs(sw[q].p - sw[q - 1].p), bars: sw[q].i - sw[q - 1].i, k: q });
+        const tr = legs.filter(g => g.up === dirUp), T2 = tr[tr.length - 1], T1 = tr[tr.length - 2];
+        if (T1 && T2 && T2.k > T1.k) {
+          const pb = legs.find(g => g.k === T1.k + 1);
+          pull = 'Pushes in the trend direction (' + (dirUp ? 'up' : 'down') + '): previous ' + fmt(T1.size) + ' (' + (T1.size / atr).toFixed(1) + ' ATR, ' + T1.bars + ' bars); latest ' + fmt(T2.size) + ' (' + (T2.size / atr).toFixed(1) + ' ATR, ' + T2.bars + ' bars), which is ' + (T2.size / T1.size * 100).toFixed(0) + '% of the previous push' + (T2.bars > T1.bars * 1.25 && T2.size < T1.size ? ', slower and smaller' : '') + '. ' + (pb ? 'The pullback between them retraced ' + (pb.size / T1.size * 100).toFixed(0) + '% of the previous push. ' : '');
+        }
+        const lastSw = sw[sw.length - 1], mv = lc - lastSw.p; pull += 'Since the last swing (' + (lastSw.t === 'H' ? 'high' : 'low') + ' ' + fmt(lastSw.p) + ') price has moved ' + (mv >= 0 ? 'up ' : 'down ') + fmt(Math.abs(mv)) + ' (' + (Math.abs(mv) / atr).toFixed(1) + ' ATR). ';
+      }
+    }
     const tl = (pts, kind) => {
       if (pts.length < 2) return ''; const a = pts[pts.length - 2], b = pts[pts.length - 1]; if (b.i === a.i) return '';
       const m = (b.p - a.p) / (b.i - a.i), at = i => a.p + m * (i - a.i); let tch = 0; pts.forEach(q => { if (Math.abs(q.p - at(q.i)) <= atr * 0.35) tch++; });
