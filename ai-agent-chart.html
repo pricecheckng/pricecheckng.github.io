@@ -313,6 +313,10 @@
   #mkTick b{color:var(--txt);font-weight:700;margin-left:6px}#mkTick .u{color:#16c784}#mkTick .d{color:#ea3943}#mkTick .ti{font-weight:800;color:var(--txt)}
   .tfi{display:inline-block;background:none;border:0;color:var(--mut);font:inherit;font-size:13px;font-weight:700;padding:6px 8px;border-radius:8px;cursor:pointer}.tfi:hover{color:var(--txt)}.tfi.on{color:var(--acc);background:rgba(47,214,138,.12)}
   #tfBtn{display:none}
+  #tfBg{background:transparent}
+  #tfSheet{position:fixed;left:auto;right:auto;bottom:auto;width:208px;border:1px solid var(--line);border-radius:10px;padding:4px 0;max-height:72vh;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+  #tfSheet .lnh{padding:10px 14px 4px}#tfSheet .tr{font-size:13px;padding:0 4px 0 14px}#tfSheet .tr span{padding:8px 0}#tfSheet .st{width:32px;height:32px}#tfSheet .st svg{width:17px;height:17px}
+  .tfi.chev{padding:6px 5px}
 }
 
 #agTabs,#agWl{display:none}
@@ -1096,6 +1100,7 @@ function tfPaint() {
   box.innerHTML = TFALL.map(g => { const rows = g[1].filter(r => ok.includes(r[0])); return rows.length ? '<div class="lnh">' + g[0] + '</div>' + rows.map(r => '<div class="tr' + (r[0] === interval ? ' on' : '') + '" data-i="' + r[0] + '"><span>' + r[1] + '</span><button type="button" class="st' + (tfFav.includes(r[0]) ? ' on' : '') + '" data-f="' + r[0] + '" aria-label="Pin ' + r[1] + '">' + STAR.replace('fill="none"', tfFav.includes(r[0]) ? 'fill="currentColor"' : 'fill="none"') + '</button></div>').join('') : ''; }).join('');
   box.querySelectorAll('.tr').forEach(r => r.onclick = e => { const f = e.target.closest('.st'); if (f) { const k = f.dataset.f; tfFav = tfFav.includes(k) ? tfFav.filter(x => x !== k) : tfFav.concat(k); try { localStorage.setItem('pcn_tf_fav', JSON.stringify(tfFav)); } catch (_) {} tfPaint(); if (window.tfiBuild) window.tfiBuild(); return; } setIv(r.dataset.i); });
 }
+setTimeout(() => { try { dsPull(); } catch (_) {} }, 2500);
 $('tfBtn').onclick = e => { e.stopPropagation(); closeMenus(); tfPaint(); $('tfBg').classList.add('on'); };
 $('tfBg').onclick = e => { if (e.target === $('tfBg')) $('tfBg').classList.remove('on'); };
 document.querySelectorAll('#tfMenu .tf').forEach(b => b.onclick = () => { interval = b.dataset.i; syncTf(); closeMenus(); history.replaceState(null, '', `?s=${symbol}&i=${interval}&x=${exch}&m=${mt}`); load(); });
@@ -2127,12 +2132,14 @@ try{requestAnimationFrame(function(){var d=document.getElementById('dtools');if(
   }).catch(() => {});
   const dd = document.getElementById('tfBtn') && document.getElementById('tfBtn').parentNode; if (!dd) return;
   const box = document.createElement('span'); box.style.cssText = 'display:inline-flex;gap:2px';
-  const LAB = { '1d': 'D', '1w': 'W' }; window.tfiBuild = () => { box.innerHTML = ''; const ok = tfSup(); ['1m', '5m', '15m', '30m', '1h', '3h', '4h', '1d', '1w', '1M'].filter(x => tfFav.includes(x) && ok.includes(x)).forEach(x => { const b = document.createElement('button'); b.type = 'button'; b.className = 'tfi'; b.dataset.i = x; b.textContent = LAB[x] || x; b.onclick = () => { setIv(x); sync(); }; box.appendChild(b); }); sync(); };
+  const LAB = { '1d': 'D', '1w': 'W', '1M': 'M' }; window.tfiBuild = () => { box.innerHTML = ''; const ok = tfSup(); ['1m', '5m', '15m', '30m', '1h', '3h', '4h', '1d', '1w', '1M'].filter(x => tfFav.includes(x) && ok.includes(x)).forEach(x => { const b = document.createElement('button'); b.type = 'button'; b.className = 'tfi'; b.dataset.i = x; b.textContent = LAB[x] || x; b.onclick = () => { setIv(x); sync(); }; box.appendChild(b); }); sync(); };
   dd.parentNode.insertBefore(box, dd.nextSibling);
+  const chev = document.createElement('button'); chev.type = 'button'; chev.className = 'tfi chev'; chev.setAttribute('aria-label', 'All timeframes'); chev.innerHTML = '&#9662;';
+  chev.onclick = e => { e.stopPropagation(); closeMenus(); tfPaint(); const r = chev.getBoundingClientRect(), sh = $('tfSheet'); sh.style.top = (r.bottom + 6) + 'px'; sh.style.left = Math.max(8, Math.min(r.left - 90, innerWidth - 216)) + 'px'; $('tfBg').classList.add('on'); };
+  box.after(chev);
   const sync = () => box.querySelectorAll('.tfi').forEach(b => b.classList.toggle('on', b.dataset.i === interval));
   window.tfiBuild(); setInterval(sync, 700);
 })();
 </script>
-<script src="/back.js" defer>setTimeout(() => { try { dsPull(); } catch (_) {} }, 2500);
-</script></body>
+<script src="/back.js" defer></script></body>
 </html>
