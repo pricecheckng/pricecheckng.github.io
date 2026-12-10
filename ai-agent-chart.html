@@ -312,6 +312,11 @@
   #mkTick{display:flex;gap:22px;align-items:center;padding:6px 20px;font-size:12px;color:var(--mut);border-bottom:1px solid var(--line);background:var(--panel);overflow:hidden;white-space:nowrap}
   #mkTick b{color:var(--txt);font-weight:700;margin-left:6px}#mkTick .u{color:#16c784}#mkTick .d{color:#ea3943}#mkTick .ti{font-weight:800;color:var(--txt)}
   .tfi{display:inline-block;background:none;border:0;color:var(--mut);font:inherit;font-size:13px;font-weight:700;padding:6px 8px;border-radius:8px;cursor:pointer}.tfi:hover{color:var(--txt)}.tfi.on{color:var(--acc);background:rgba(47,214,138,.12)}
+  /* tool menus open beside the toolbar like CoinMarketCap, not as a bottom sheet */
+  #lnBg,#fibBg,#prjBg,#patBg,#gnBg,#curBg,#delBg{bottom:0!important;background:transparent!important}
+  #lnSheet,#fibSheet,#prjSheet,#patSheet,#gnSheet,#curSheet,#delSheet{position:fixed!important;left:54px!important;right:auto!important;bottom:auto!important;width:270px;top:min(var(--ptop,120px),calc(100vh - min(64vh,600px) - 72px))!important;max-height:min(64vh,600px)!important;border:1px solid var(--line);border-radius:10px!important;padding:4px 0!important;box-shadow:0 10px 30px rgba(0,0,0,.5);overflow-y:auto}
+  #lnSheet button,#fibSheet button,#prjSheet button,#patSheet button,#gnSheet button,#curSheet button,#delSheet button{font-size:13px!important;padding:7px 14px!important;gap:10px!important}
+  #lnSheet .lnh,#fibSheet .lnh,#prjSheet .lnh,#patSheet .lnh,#gnSheet .lnh{padding:10px 14px 4px!important}
   #tfBtn{display:none}
   #tfBg{background:transparent}
   #tfSheet{position:fixed;left:auto;right:auto;bottom:auto;width:208px;border:1px solid var(--line);border-radius:10px;padding:4px 0;max-height:72vh;box-shadow:0 10px 30px rgba(0,0,0,.5)}
@@ -728,6 +733,7 @@ const ovN = () => (chart.hasOverlay && chart.hasOverlay() ? 1 : 0);
 function delPaint() { const dr = chart.inDraft && chart.inDraft(); $('delS').style.display = (dr || chart.hasSelection()) ? 'block' : 'none'; $('delS').textContent = dr ? 'Cancel the drawing in progress' : 'Remove selected drawing'; const d = chart.count() + ovN(), n = indCount(); $('delD').textContent = 'Remove ' + d + ' drawing' + (d === 1 ? '' : 's'); $('delI').textContent = 'Remove ' + n + ' indicator' + (n === 1 ? '' : 's'); $('delB').textContent = 'Remove ' + d + ' drawing' + (d === 1 ? '' : 's') + ' & ' + n + ' indicator' + (n === 1 ? '' : 's'); $('delD').disabled = !d; $('delI').disabled = !n; $('delB').disabled = !d && !n; }
 const delDraw = () => { chart.clearDrawings(); if (ovN()) { chart.setOverlay(null); try { chart.setScale(SCV); } catch (_) {} } };
 const delInd = () => { tmpLv = false; IND.forEach(k => setSet(k, false)); };
+document.querySelectorAll('#dtools button').forEach(b => b.addEventListener('click', () => { try { document.documentElement.style.setProperty('--ptop', Math.round(b.getBoundingClientRect().top - 8) + 'px'); } catch (_) {} }, true));
 $('dDel').onclick = () => { delPaint(); $('delBg').classList.add('on'); };
 $('delS').onclick = () => { if (chart.inDraft && chart.inDraft()) chart.cancelDraft(); else chart.deleteSelected(); $('dhint').classList.remove('on'); $('delBg').classList.remove('on'); paintTool(); };
 $('delD').onclick = () => { delDraw(); $('delBg').classList.remove('on'); paintTool(); };
