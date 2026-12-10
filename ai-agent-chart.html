@@ -225,6 +225,8 @@
   #app.agmax .top, #vChart.agmax > .info, #vChart.agmax > .leg, #vChart.agmax > #main, #vChart.agmax > #rsiWrap, #vChart.agmax > #subWrap { display:none !important; }
   #vChart.agmax > #agent { flex:1 1 auto; height:auto !important; min-height:0; border-radius:0; border-top:0; }
   #vChart.agmax .aghandle { height:14px; }
+  #agent:not(.open) #agForm { padding:6px 10px 6px !important; } #agent:not(.open) #agForm .box { padding:0 4px 0 12px !important; border-radius:12px; min-height:0; } #agent:not(.open) #agMic { width:30px; height:30px; margin:3px 0; } #agent:not(.open) #agUp { width:38px; height:38px; } #agent:not(.open) #agForm { align-items:center; }
+  #agent:not(.open) .aghandle { display:none; } #agent:not(.open) { border-radius:0; border-top:1px solid var(--line); }
   #app.agmax .aghead { flex-wrap:nowrap; gap:6px; } #app.agmax .aghead > span:first-child { flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } #app.agmax .aghead > span:last-child { flex:none; display:flex; align-items:center; gap:0; } #app.agmax #agFull, #app.agmax #agClose { display:none !important; } #app.agmax #agHelp { display:none; }
   .aghandle { height:24px; display:flex; align-items:center; justify-content:center; cursor:ns-resize; touch-action:none; flex:none; } .aghandle i { width:44px; height:4px; border-radius:2px; background:#3a5446; }
   .aghead { display:none; align-items:center; justify-content:space-between; padding:2px 14px 8px; font-weight:800; font-size:14px; flex:none; }
