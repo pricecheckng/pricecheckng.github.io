@@ -151,6 +151,8 @@
       return J(CB + '/products').then(function (r) { var s = new Set(); (r || []).forEach(function (x) { if (x.quote_currency === 'USD' && x.status === 'online' && !x.trading_disabled) s.add(String(x.base_currency).toUpperCase()); }); return s; });
     },
     candles: function (sy, iv) {
+      if (iv === '1m') return cbJoin(sy, 60, 1);
+      if (iv === '5m') return cbJoin(sy, 300, 2);
       if (iv === '15m') return cbJoin(sy, 900, 2);
       if (iv === '1h') return cbJoin(sy, 3600, 2);
       if (iv === '4h') return cbJoin(sy, 3600, 3).then(function (c) { return cbAgg(c, 144e5); });
@@ -186,11 +188,11 @@
   /* Upbit: Korean exchange. We use its USDT markets (named USDT-BTC). */
   var UB = 'https://api.upbit.com/v1';
   var ubC = function (sy, iv) {
-    var path = { '15m': '/candles/minutes/15', '1h': '/candles/minutes/60', '4h': '/candles/minutes/240', '1d': '/candles/days', '1w': '/candles/weeks' }[iv];
+    var path = { '1m': '/candles/minutes/1', '5m': '/candles/minutes/5', '30m': '/candles/minutes/30', '1M': '/candles/months', '15m': '/candles/minutes/15', '1h': '/candles/minutes/60', '4h': '/candles/minutes/240', '1d': '/candles/days', '1w': '/candles/weeks' }[iv];
     return J(UB + path + '?market=USDT-' + sy + '&count=200').then(function (r) {
       var a = asc((r || []).map(function (k) { return { t: Date.parse(k.candle_date_time_utc + 'Z'), o: N(k.opening_price), h: N(k.high_price), l: N(k.low_price), c: N(k.trade_price), v: N(k.candle_acc_trade_volume) }; }));
       /* Upbit sends no candle for a period with no trades. Fill those with a flat candle so the chart has no holes. */
-      var step = { '15m': 9e5, '1h': 36e5, '4h': 144e5, '1d': 864e5, '1w': 6048e5 }[iv], out = [];
+      var step = { '1m': 6e4, '5m': 3e5, '30m': 18e5, '15m': 9e5, '1h': 36e5, '4h': 144e5, '1d': 864e5, '1w': 6048e5 }[iv], out = [];
       a.forEach(function (c) {
         var p = out[out.length - 1];
         if (p && step) { for (var t = p.t + step, n = 0; t < c.t && n < 2000; t += step, n++) out.push({ t: t, o: p.c, h: p.c, l: p.c, c: p.c, v: 0 }); }
@@ -273,7 +275,7 @@
     list: function () { return J(BY + '/instruments-info?category=linear&limit=1000').then(function (r) { return ((r.result && r.result.list) || []).filter(function (x) {
         return x.quoteCoin === 'USDT' && x.status === 'Trading' && x.contractType === (kind === 'perp' ? 'LinearPerpetual' : 'LinearFutures'); }).map(function (x) { var d = x.deliveryTime && +x.deliveryTime ? fd(+x.deliveryTime) : '';
           return { s: x.symbol, base: x.baseCoin, label: kind === 'perp' ? x.baseCoin + '/USDT' : x.baseCoin + ' ' + d, name: kind === 'perp' ? 'Perpetual' : 'Futures ' + d }; }); }); },
-    candles: function (id, iv) { var i = { '15m': '15', '1h': '60', '4h': '240', '1d': 'D', '1w': 'W' }[iv];
+    candles: function (id, iv) { var i = { '1m': '1', '5m': '5', '30m': '30', '1M': 'M', '15m': '15', '1h': '60', '4h': '240', '1d': 'D', '1w': 'W' }[iv];
       return J(BY + '/kline?category=linear&symbol=' + id + '&interval=' + i + '&limit=500').then(function (r) { return ((r.result && r.result.list) || []).map(bk).reverse(); }); },
     ticker: function (id) { return J(BY + '/tickers?category=linear&symbol=' + id).then(function (r) { var d = r.result.list[0];
       return { last: N(d.lastPrice), open: N(d.prevPrice24h), high: N(d.highPrice24h), low: N(d.lowPrice24h), vol: N(d.volume24h), qvol: N(d.turnover24h) }; }); }
@@ -282,7 +284,7 @@
 
   /* OKX swaps, futures and options (any instrument id works with the same candle and ticker calls) */
   var okInst = function (type, extra) { return tryH(OH, function (h) { return J(h + '/api/v5/public/instruments?instType=' + type + (extra || '')).then(function (r) { return r.data || []; }); }); };
-  var okCandles = function (id, iv) { var bar = { '15m': '15m', '1h': '1H', '4h': '4H', '1d': '1Dutc', '1w': '1Wutc' }[iv];
+  var okCandles = function (id, iv) { var bar = { '1m': '1m', '5m': '5m', '30m': '30m', '1M': '1Mutc', '15m': '15m', '1h': '1H', '4h': '4H', '1d': '1Dutc', '1w': '1Wutc' }[iv];
     return tryH(OH, function (h) { return J(h + '/api/v5/market/candles?instId=' + id + '&bar=' + bar + '&limit=300').then(function (r) { return r.data || []; }); }).then(function (d) {
       return d.map(function (k) { var vb = N(k[6]); return { t: N(k[0]), o: N(k[1]), h: N(k[2]), l: N(k[3]), c: N(k[4]), v: isFinite(vb) && k[6] !== '' ? vb : N(k[5]) }; }).reverse(); }); };  /* k[5] is contracts, k[6] is the coin amount */
   var okTicker = function (id) { return tryH(OH, function (h) { return J(h + '/api/v5/market/ticker?instId=' + id).then(function (r) { return r.data || []; }); }).then(function (r) { var d = r[0];
@@ -305,14 +307,14 @@
   M.bitget = { perp: {
     quote: 'USDT',
     list: function () { return J(BG + '/contracts?productType=usdt-futures').then(function (r) { return (r.data || []).filter(function (x) { return !x.symbolStatus || x.symbolStatus === 'normal'; }).map(function (x) { return { s: x.symbol, base: x.baseCoin, label: x.baseCoin + '/USDT', name: 'Perpetual' }; }); }); },
-    candles: function (id, iv) { var g = { '15m': '15m', '1h': '1H', '4h': '4H', '1d': '1D', '1w': '1W' }[iv];
+    candles: function (id, iv) { var g = { '1m': '1m', '5m': '5m', '30m': '30m', '1M': '1M', '15m': '15m', '1h': '1H', '4h': '4H', '1d': '1D', '1w': '1W' }[iv];
       return J(BG + '/candles?symbol=' + id + '&productType=usdt-futures&granularity=' + g + '&limit=500').then(function (r) { return asc((r.data || []).map(bk)); }); },
     ticker: function (id) { return J(BG + '/ticker?symbol=' + id + '&productType=usdt-futures').then(function (r) { var d = Array.isArray(r.data) ? r.data[0] : r.data;
       return { last: N(d.lastPr), open: N(d.open24h), high: N(d.high24h), low: N(d.low24h), vol: N(d.baseVolume), qvol: N(d.quoteVolume) }; }); }
   } };
 
   /* Gate perps and dated (delivery) futures */
-  var gateMk = function (path, kind) { var G = 'https://api.gateio.ws/api/v4/' + path, iv7 = { '15m': '15m', '1h': '1h', '4h': '4h', '1d': '1d', '1w': '7d' };
+  var gateMk = function (path, kind) { var G = 'https://api.gateio.ws/api/v4/' + path, iv7 = { '1m': '1m', '5m': '5m', '30m': '30m', '15m': '15m', '1h': '1h', '4h': '4h', '1d': '1d', '1w': '7d' };
     return {
       quote: 'USDT',
       list: function () { return J(G + '/contracts').then(function (r) { return (r || []).filter(function (x) { return !x.in_delisting; }).map(function (x) { var b = String(x.name).split('_')[0], d = x.expire_time ? fd(x.expire_time * 1000) : '';
@@ -329,7 +331,7 @@
   M.mexc = { perp: {
     quote: 'USDT',
     list: function () { return J(MC + '/detail').then(function (r) { return ((r && r.data) || []).filter(function (x) { return x.quoteCoin === 'USDT' && !x.state; }).map(function (x) { return { s: x.symbol, base: String(x.baseCoin).toUpperCase(), label: String(x.baseCoin).toUpperCase() + '/USDT', name: 'Perpetual' }; }); }); },
-    candles: function (id, iv) { var cm = { '15m': 'Min15', '1h': 'Min60', '4h': 'Hour4', '1d': 'Day1', '1w': 'Week1' }[iv];
+    candles: function (id, iv) { var cm = { '1m': 'Min1', '5m': 'Min5', '30m': 'Min30', '1M': 'Month1', '15m': 'Min15', '1h': 'Min60', '4h': 'Hour4', '1d': 'Day1', '1w': 'Week1' }[iv];
       var get = function (c) { return Promise.all([J(MC + '/kline/' + id + '?interval=' + c), mcSize(id)]).then(function (a) { var r = a[0], cs = a[1], d = (r && r.data) || {}, o = []; (d.time || []).forEach(function (t, i) { o.push({ t: N(t) * 1000, o: N(d.open[i]), h: N(d.high[i]), l: N(d.low[i]), c: N(d.close[i]), v: N(d.vol[i]) * cs }); }); return asc(o.slice(-500)); }); };
       return get(cm).then(function (o) { if (o.length || iv !== '1w') return o; return get('Day1').then(weekly); }); },
     ticker: function (id) { return Promise.all([J(MC + '/ticker?symbol=' + id), mcSize(id)]).then(function (a) { var d = a[0].data, l = N(d.lastPrice); return { last: l, open: l / (1 + N(d.riseFallRate)), high: N(d.high24Price), low: N(d.lower24Price), vol: N(d.volume24) * a[1], qvol: N(d.amount24) }; }); }
@@ -361,11 +363,14 @@
   };
 
   /* timeframes an exchange can give: the five basics, 30m and 3h built from smaller candles, and 1m, 5m, 30m, 1 month where the exchange has them itself */
-  var NAT = { binance: ['1m', '5m', '30m', '1M'], okx: ['1m', '5m', '30m', '1M'], bybit: ['1m', '5m', '30m', '1M'], bitget: ['1m', '5m', '30m', '1M'], mexc: ['1m', '5m', '30m', '1M'], gate: ['1m', '5m', '30m'] };
+  var N4 = ['1m', '5m', '30m', '1M'], N3 = ['1m', '5m', '30m'];
+  var NAT = { binance: N4, aster: N4, okx: N4, bybit: N4, bitget: N4, mexc: N4, gate: N3, hyperliquid: N4, coinbase: ['1m', '5m'], upbit: N4 };   // spot
+  var NATP = { binance: N4, aster: N4, okx: N4, bybit: N4, bitget: N4, mexc: N4, gate: N3, hyperliquid: N4 };                                      // perpetual and dated futures
+  var natOf = function (ex, type) { return (!type || type === 'spot') ? (NAT[ex] || []) : ((type === 'perp' || type === 'future') ? (NATP[ex] || []) : []); };
   var ORDER = ['1m', '5m', '15m', '30m', '1h', '3h', '4h', '1d', '1w', '1M'];
   E.sup = function (ex, type) {
-    var ok = ['15m', '1h', '4h', '1d', '1w', '30m', '3h'];
-    if ((!type || type === 'spot') && NAT[ex]) NAT[ex].forEach(function (x) { if (ok.indexOf(x) < 0) ok.push(x); });
+    var ok = ['15m', '1h', '4h', '1d', '1w', '30m', '3h', '1M'];   // 30m and 3h are built from smaller candles, 1M from daily candles, when the exchange has none
+    natOf(ex, type).forEach(function (x) { if (ok.indexOf(x) < 0) ok.push(x); });
     return ORDER.filter(function (x) { return ok.indexOf(x) >= 0; });
   };
   var agg = function (cs, step) {   // join smaller candles into bigger ones that start on an exact multiple of the step
@@ -373,10 +378,16 @@
     (cs || []).forEach(function (k) { var b = Math.floor(k.t / step) * step; if (!cur || cur.t !== b) { cur = { t: b, o: k.o, h: k.h, l: k.l, c: k.c, v: k.v }; out.push(cur); } else { cur.h = Math.max(cur.h, k.h); cur.l = Math.min(cur.l, k.l); cur.c = k.c; cur.v += k.v; } });
     return out;
   };
+  var monthAgg = function (cs) {   // daily candles into calendar months (UTC)
+    var out = [], cur = null;
+    (cs || []).forEach(function (k) { var d = new Date(k.t), b = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1); if (!cur || cur.t !== b) { cur = { t: b, o: k.o, h: k.h, l: k.l, c: k.c, v: k.v }; out.push(cur); } else { cur.h = Math.max(cur.h, k.h); cur.l = Math.min(cur.l, k.l); cur.c = k.c; cur.v += k.v; } });
+    return out;
+  };
   var wrap = function (ex, type, A) {
-    if (!A || A.__w || !A.candles) return; A.__w = 1; var inner = A.candles, nat = (!type || type === 'spot') && NAT[ex] || [];
+    if (!A || A.__w || !A.candles) return; A.__w = 1; var inner = A.candles, nat = natOf(ex, type);
     A.candles = function (id, iv) {
-      if (nat.indexOf(iv) >= 0 || (iv !== '30m' && iv !== '3h')) return inner.call(A, id, iv);
+      if (nat.indexOf(iv) >= 0 || (iv !== '30m' && iv !== '3h' && iv !== '1M')) return inner.call(A, id, iv);
+      if (iv === '1M') return inner.call(A, id, '1d').then(monthAgg);
       return inner.call(A, id, iv === '3h' ? '1h' : '15m').then(function (c) { return agg(c, iv === '3h' ? 108e5 : 18e5); });
     };
   };
