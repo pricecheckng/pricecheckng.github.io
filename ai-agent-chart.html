@@ -313,7 +313,9 @@
   #mkTick b{color:var(--txt);font-weight:700;margin-left:6px}#mkTick .u{color:#16c784}#mkTick .d{color:#ea3943}#mkTick .ti{font-weight:800;color:var(--txt)}
   .tfi{display:inline-block;background:none;border:0;color:var(--mut);font:inherit;font-size:13px;font-weight:700;padding:6px 8px;border-radius:8px;cursor:pointer}.tfi:hover{color:var(--txt)}.tfi.on{color:var(--acc);background:rgba(47,214,138,.12)}
   /* tool menus open beside the toolbar like CoinMarketCap, not as a bottom sheet */
-  #lnBg,#fibBg,#prjBg,#patBg,#gnBg,#curBg,#delBg{bottom:0!important;background:transparent!important}
+  #lnBg,#fibBg,#prjBg,#patBg,#gnBg,#curBg,#delBg,#gBg{bottom:0!important;background:transparent!important}
+  #gSheet{position:fixed!important;left:54px!important;right:auto!important;bottom:auto!important;width:330px;top:min(var(--ptop,120px),calc(100vh - min(64vh,600px) - 72px))!important;max-height:min(64vh,600px)!important;height:auto;border:1px solid var(--line);border-radius:10px!important;padding:4px 0!important;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+  #gSheet .gh{padding:8px 14px 4px;font-size:14px}#gL .gi{font-size:13px;padding:8px 14px;gap:10px}#gL .ly .nm{font-size:13px;padding:7px 0}#gQ{font-size:13px;padding:8px 10px}
   #lnSheet,#fibSheet,#prjSheet,#patSheet,#gnSheet,#curSheet,#delSheet{position:fixed!important;left:54px!important;right:auto!important;bottom:auto!important;width:270px;top:min(var(--ptop,120px),calc(100vh - min(64vh,600px) - 72px))!important;max-height:min(64vh,600px)!important;border:1px solid var(--line);border-radius:10px!important;padding:4px 0!important;box-shadow:0 10px 30px rgba(0,0,0,.5);overflow-y:auto}
   #lnSheet button,#fibSheet button,#prjSheet button,#patSheet button,#gnSheet button,#curSheet button,#delSheet button{font-size:13px!important;padding:7px 14px!important;gap:10px!important}
   #lnSheet .lnh,#fibSheet .lnh,#prjSheet .lnh,#patSheet .lnh,#gnSheet .lnh{padding:10px 14px 4px!important}
