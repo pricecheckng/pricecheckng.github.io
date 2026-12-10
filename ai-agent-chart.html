@@ -496,7 +496,7 @@ setTimeout(function(){var d=document.getElementById('dtools');if(d)d.classList.a
   }, 7000);
 })();
 </script>
-<script src="pcnchart.js?v=179"></script>
+<script src="pcnchart.js?v=180"></script>
 <script src="chart-ex.js?v=176"></script>
 <script type="module">
 import { ICONS } from "./chart-icons.js?v=172";
@@ -675,7 +675,7 @@ function paintTool(t) {
   try { paintTools2(); } catch (_) {}
   document.querySelectorAll('#dtools [data-tool]').forEach(b => b.classList.toggle('on', b.dataset.tool === curTool || (b.dataset.tool === 'text' && !!NTN[curTool]) || (b.dataset.tool === 'line' && !!LN[curTool]) || (b.dataset.tool === 'fibmenu' && !!(FBN[curTool] || (GNN[curTool] && curTool.charAt(0) === 'g'))) || (b.dataset.tool === 'prjmenu' && !!PJN[curTool]) || (b.dataset.tool === 'patmenu' && !!(PTN[curTool] || ['cyc', 'tcyc', 'sine'].indexOf(curTool) >= 0)) || (b.dataset.tool === 'gnmenu' && !!GNN[curTool]) || (b.dataset.tool === 'brsmenu' && !!BRN[curTool])));
   try { const tb = document.querySelector('#dtools [data-tool="text"]'); if (tb) tb.innerHTML = ICONS.text; } catch (_) {}
-  try { $('brsBtn').innerHTML = ICONS.brush; } catch (_) {}
+  try { $('brsBtn').innerHTML = brIcon(BRN[curTool] ? curTool : brType); } catch (_) {}
   $('curBtn').innerHTML = ICONS['cur_' + curMode];
   $('gnBtn').innerHTML = ICONS[GNN[curTool] ? curTool : gnType];
   $('patBtn').innerHTML = ICONS[PTN[curTool] ? curTool : ptType];
