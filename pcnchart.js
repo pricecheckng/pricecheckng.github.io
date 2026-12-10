@@ -247,7 +247,7 @@
         var RR = [a, b, { x: b.x + nx * w, y: b.y + ny * w }, { x: a.x + nx * w, y: a.y + ny * w }]; poly(RR, 1, C1); fillP(RR, C1, .12); out.pts = d.c ? [a, b, c] : [a, b];
       } else if (t === 'circle' || t === 'ellipse') {
         var cx, cy, rx, ry; if (t === 'circle') { cx = a.x; cy = a.y; rx = ry = Math.hypot(b.x - a.x, b.y - a.y); } else { cx = (a.x + b.x) / 2; cy = (a.y + b.y) / 2; rx = Math.abs(b.x - a.x) / 2; ry = Math.abs(b.y - a.y) / 2; }
-        var E = []; for (i = 0; i < 60; i++) E.push({ x: cx + rx * Math.cos(i / 60 * 6.2832), y: cy + ry * Math.sin(i / 60 * 6.2832) }); poly(E, 1, OR); fillP(E, OR, .2); out.pts = [a, b];
+        var E = []; for (i = 0; i < 60; i++) E.push({ x: cx + rx * Math.cos(i / 60 * 6.2832), y: cy + ry * Math.sin(i / 60 * 6.2832) }); poly(E, 1, '255,152,0'); fillP(E, '255,152,0', .23); out.pts = [a, b];
       } else if (t === 'tri') {
         var T = [a, b, c]; poly(T, 1, C1); fillP(T, C1, .12); out.pts = d.c ? [a, b, c] : [a, b];
       } else if (t === 'arc') {
