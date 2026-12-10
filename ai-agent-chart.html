@@ -594,7 +594,7 @@ function load24() {
 const chart = new window.PCNChart($('cMain'), $('cRsi'), { subEl: $('subWrap'), tz, onHover: c => {
   if (c) { $('px').closest('.info').classList.add('hvm'); $('px').classList.add('hv'); const d2 = c.c - c.o, pc = c.o ? d2 / c.o * 100 : 0; let cc = { up: '#16c784', dn: '#ea3943' }; try { cc = JSON.parse(localStorage.getItem('pcn_chart_cols') || 'null') || cc; } catch (_) {} $('px').textContent = 'O' + fmt(c.o) + ' H' + fmt(c.h) + ' L' + fmt(c.l) + ' C' + fmt(c.c) + '\n' + (d2 >= 0 ? '+' : '\u2212') + fmt(Math.abs(d2)) + ' (' + (d2 >= 0 ? '+' : '\u2212') + Math.abs(pc).toFixed(2) + '%)'; $('px').style.color = d2 >= 0 ? cc.up : cc.dn; }
   else if (lastPx) { $('px').closest('.info').classList.remove('hvm'); $('px').classList.remove('hv'); $('px').style.color = ''; $('px').textContent = lastPx; } },
-  onText: (i, ty, opt) => window.__pcnText(i, ty, opt), onSel: (i, d) => { try { window.__ntSel && window.__ntSel(i, d); } catch (_) {} }, onHist: () => { try { paintHist(); } catch (_) {} }, onView: (atL, ch, zm) => { $('jumpBtn').classList.toggle('on', !atL || !!ch); $('zoBtn').style.display = zm ? '' : 'none'; }, onTool: t => { if (eyeOff && t !== 'cursor' && t !== 'ruler') setEye(false); paintTool(t); }, onStage: () => { const h = $('dhint'); h.textContent = 'Now touch where point ' + (chart.stage() + 1) + ' goes, then lift'; h.classList.add('on'); }, onDraw: a => { try { const m = JSON.parse(localStorage.getItem(DK) || '{}'); if (a.length) m[symbol] = a; else delete m[symbol]; localStorage.setItem(DK, JSON.stringify(m)); } catch (_) {} paintTool(); } });
+  onText: (i, ty, opt) => window.__pcnText(i, ty, opt), onSel: (i, d) => { try { window.__ntSel && window.__ntSel(i, d); } catch (_) {} }, onHist: () => { try { paintHist(); } catch (_) {} }, onView: (atL, ch, zm) => { $('jumpBtn').classList.toggle('on', !atL || !!ch); $('zoBtn').style.display = zm ? '' : 'none'; }, onTool: t => { if (eyeOff && t !== 'cursor' && t !== 'ruler') setEye(false); paintTool(t); }, onStage: () => { const h = $('dhint'); h.textContent = 'Now touch where point ' + (chart.stage() + 1) + ' goes, then lift'; h.classList.add('on'); }, onDraw: a => { try { const m = JSON.parse(localStorage.getItem(DK) || '{}'); if (a.length) m[symbol] = a; else delete m[symbol]; localStorage.setItem(DK, JSON.stringify(m)); } catch (_) {} try { dsPush(a); } catch (_) {} paintTool(); } });
 
 // legend badge for the comparison line: "● Bybit  -0.12 pts"
 (function () { const so = chart.setOverlay; if (!so) return;
@@ -953,7 +953,23 @@ paintTools2();
 function paintAL() { $('aBtn').classList.toggle('on', chart.getAuto()); $('lBtn2').classList.toggle('on', SCV.mode === 'log'); }
 $('aBtn').onclick = () => { chart.setAuto(!chart.getAuto()); paintAL(); const h = $('dhint'); h.textContent = chart.getAuto() ? 'Auto scale on' : 'Auto scale off: drag the price column to stretch, drag the chart up or down to move'; h.classList.add('on'); setTimeout(() => h.classList.remove('on'), 2200); };
 $('lBtn2').onclick = () => { SCV.mode = SCV.mode === 'log' ? 'regular' : 'log'; saveSc(); paintAL(); };
-function loadDrawings() { try { const m = JSON.parse(localStorage.getItem(DK) || '{}'); chart.setDrawings(m[symbol] || []); } catch (_) { chart.setDrawings([]); } paintTool(); }
+function loadDrawings() { try { const m = JSON.parse(localStorage.getItem(DK) || '{}'); chart.setDrawings(m[symbol] || []); } catch (_) { chart.setDrawings([]); } paintTool(); try { dsPull(); } catch (_) {} }
+// drawings follow the account: saved to Supabase (table chart_drawings, own rows only) when signed in, newest copy wins
+const DKT = 'pcn_chart_draw_ts';
+const dsTs = () => { try { return JSON.parse(localStorage.getItem(DKT) || '{}'); } catch (_) { return {}; } };
+const dsSetTs = (sy, t) => { try { const m = dsTs(); m[sy] = t; localStorage.setItem(DKT, JSON.stringify(m)); } catch (_) {} };
+let dsTimer = null, dsBusy = false;
+function dsHead() { const t = getToken(); return t ? { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + t, 'Content-Type': 'application/json' } : null; }
+function dsPush(a) { const sy = symbol; const now = Date.now(); dsSetTs(sy, now); clearTimeout(dsTimer);
+  dsTimer = setTimeout(async () => { try { await ensureFresh(); const h = dsHead(); if (!h) return;
+    if (!a.length) { await fetch(SUPABASE_URL + '/rest/v1/chart_drawings?symbol=eq.' + encodeURIComponent(sy), { method: 'DELETE', headers: h }); return; }
+    await fetch(SUPABASE_URL + '/rest/v1/chart_drawings?on_conflict=user_id,symbol', { method: 'POST', headers: { ...h, Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify({ symbol: sy, data: a, updated_at: new Date(now).toISOString() }) }); } catch (_) {} }, 1500); }
+async function dsPull() { const sy = symbol; if (dsBusy) return; dsBusy = true; try { await ensureFresh(); const h = dsHead(); if (!h) return;
+    const r = await fetch(SUPABASE_URL + '/rest/v1/chart_drawings?select=data,updated_at&symbol=eq.' + encodeURIComponent(sy), { headers: h }); if (!r.ok) return; const rows = await r.json();
+    const loc = dsTs()[sy] || 0, row = rows[0]; if (sy !== symbol) return;
+    if (row && Array.isArray(row.data) && Date.parse(row.updated_at) > loc) { const m = JSON.parse(localStorage.getItem(DK) || '{}'); if (row.data.length) m[sy] = row.data; else delete m[sy]; localStorage.setItem(DK, JSON.stringify(m)); dsSetTs(sy, Date.parse(row.updated_at)); chart.setDrawings(row.data); paintTool(); }
+    else if (!row && loc === 0) { const m = JSON.parse(localStorage.getItem(DK) || '{}'); if (m[sy] && m[sy].length) dsPush(m[sy]); }   // first sync: upload what this phone already has
+  } catch (_) {} finally { dsBusy = false; } }
 
 // ---------- live price ----------
 function liveState(on, txt) { $('live').classList.toggle('on', on); $('liveT').textContent = txt; }
@@ -2117,5 +2133,6 @@ try{requestAnimationFrame(function(){var d=document.getElementById('dtools');if(
   window.tfiBuild(); setInterval(sync, 700);
 })();
 </script>
-<script src="/back.js" defer></script></body>
+<script src="/back.js" defer>setTimeout(() => { try { dsPull(); } catch (_) {} }, 2500);
+</script></body>
 </html>
