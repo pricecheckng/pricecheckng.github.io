@@ -1,5 +1,5 @@
 {
- "when": "2026-12-08 16:12 UTC",
+ "when": "2026-12-10 20:34 UTC",
  "base": "https://pricecheckng.com.ng",
  "rows": [
   {
@@ -21,17 +21,17 @@
      "<span>"
     ],
     "label": [
-     "<a class=\"mkt-c\" href=\"fear-greed\" aria-label=\"Fear and Greed index 7\"> :: Fix any of the following: Text inside the element is not included in the accessible name"
+     "<a class=\"mkt-c\" href=\"fear-greed\" aria-label=\"Fear and Greed index 5\"> :: Fix any of the following: Text inside the element is not included in the accessible name"
     ]
    },
    "page": "/",
-   "perf": 74,
+   "perf": 81,
    "seo": 100,
    "a11y": 96,
    "bp": 93,
-   "lcp": "5.9 s",
-   "cls": "0.034",
-   "tbt": "0 ms",
+   "lcp": "4.8 s",
+   "cls": "0.026",
+   "tbt": "10 ms",
    "issues": [
     "Browser errors were logged to the console",
     "Displays images with incorrect aspect ratio",
@@ -49,19 +49,19 @@
     "label": []
    },
    "page": "/bitcoin-price",
-   "perf": 99,
+   "perf": 94,
    "seo": 100,
    "a11y": 100,
    "bp": 100,
-   "lcp": "1.7 s",
+   "lcp": "2.5 s",
    "cls": "0.01",
    "tbt": "0 ms",
    "issues": [
     "Eliminate render-blocking resources",
-    "Use efficient cache lifetimes",
     "Network dependency tree",
     "Render blocking requests",
-    "Serve static assets with an efficient cache policy"
+    "Serve static assets with an efficient cache policy",
+    "Serve images in next-gen formats"
    ]
   },
   {
@@ -74,19 +74,19 @@
     "label": []
    },
    "page": "/bitcoin-ai-chart",
-   "perf": 99,
+   "perf": 94,
    "seo": 100,
    "a11y": 100,
    "bp": 100,
-   "lcp": "1.8 s",
+   "lcp": "2.5 s",
    "cls": "0.015",
    "tbt": "0 ms",
    "issues": [
     "Eliminate render-blocking resources",
-    "Use efficient cache lifetimes",
     "Network dependency tree",
     "Render blocking requests",
-    "Serve static assets with an efficient cache policy"
+    "Serve static assets with an efficient cache policy",
+    "Serve images in next-gen formats"
    ]
   },
   {
@@ -105,11 +105,11 @@
     ]
    },
    "page": "/p2p",
-   "perf": 93,
+   "perf": 94,
    "seo": 100,
    "a11y": 95,
    "bp": 100,
-   "lcp": "3.0 s",
+   "lcp": "2.9 s",
    "cls": "0.053",
    "tbt": "0 ms",
    "issues": [
@@ -117,7 +117,7 @@
     "Background and foreground colors do not have a sufficient contrast ratio.",
     "Elements with visible text labels do not have matching accessible names.",
     "Eliminate render-blocking resources",
-    "Use efficient cache lifetimes"
+    "Serve images in next-gen formats"
    ]
   },
   {
@@ -130,19 +130,19 @@
     "label": []
    },
    "page": "/converter",
-   "perf": 99,
+   "perf": 94,
    "seo": 100,
    "a11y": 100,
    "bp": 100,
-   "lcp": "1.7 s",
+   "lcp": "2.5 s",
    "cls": "0.017",
    "tbt": "0 ms",
    "issues": [
     "Eliminate render-blocking resources",
-    "Use efficient cache lifetimes",
     "Network dependency tree",
     "Render blocking requests",
-    "Serve static assets with an efficient cache policy"
+    "Serve static assets with an efficient cache policy",
+    "Serve images in next-gen formats"
    ]
   },
   {
@@ -154,19 +154,19 @@
     "label": []
    },
    "page": "/coins",
-   "perf": 96,
+   "perf": 92,
    "seo": 100,
    "a11y": 100,
    "bp": 100,
-   "lcp": "1.7 s",
+   "lcp": "2.5 s",
    "cls": "0.099",
    "tbt": "0 ms",
    "issues": [
     "Eliminate render-blocking resources",
-    "Use efficient cache lifetimes",
     "Network dependency tree",
     "Render blocking requests",
-    "Serve static assets with an efficient cache policy"
+    "Serve static assets with an efficient cache policy",
+    "Serve images in next-gen formats"
    ]
   },
   {
@@ -178,19 +178,19 @@
     "label": []
    },
    "page": "/ethereum-price",
-   "perf": 99,
+   "perf": 93,
    "seo": 100,
    "a11y": 100,
    "bp": 100,
-   "lcp": "1.7 s",
+   "lcp": "2.6 s",
    "cls": "0.01",
    "tbt": "0 ms",
    "issues": [
+    "Largest Contentful Paint element",
     "Eliminate render-blocking resources",
     "Use efficient cache lifetimes",
     "Network dependency tree",
-    "Render blocking requests",
-    "Serve static assets with an efficient cache policy"
+    "Render blocking requests"
    ]
   }
  ]
