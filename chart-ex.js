@@ -141,7 +141,7 @@
   };
   var cbAgg = function (cs, ms) {
     var out = [], cur = null;
-    cs.forEach(function (k) { var b = Math.floor(k.t / ms) * ms; if (ms === 6048e5) b = Math.floor((k.t - 3 * 864e5) / ms) * ms + 3 * 864e5;
+    cs.forEach(function (k) { var b = Math.floor(k.t / ms) * ms; if (ms === 6048e5) b = Math.floor((k.t - 4 * 864e5) / ms) * ms + 4 * 864e5;   // weeks start on Monday 00:00 UTC, like Binance and Bybit
       if (!cur || cur.t !== b) { cur = { t: b, o: k.o, h: k.h, l: k.l, c: k.c, v: k.v }; out.push(cur); } else { cur.h = Math.max(cur.h, k.h); cur.l = Math.min(cur.l, k.l); cur.c = k.c; cur.v += k.v; } });
     return out;
   };

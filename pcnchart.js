@@ -841,6 +841,8 @@
       setOverlay: function (o) {
         if (!o || !o.cs || !o.cs.length) { D.ov = null; D.ovm = null; draw(); return; }
         var m = {}; o.cs.forEach(function (k) { m[k.t] = k.c; });
+        if (D.c.length > 2) { var st = []; for (var q = 1; q < D.c.length; q++) st.push(D.c[q].t - D.c[q - 1].t); st.sort(function (x, y) { return x - y; }); var step = st[st.length >> 1], half = step / 2, snap = {}, os = o.cs.slice().sort(function (x, y) { return x.t - y.t; }), j = 0;
+          D.c.forEach(function (k) { if (m[k.t] != null) { snap[k.t] = m[k.t]; return; } while (j < os.length - 1 && Math.abs(os[j + 1].t - k.t) <= Math.abs(os[j].t - k.t)) j++; if (os[j] && Math.abs(os[j].t - k.t) < half) snap[k.t] = os[j].c; }); m = snap; }
         D.ovMap = m; D.ovI = iv; D.ov = D.c.map(function (k) { return m[k.t] != null ? m[k.t] : null; }); D.ovm = { name: String(o.name || '').slice(0, 7), col: o.col || '#a21caf' }; draw();
       },
       hasOverlay: function () { return !!D.ov; },
