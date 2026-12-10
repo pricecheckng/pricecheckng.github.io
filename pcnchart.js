@@ -234,22 +234,22 @@
       return { x: a.x, y: a.y, sz: sz, hw: hw, hh: hh };
     }
     function shpShape(d, out) {
-      var t = d.type, a = px(d.a), b = d.b ? px(d.b) : a, c = d.c ? px(d.c) : b, i, C1 = '77,163,255', UP = '22,199,132', DN = '234,57,67', OR = '245,165,36', YL = '255,214,10';
+      var t = d.type, a = px(d.a), b = d.b ? px(d.b) : a, c = d.c ? px(d.c) : b, i, C1 = ({ rect: 1, rrect: 1, path: 1, circle: 1, ellipse: 1, poly: 1, tri: 1, arc: 1, curve: 1, dcurve: 1, arr: 1, arrmk: 1, amr: 1 })[d.type] ? '255,152,0' : '77,163,255', UP = '22,199,132', DN = '234,57,67', OR = '245,165,36', YL = '255,214,10';
       var L = function (p, q, col, dash, w, al) { out.lines.push({ p: p, q: q, col: col || C1, dash: dash, w: w, al: al }); };
       var poly = function (P, close, col, w) { for (var j = 0; j + 1 < P.length; j++) L(P[j], P[j + 1], col, 0, w || 1.7); if (close && P.length > 2) L(P[P.length - 1], P[0], col, 0, w || 1.7); };
       var fillP = function (P, col, al) { out.fills.push({ pts: P, col: col, al: al }); };
       var head = function (p, q, col, sz) { var ang = Math.atan2(q.y - p.y, q.x - p.x); L(q, { x: q.x - sz * Math.cos(ang - .45), y: q.y - sz * Math.sin(ang - .45) }, col, 0, 1.9); L(q, { x: q.x - sz * Math.cos(ang + .45), y: q.y - sz * Math.sin(ang + .45) }, col, 0, 1.9); };
       var P0 = d.pts ? d.pts.map(px) : null;
       if (t === 'rect') {
-        var R = [a, { x: b.x, y: a.y }, b, { x: a.x, y: b.y }]; poly(R, 1, C1); fillP(R, C1, .12); out.pts = [a, b];
+        var R = [a, { x: b.x, y: a.y }, b, { x: a.x, y: b.y }]; poly(R, 1, C1); fillP(R, C1, .23); out.pts = [a, b];
       } else if (t === 'rrect') {
         var ux = b.x - a.x, uy = b.y - a.y, ul = Math.hypot(ux, uy) || 1, nx = -uy / ul, ny = ux / ul, w = (c.x - a.x) * nx + (c.y - a.y) * ny;
-        var RR = [a, b, { x: b.x + nx * w, y: b.y + ny * w }, { x: a.x + nx * w, y: a.y + ny * w }]; poly(RR, 1, C1); fillP(RR, C1, .12); out.pts = d.c ? [a, b, c] : [a, b];
+        var RR = [a, b, { x: b.x + nx * w, y: b.y + ny * w }, { x: a.x + nx * w, y: a.y + ny * w }]; poly(RR, 1, C1); fillP(RR, C1, .23); out.pts = d.c ? [a, b, c] : [a, b];
       } else if (t === 'circle' || t === 'ellipse') {
         var cx, cy, rx, ry; if (t === 'circle') { cx = a.x; cy = a.y; rx = ry = Math.hypot(b.x - a.x, b.y - a.y); } else { cx = (a.x + b.x) / 2; cy = (a.y + b.y) / 2; rx = Math.abs(b.x - a.x) / 2; ry = Math.abs(b.y - a.y) / 2; }
-        var E = []; for (i = 0; i < 60; i++) E.push({ x: cx + rx * Math.cos(i / 60 * 6.2832), y: cy + ry * Math.sin(i / 60 * 6.2832) }); poly(E, 1, '255,152,0'); fillP(E, '255,152,0', .23); out.pts = [a, b];
+        var E = []; for (i = 0; i < 60; i++) E.push({ x: cx + rx * Math.cos(i / 60 * 6.2832), y: cy + ry * Math.sin(i / 60 * 6.2832) }); poly(E, 1, C1); fillP(E, C1, .23); out.pts = [a, b];
       } else if (t === 'tri') {
-        var T = [a, b, c]; poly(T, 1, C1); fillP(T, C1, .12); out.pts = d.c ? [a, b, c] : [a, b];
+        var T = [a, b, c]; poly(T, 1, C1); fillP(T, C1, .23); out.pts = d.c ? [a, b, c] : [a, b];
       } else if (t === 'arc') {
         var D = 2 * (a.x * (b.y - c.y) + b.x * (c.y - a.y) + c.x * (a.y - b.y));
         if (!d.c || Math.abs(D) < 1e-6) { L(a, b, C1, 0, 1.7); out.pts = d.c ? [a, b, c] : [a, b]; }
@@ -257,7 +257,7 @@
           var sa = a.x * a.x + a.y * a.y, sb = b.x * b.x + b.y * b.y, sc2 = c.x * c.x + c.y * c.y, ox = (sa * (b.y - c.y) + sb * (c.y - a.y) + sc2 * (a.y - b.y)) / D, oy = (sa * (c.x - b.x) + sb * (a.x - c.x) + sc2 * (b.x - a.x)) / D, rr = Math.hypot(a.x - ox, a.y - oy), TP = 6.2832;
           var ang = function (p) { return Math.atan2(p.y - oy, p.x - ox); }, nrm = function (v) { v = v % TP; return v < 0 ? v + TP : v; }, th0 = ang(a), da = nrm(ang(b) - th0), dc = nrm(ang(c) - th0), span = dc <= da ? da : da - TP, AR = [];
           for (i = 0; i <= 48; i++) AR.push({ x: ox + rr * Math.cos(th0 + span * i / 48), y: oy + rr * Math.sin(th0 + span * i / 48) });
-          poly(AR, 0, C1); fillP(AR, C1, .1); out.pts = [a, b, c];
+          poly(AR, 0, C1); fillP(AR, C1, .23); out.pts = [a, b, c];
         }
       } else if (t === 'curve') {
         var cp = { x: 2 * c.x - (a.x + b.x) / 2, y: 2 * c.y - (a.y + b.y) / 2 }, CV = []; for (i = 0; i <= 36; i++) { var u = i / 36, v = 1 - u; CV.push({ x: v * v * a.x + 2 * v * u * cp.x + u * u * b.x, y: v * v * a.y + 2 * v * u * cp.y + u * u * b.y }); }
@@ -267,7 +267,7 @@
         for (i = 0; i <= 40; i++) { var u2 = i / 40, v2 = 1 - u2; DC.push({ x: v2 * v2 * v2 * p0.x + 3 * v2 * v2 * u2 * k1.x + 3 * v2 * u2 * u2 * k2.x + u2 * u2 * u2 * p1.x, y: v2 * v2 * v2 * p0.y + 3 * v2 * v2 * u2 * k1.y + 3 * v2 * u2 * u2 * k2.y + u2 * u2 * u2 * p1.y }); }
         poly(DC, 0, C1); L(p0, k1, '138,163,150', 1); L(p1, k2, '138,163,150', 1); out.pts = Q.slice(0, Q.length);
       } else if (t === 'poly') {
-        var Y = P0 || [a, b]; poly(Y, 1, C1); if (Y.length > 2) fillP(Y, C1, .12); out.pts = Y.slice();
+        var Y = P0 || [a, b]; poly(Y, 1, C1); if (Y.length > 2) fillP(Y, C1, .23); out.pts = Y.slice();
       } else if (t === 'arr') {
         L(a, b, C1, 0, 2); head(a, b, C1, 13); out.pts = [a, b];
       } else if (t === 'arrmk') {
