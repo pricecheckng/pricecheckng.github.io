@@ -780,7 +780,11 @@ let bybitSet = null;
 async function loadBybitSet() {
   if (bybitSet) return bybitSet;
   try { const j = JSON.parse(localStorage.getItem("pcn_bybit") || "null"); if (j && Date.now() - j.t < 864e5 && j.s.length > 50) return (bybitSet = new Set(j.s)); } catch (_) {}
-  const j = await klGet("https://api.bybit.com/v5/market/instruments-info?category=spot&limit=1000", 8000);
+  const BU = "https://api.bybit.com/v5/market/instruments-info?category=spot&limit=1000";
+  let j = await klGet(BU, 6000);
+  if (!(j && j.result && j.result.list)) {   // some networks block Bybit: ask our own server to fetch it
+    try { const r = await fetch(SUPABASE_URL + "/functions/v1/pcn-ex?u=" + encodeURIComponent(BU), { headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + SUPABASE_KEY } }); if (r.ok) j = await r.json(); } catch (_) {}
+  }
   const l = j && j.result && j.result.list;
   if (!l || l.length < 50) return null;
   const s = [...new Set(l.filter((x) => x.quoteCoin === "USDT" && x.status === "Trading").map((x) => String(x.baseCoin).toUpperCase()))];
