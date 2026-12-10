@@ -219,7 +219,14 @@
   #agent.full .aghandle { display:none; } #agent.full .aghead { padding-top:12px; }
   #vChart.agopen #rsiWrap, #vChart.agopen #subWrap { display:none; }
   #subWrap { flex:none; margin-left:44px; } #subWrap .sp { position:relative; height:76px; border-top:1px solid var(--line); } #subWrap .lbl { position:absolute; left:8px; top:4px; z-index:3; font-size:11px; color:var(--mut); font-weight:700; pointer-events:none; } #subWrap .val { position:absolute; left:8px; top:19px; z-index:3; font-size:11px; pointer-events:none; } #subWrap .val b { margin-right:6px; font-weight:600; }
-  .aghandle { height:18px; display:flex; align-items:center; justify-content:center; cursor:ns-resize; touch-action:none; flex:none; } .aghandle i { width:44px; height:4px; border-radius:2px; background:#3a5446; }
+  /* chat taller than the chart: drag the handle all the way up and the chart hides, "Show chart" brings it back (like CoinMarketCap on a phone) */
+  #agShow { display:none; margin-left:8px; background:transparent; border:1px solid var(--line); color:var(--txt); border-radius:10px; padding:6px 10px; font:inherit; font-size:12px; font-weight:700; cursor:pointer; white-space:nowrap; }
+  #app.agmax #agShow { display:inline-flex; align-items:center; gap:6px; }
+  #app.agmax .top, #vChart.agmax > .info, #vChart.agmax > .leg, #vChart.agmax > #main, #vChart.agmax > #rsiWrap, #vChart.agmax > #subWrap { display:none !important; }
+  #vChart.agmax > #agent { flex:1 1 auto; height:auto !important; min-height:0; border-radius:0; border-top:0; }
+  #vChart.agmax .aghandle { height:14px; }
+  #app.agmax .aghead { flex-wrap:nowrap; gap:6px; } #app.agmax .aghead > span:first-child { flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } #app.agmax .aghead > span:last-child { flex:none; display:flex; align-items:center; gap:0; } #app.agmax #agFull, #app.agmax #agClose { display:none !important; } #app.agmax #agHelp { display:none; }
+  .aghandle { height:24px; display:flex; align-items:center; justify-content:center; cursor:ns-resize; touch-action:none; flex:none; } .aghandle i { width:44px; height:4px; border-radius:2px; background:#3a5446; }
   .aghead { display:none; align-items:center; justify-content:space-between; padding:2px 14px 8px; font-weight:800; font-size:14px; flex:none; }
   #agent.open .aghead { display:flex; }
   .aghead button { background:none; border:0; color:var(--mut); font:inherit; font-size:12px; font-weight:700; padding:4px 6px; cursor:pointer; }
@@ -364,7 +371,7 @@
     <div class="aghandle" id="agHandle"><i></i></div>
     <div id="agTabs"><button type="button" class="on" data-t="c">Chat</button><button type="button" data-t="w">Watchlist</button></div>
     <div id="agWl"></div>
-    <div class="aghead"><span class="agt">Chat with PCN AI <button type="button" id="agHelp" aria-label="What can PCN AI do?">?</button></span><span><button id="agShare" aria-label="Share"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></button><button id="agNew" aria-label="New chat"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12v5a3 3 0 0 1-3 3H9l-5 3V7a3 3 0 0 1 3-3h6"/><path d="M18 3v6M15 6h6"/></svg></button><button id="agHist" aria-label="Past chats"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg></button><button id="agFull" aria-label="Full screen"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button id="agClose" aria-label="Hide chat"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button></span></div>
+    <div class="aghead"><span class="agt">Chat with PCN AI <button type="button" id="agHelp" aria-label="What can PCN AI do?">?</button></span><span><button type="button" id="agShow">&#9638; Show chart</button><button id="agShare" aria-label="Share"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></button><button id="agNew" aria-label="New chat"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12v5a3 3 0 0 1-3 3H9l-5 3V7a3 3 0 0 1 3-3h6"/><path d="M18 3v6M15 6h6"/></svg></button><button id="agHist" aria-label="Past chats"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg></button><button id="agFull" aria-label="Full screen"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button id="agClose" aria-label="Hide chat"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button></span></div>
     <div id="agMsgs"></div>
     <div id="agModeMenu"><button data-m="quick">Quick<small>Fast, short answers</small><small class="lf" data-lf="quick"></small></button><button data-m="pro">Pro<small>Focused answer with key numbers</small><small class="lf" data-lf="pro"></small></button><button data-m="deep">Deep<small>Full analysis with live news</small><small class="lf" data-lf="deep"></small></button><button data-m="ultra">Ultra<small>Most thorough, cross-checked analysis</small><small class="lf" data-lf="ultra"></small></button></div>
     <form id="agForm" autocomplete="off">
@@ -1594,10 +1601,18 @@ agIn.addEventListener('input', () => { agIn.style.height = 'auto'; agIn.style.he
 agIn.addEventListener('focus', () => { if (!agent.classList.contains('open')) setOpen(true); });
 agIn.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && window.innerWidth >= 700) { e.preventDefault(); $('agForm').requestSubmit(); } });
 // drag the handle to resize the sheet
-(() => { const hd = $('agHandle'); let y0 = 0, h0 = 0, drag = false;
-  hd.addEventListener('pointerdown', e => { drag = true; y0 = e.clientY; h0 = agent.getBoundingClientRect().height; hd.setPointerCapture(e.pointerId); });
-  hd.addEventListener('pointermove', e => { if (!drag) return; const vh = $('vChart').getBoundingClientRect().height, nh = Math.max(120, Math.min(vh * 0.8, h0 + (y0 - e.clientY))); if (!agent.classList.contains('open')) setOpen(true); agent.style.setProperty('--ag-h', nh + 'px'); });
-  hd.addEventListener('pointerup', () => { drag = false; }); hd.addEventListener('dblclick', () => setOpen(!agent.classList.contains('open')));
+(() => { const hd = $('agHandle'), app = $('app'), vc = $('vChart'); let y0 = 0, h0 = 0, vh0 = 0, drag = false, wasMax = false, lastH = 0;
+  const isMax = () => vc.classList.contains('agmax');
+  const setMax = m => { vc.classList.toggle('agmax', m); app.classList.toggle('agmax', m); setTimeout(() => { try { chart.resize(); } catch (_) {} }, 30); };
+  window.agShowChart = () => { setMax(false); agent.style.setProperty('--ag-h', Math.round(Math.max(160, (lastH || vc.getBoundingClientRect().height * 0.46))) + 'px'); };
+  hd.addEventListener('pointerdown', e => { drag = true; y0 = e.clientY; wasMax = isMax(); h0 = agent.getBoundingClientRect().height; vh0 = vc.getBoundingClientRect().height; if (!wasMax) lastH = h0; hd.setPointerCapture(e.pointerId); });
+  hd.addEventListener('pointermove', e => { if (!drag) return; const dy = y0 - e.clientY;
+    if (wasMax) { if (dy < -50) { const nh = Math.round(Math.max(160, Math.min(vh0 * 0.6, lastH || vh0 * 0.46))); setMax(false); wasMax = false; h0 = nh; y0 = e.clientY; agent.style.setProperty('--ag-h', nh + 'px'); } return; }
+    const nh = Math.max(120, h0 + dy);
+    if (nh > vh0 - 100) { if (!isMax()) setMax(true); wasMax = true; return; }
+    if (!agent.classList.contains('open')) setOpen(true); agent.style.setProperty('--ag-h', nh + 'px'); });
+  hd.addEventListener('pointerup', () => { drag = false; }); hd.addEventListener('pointercancel', () => { drag = false; }); hd.addEventListener('dblclick', () => { if (isMax()) window.agShowChart(); else setOpen(!agent.classList.contains('open')); });
+  $('agShow').onclick = () => window.agShowChart();
 })();
 
 /* indicators for exchanges other than Binance spot: worked out here from the loaded candles, so PCN AI can answer about moving averages, RSI and levels */
