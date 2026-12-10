@@ -1604,14 +1604,14 @@ agIn.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && 
 (() => { const hd = $('agHandle'), app = $('app'), vc = $('vChart'); let y0 = 0, h0 = 0, vh0 = 0, drag = false, wasMax = false, lastH = 0;
   const isMax = () => vc.classList.contains('agmax');
   const setMax = m => { vc.classList.toggle('agmax', m); app.classList.toggle('agmax', m); setTimeout(() => { try { chart.resize(); } catch (_) {} }, 30); };
-  window.agShowChart = () => { setMax(false); agent.style.setProperty('--ag-h', Math.round(Math.max(160, (lastH || vc.getBoundingClientRect().height * 0.46))) + 'px'); };
+  window.agShowChart = () => { setMax(false); agent.style.setProperty('--ag-h', Math.round(Math.max(240, (lastH || vc.getBoundingClientRect().height * 0.46))) + 'px'); };
   hd.addEventListener('pointerdown', e => { drag = true; y0 = e.clientY; wasMax = isMax(); h0 = agent.getBoundingClientRect().height; vh0 = vc.getBoundingClientRect().height; if (!wasMax) lastH = h0; hd.setPointerCapture(e.pointerId); });
   hd.addEventListener('pointermove', e => { if (!drag) return; const dy = y0 - e.clientY;
     if (wasMax) { if (dy < -50) { const nh = Math.round(Math.max(160, Math.min(vh0 * 0.6, lastH || vh0 * 0.46))); setMax(false); wasMax = false; h0 = nh; y0 = e.clientY; agent.style.setProperty('--ag-h', nh + 'px'); } return; }
     const nh = Math.max(120, h0 + dy);
     if (nh > vh0 - 100) { if (!isMax()) setMax(true); wasMax = true; return; }
     if (!agent.classList.contains('open')) setOpen(true); agent.style.setProperty('--ag-h', nh + 'px'); });
-  hd.addEventListener('pointerup', () => { drag = false; }); hd.addEventListener('pointercancel', () => { drag = false; }); hd.addEventListener('dblclick', () => { if (isMax()) window.agShowChart(); else setOpen(!agent.classList.contains('open')); });
+  const done = () => { if (!drag) return; drag = false; if (!isMax() && agent.classList.contains('open') && agent.getBoundingClientRect().height < 170) { agent.style.removeProperty('--ag-h'); setOpen(false); } }; hd.addEventListener('pointerup', done); hd.addEventListener('pointercancel', done); hd.addEventListener('dblclick', () => { if (isMax()) window.agShowChart(); else setOpen(!agent.classList.contains('open')); });
   $('agShow').onclick = () => window.agShowChart();
 })();
 
