@@ -36,7 +36,7 @@
   .info b { font-size:20px; } #px.hv { font-size:11px; font-weight:700; white-space:pre-line; overflow:visible; text-overflow:clip; line-height:1.25; } .info .mut { color:var(--mut); }
   .leg { padding:0 12px 4px; font-size:11px; color:var(--mut); display:flex; gap:12px; white-space:nowrap; overflow-x:auto; height:22px; box-sizing:border-box; flex:0 0 auto; } .leg span { flex:0 0 auto; }
   .exl { width:16px; height:16px; border-radius:50%; margin-right:5px; vertical-align:-3px; object-fit:cover; }
-  .exl.no { display:none; }
+  .exl.no { display:none; } .top.tight { gap:1px; padding-left:6px; padding-right:6px; } .top.tight .ddb { padding-left:4px; padding-right:3px; gap:3px; } .top.tight .vs { margin:0 1px; } .top.tight .exl { margin-right:3px; } .top.tight .hbtn, .top.tight #ctBtn { width:34px; }
   .leg i { display:inline-block; width:10px; height:3px; border-radius:2px; margin-right:5px; vertical-align:middle; }
   #main { flex:1 1 62%; min-height:0; position:relative; margin-left:44px; }
   #rsiWrap { flex:0 0 18%; min-height:84px; position:relative; border-top:1px solid var(--line); margin-left:44px; }
@@ -1193,7 +1193,7 @@ const EMB = !!qs.get('embed');
 const saveSet = () => EMB ? 0 : ss('pcn_chart_set', tmpLv ? Object.assign({}, SET, { levels: false }) : SET);
 const _s0 = sg('pcn_chart_set', {}); if (_s0.v !== 3) { delete _s0.rsi; delete _s0.levels; _s0.v = 3; }
 let SET = Object.assign({}, DEF, _s0); if (EMB) { SET.ma50 = false; SET.ma200 = false; SET.hl = false; } saveSet();
-function fitExl() { try { const im = $('exBtn').querySelector('.exl'), top = document.querySelector('.top'), ct = $('ctBtn'); if (!im || !top || !ct) return; im.classList.remove('no'); requestAnimationFrame(() => { if (ct.getBoundingClientRect().right > top.clientWidth - 4) im.classList.add('no'); }); } catch (_) {} }
+function fitExl() { try { const im = $('exBtn').querySelector('.exl'), top = document.querySelector('.top'), ct = $('ctBtn'); if (!im || !top || !ct) return; im.classList.remove('no'); top.classList.remove('tight'); requestAnimationFrame(() => { const over = () => ct.getBoundingClientRect().right > top.clientWidth - 4; if (over()) { top.classList.add('tight'); if (over()) im.classList.add('no'); } }); } catch (_) {} }
 function applySet() {
   chart.setShow({ ma50: SET.ma50, ma200: SET.ma200, levels: SET.levels, hl: SET.hl });
   $('rsiWrap').style.display = SET.rsi ? '' : 'none';
