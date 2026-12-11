@@ -4175,6 +4175,7 @@ async function loadAdminAiTokens() {
     const cost = (r) => (p === "gemini" ? Number(r.c) : p === "cloudflare" ? ((RATE[m] || [26668, 204805])[0] * Number(r.i) + (RATE[m] || [26668, 204805])[1] * Number(r.o)) / 1e6 : Number(r.i) + Number(r.o));
     const used = rows.reduce((a, r) => a + cost(r), 0);
     const calls = rows.reduce((a, r) => a + Number(r.c), 0);
+    const tok = rows.reduce((a, r) => a + Number(r.i) + Number(r.o), 0);
     const hrs = Math.max(0.5, (now - reset) / 36e5);
     const rate = used / hrs;
     let eta = "";
@@ -4182,10 +4183,10 @@ async function loadAdminAiTokens() {
     else if (used <= 0) eta = "Not used yet today";
     else {
       const t = new Date(now.getTime() + ((limit - used) / rate) * 36e5);
-      eta = t < nextReset ? "At this speed it runs out around " + hhmm(t) : "Should last until the reset at " + hhmm(nextReset);
+      eta = t < nextReset ? "At this speed it runs out around " + hhmm(t) : "Should last until the reset";
     }
     const h24 = Array.from({ length: 24 }, (_, i) => { const h0 = Math.floor(now.getTime() / 36e5) * 36e5 - (23 - i) * 36e5; return keys[k].filter((r) => new Date(r.hr).getTime() === h0).reduce((a, r) => a + cost(r), 0); });
-    return { k, p, m, unit, limit, used, calls, eta, h24, pct: Math.min(100, (used / limit) * 100), reset: hhmm(nextReset) };
+    return { k, p, m, unit, limit, used, calls, tok, eta, h24, pct: Math.min(100, (used / limit) * 100), reset: hhmm(nextReset) };
   });
   const fmt = (n) => (n >= 1e4 ? Math.round(n).toLocaleString() : Math.round(n * 10) / 10);
   const cards = defs.map((d) => {
@@ -4194,7 +4195,7 @@ async function loadAdminAiTokens() {
     const col = d.pct >= 85 ? "#e5484d" : d.pct >= 60 ? "#f5a623" : "#2eb67d";
     return `<div class="ac-card"><h3 style="margin:0">${esc(d.p)} <span class="muted" style="display:inline;font-size:.8rem">${esc(d.m)}</span></h3>
       <div style="height:10px;border-radius:6px;background:rgba(127,127,127,.25);margin:8px 0 4px;overflow:hidden"><div style="width:${d.pct}%;height:100%;background:${col}"></div></div>
-      <p style="margin:0;font-size:.9rem"><b>${fmt(d.used)}</b> of ${fmt(d.limit)} ${d.unit} used (${Math.round(d.pct)}%) \u00b7 ${d.calls} answers</p>
+      <p style="margin:0;font-size:.9rem"><b>${fmt(d.used)}</b> of ${fmt(d.limit)} ${d.unit} used (${Math.round(d.pct)}%) \u00b7 ${d.calls} ${d.calls === 1 ? "call" : "calls"} \u00b7 ${fmt(d.tok)} tokens</p>
       <p class="ac-note" style="margin:4px 0">${esc(d.eta)}. Resets ${esc(d.reset)}.</p>
       <div style="height:42px;display:flex;align-items:flex-end;white-space:nowrap;overflow:hidden" aria-label="last 24 hours">${bars}</div>
       <p class="ac-note" style="margin:2px 0 0;font-size:.72rem">Last 24 hours, one bar per hour \u00b7 <a href="#" data-lim="${esc(d.k)}">Change limit</a></p></div>`;
