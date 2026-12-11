@@ -4128,12 +4128,12 @@ async function renderAdmin() {
     return;
   }
   acctCss();
-  view.innerHTML = `<section class="page" id="admPage"><h1>Admin</h1><div class="adm-ts"><div class="adm-tsc" id="admTabs" role="tablist"><button data-at="over">Analytics</button><button data-at="users">Accounts</button><button data-at="hist">History</button><button data-at="fb">PCN AI feedback</button></div></div>
-    <div class="adm-p" data-ap="over"><div id="admUsage"></div></div><div class="adm-p" data-ap="users"><div id="adm">${skeleton(3)}</div><div id="admBroadcast"></div></div><div class="adm-p" data-ap="hist"><div id="admTurso"></div></div><div class="adm-p" data-ap="fb"><div id="admFeedback"></div></div></section>`;
+  view.innerHTML = `<section class="page" id="admPage"><h1>Admin</h1><div class="adm-ts"><div class="adm-tsc" id="admTabs" role="tablist"><button data-at="over">Analytics</button><button data-at="users">Accounts</button><button data-at="hist">History</button><button data-at="fb">PCN AI feedback</button><button data-at="ai">AI usage</button></div></div>
+    <div class="adm-p" data-ap="over"><div id="admUsage"></div></div><div class="adm-p" data-ap="users"><div id="adm">${skeleton(3)}</div><div id="admBroadcast"></div></div><div class="adm-p" data-ap="hist"><div id="admTurso"></div></div><div class="adm-p" data-ap="fb"><div id="admFeedback"></div></div><div class="adm-p" data-ap="ai"><div id="admAiTok"></div></div></section>`;
   const showTab = (t) => { try { sessionStorage.setItem("admTab", t); } catch (e) {} document.querySelectorAll("#admTabs button").forEach((b) => b.classList.toggle("on", b.dataset.at === t)); document.querySelectorAll("#admPage .adm-p").forEach((d) => (d.hidden = d.dataset.ap !== t)); };
   $("#admTabs").addEventListener("click", (e) => { const b = e.target.closest("[data-at]"); if (b) showTab(b.dataset.at); });
   let t0 = "over"; try { t0 = sessionStorage.getItem("admTab") || "over"; } catch (e) {}
-  showTab(["over", "users", "hist", "fb"].includes(t0) ? t0 : "over");
+  showTab(["over", "users", "hist", "fb", "ai"].includes(t0) ? t0 : "over");
   const { data: ok } = await sb.rpc("is_admin");
   if (!$("#adm")) return;
   if (!ok) {
@@ -4144,7 +4144,71 @@ async function renderAdmin() {
   loadAdminTurso();
   loadAdminBroadcast();
   loadAdminFeedback();
+  loadAdminAiTokens();
   await loadAdminUsers();
+}
+
+/* ---- AI usage: real tokens per provider, with a "runs out at" estimate ---- */
+async function loadAdminAiTokens() {
+  const box = $("#admAiTok");
+  if (!box) return;
+  const { data, error } = await sb.rpc("admin_ai_usage");
+  if (!$("#admAiTok")) return;
+  if (error || !Array.isArray(data)) { box.innerHTML = `<div class="ac-card"><h3>AI usage</h3><p class="ac-note">Could not load.</p></div>`; return; }
+  let lim = {}; try { lim = JSON.parse(localStorage.getItem("pcn_ai_lim") || "{}") || {}; } catch (e) {}
+  const now = new Date();
+  const utc0 = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+  const la = new Date(now.toLocaleString("en-US", { timeZone: "America/Los_Angeles" }));
+  const laMid = new Date(new Date(la.getFullYear(), la.getMonth(), la.getDate()).getTime() + (now.getTime() - la.getTime()));
+  const laReset = new Date(Math.round(laMid.getTime() / 36e5) * 36e5);
+  const RATE = { "llama-3.1-8b": [4119, 34868], "llama-3.3-70b": [26668, 204805] };
+  const hhmm = (d) => d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  const keys = {};
+  data.forEach((r) => { const k = r.p + "|" + r.m; (keys[k] = keys[k] || []).push(r); });
+  const defs = Object.keys(keys).sort().map((k) => {
+    const [p, m] = k.split("|");
+    const reset = p === "gemini" ? laReset : utc0;
+    const nextReset = new Date(reset.getTime() + 864e5);
+    const unit = p === "gemini" ? "requests" : p === "cloudflare" ? "neurons" : "tokens";
+    const limit = Number(lim[k]) || (p === "gemini" ? 20 : p === "cloudflare" ? 10000 : 200000);
+    const rows = keys[k].filter((r) => new Date(r.hr) >= reset);
+    const cost = (r) => (p === "gemini" ? Number(r.c) : p === "cloudflare" ? ((RATE[m] || [26668, 204805])[0] * Number(r.i) + (RATE[m] || [26668, 204805])[1] * Number(r.o)) / 1e6 : Number(r.i) + Number(r.o));
+    const used = rows.reduce((a, r) => a + cost(r), 0);
+    const calls = rows.reduce((a, r) => a + Number(r.c), 0);
+    const hrs = Math.max(0.5, (now - reset) / 36e5);
+    const rate = used / hrs;
+    let eta = "";
+    if (used >= limit) eta = "Limit reached for today";
+    else if (used <= 0) eta = "Not used yet today";
+    else {
+      const t = new Date(now.getTime() + ((limit - used) / rate) * 36e5);
+      eta = t < nextReset ? "At this speed it runs out around " + hhmm(t) : "Should last until the reset at " + hhmm(nextReset);
+    }
+    const h24 = Array.from({ length: 24 }, (_, i) => { const h0 = Math.floor(now.getTime() / 36e5) * 36e5 - (23 - i) * 36e5; return keys[k].filter((r) => new Date(r.hr).getTime() === h0).reduce((a, r) => a + cost(r), 0); });
+    return { k, p, m, unit, limit, used, calls, eta, h24, pct: Math.min(100, (used / limit) * 100), reset: hhmm(nextReset) };
+  });
+  const fmt = (n) => (n >= 1e4 ? Math.round(n).toLocaleString() : Math.round(n * 10) / 10);
+  const cards = defs.map((d) => {
+    const mx = Math.max(1, ...d.h24);
+    const bars = d.h24.map((v, i) => `<i title="${v ? fmt(v) + " " + d.unit : "none"}" style="display:inline-block;width:3.6%;margin-right:.4%;background:#f5a623;height:${v ? Math.max(3, Math.round((v / mx) * 40)) : 1}px;vertical-align:bottom"></i>`).join("");
+    const col = d.pct >= 85 ? "#e5484d" : d.pct >= 60 ? "#f5a623" : "#2eb67d";
+    return `<div class="ac-card"><h3 style="margin:0">${esc(d.p)} <span class="muted" style="display:inline;font-size:.8rem">${esc(d.m)}</span></h3>
+      <div style="height:10px;border-radius:6px;background:rgba(127,127,127,.25);margin:8px 0 4px;overflow:hidden"><div style="width:${d.pct}%;height:100%;background:${col}"></div></div>
+      <p style="margin:0;font-size:.9rem"><b>${fmt(d.used)}</b> of ${fmt(d.limit)} ${d.unit} used (${Math.round(d.pct)}%) \u00b7 ${d.calls} answers</p>
+      <p class="ac-note" style="margin:4px 0">${esc(d.eta)}. Resets ${esc(d.reset)}.</p>
+      <div style="height:42px;display:flex;align-items:flex-end;white-space:nowrap;overflow:hidden" aria-label="last 24 hours">${bars}</div>
+      <p class="ac-note" style="margin:2px 0 0;font-size:.72rem">Last 24 hours, one bar per hour \u00b7 <a href="#" data-lim="${esc(d.k)}">Change limit</a></p></div>`;
+  }).join("");
+  box.innerHTML = `<div class="ac-card"><h3 style="margin:0 0 4px">AI usage today</h3><p class="ac-note" style="margin:0">Real counts from each answer. The limits are from the provider pages, so tap Change limit if yours differ (Gemini especially). <a href="#" id="aiTokRef">Refresh</a></p></div>${cards || '<div class="ac-card"><p class="ac-note">No AI answers counted yet. Ask PCN AI a question, then refresh.</p></div>'}`;
+  box.onclick = (e) => {
+    if (e.target.closest("#aiTokRef")) { e.preventDefault(); loadAdminAiTokens(); return; }
+    const a = e.target.closest("[data-lim]");
+    if (!a) return;
+    e.preventDefault();
+    const k = a.dataset.lim, d = defs.find((x) => x.k === k);
+    const v = prompt("Daily limit for " + k + " (" + d.unit + ")", String(d.limit));
+    if (v && Number(v) > 0) { lim[k] = Number(v); try { localStorage.setItem("pcn_ai_lim", JSON.stringify(lim)); } catch (er) {} loadAdminAiTokens(); }
+  };
 }
 
 async function loadAdminUsage() {
