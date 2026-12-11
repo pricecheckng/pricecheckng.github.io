@@ -4170,7 +4170,7 @@ async function loadAdminAiTokens() {
     const reset = p === "gemini" ? laReset : utc0;
     const nextReset = new Date(reset.getTime() + 864e5);
     const unit = p === "gemini" ? "requests" : p === "cloudflare" ? "neurons" : "tokens";
-    const limit = Number(lim[k]) || (p === "gemini" ? 20 : p === "cloudflare" ? 10000 : 200000);
+    const limit = Number(lim[k]) || (p === "gemini" ? (/gemini-3\.\d+-flash-lite/.test(m) ? 500 : 20) : p === "cloudflare" ? 10000 : 200000);
     const rows = keys[k].filter((r) => new Date(r.hr) >= reset);
     const cost = (r) => (p === "gemini" ? Number(r.c) : p === "cloudflare" ? ((RATE[m] || [26668, 204805])[0] * Number(r.i) + (RATE[m] || [26668, 204805])[1] * Number(r.o)) / 1e6 : Number(r.i) + Number(r.o));
     const used = rows.reduce((a, r) => a + cost(r), 0);
