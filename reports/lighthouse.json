@@ -1,5 +1,5 @@
 {
- "when": "2026-12-12 20:24 UTC",
+ "when": "2026-12-13 19:45 UTC",
  "base": "https://pricecheckng.com.ng",
  "rows": [
   {
@@ -7,8 +7,8 @@
     "contrast": [
      "<b> :: Fix any of the following: Element has insufficient color contrast of 4.04 (foreground color: #308e66, background color: #ffffff, font size: 9.4pt (12.5px), font",
      "<span class=\"ch mkt-dn\"> :: Fix any of the following: Element has insufficient color contrast of 4.35 (foreground color: #dc2626, background color: #f3f3f3, font size: 8.6pt (11.5px), font",
+     "<span class=\"ch mkt-dn\"> :: Fix any of the following: Element has insufficient color contrast of 4.35 (foreground color: #dc2626, background color: #f3f3f3, font size: 8.6pt (11.5px), font",
      "<button type=\"button\" class=\"mk-nc on\" role=\"radio\" aria-checked=\"true\" data-n=\"\"> :: Fix any of the following: Element has insufficient color contrast of 2.16 (foreground color: #14b866, background color: #d9f0e3, font size: 11.4pt (15.2px), fon",
-     "<span> :: Fix any of the following: Element has insufficient color contrast of 2.69 (foreground color: #96a09a, background color: #ffffff, font size: 8.6pt (11.52px), fon",
      "<span> :: Fix any of the following: Element has insufficient color contrast of 2.69 (foreground color: #96a09a, background color: #ffffff, font size: 8.6pt (11.52px), fon",
      "<span> :: Fix any of the following: Element has insufficient color contrast of 2.69 (foreground color: #96a09a, background color: #ffffff, font size: 8.6pt (11.52px), fon"
     ],
@@ -25,11 +25,11 @@
     ]
    },
    "page": "/",
-   "perf": 80,
+   "perf": 76,
    "seo": 100,
    "a11y": 96,
-   "bp": 93,
-   "lcp": "4.6 s",
+   "bp": 89,
+   "lcp": "4.9 s",
    "cls": "0.021",
    "tbt": "0 ms",
    "issues": [
@@ -135,7 +135,7 @@
    "a11y": 100,
    "bp": 100,
    "lcp": "1.7 s",
-   "cls": "0.017",
+   "cls": "0.013",
    "tbt": "0 ms",
    "issues": [
     "Eliminate render-blocking resources",
