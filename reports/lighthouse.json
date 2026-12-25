@@ -1,13 +1,13 @@
 {
- "when": "2026-12-24 12:06 UTC",
+ "when": "2026-12-25 11:59 UTC",
  "base": "https://pricecheckng.com.ng",
  "rows": [
   {
    "dbg": {
     "contrast": [
      "<b> :: Fix any of the following: Element has insufficient color contrast of 4.04 (foreground color: #308e66, background color: #ffffff, font size: 9.4pt (12.5px), font",
-     "<span class=\"ch mkt-dn\"> :: Fix any of the following: Element has insufficient color contrast of 4.35 (foreground color: #dc2626, background color: #f3f3f3, font size: 8.6pt (11.5px), font",
      "<button type=\"button\" class=\"mk-nc on\" role=\"radio\" aria-checked=\"true\" data-n=\"\"> :: Fix any of the following: Element has insufficient color contrast of 2.16 (foreground color: #14b866, background color: #d9f0e3, font size: 11.4pt (15.2px), fon",
+     "<span> :: Fix any of the following: Element has insufficient color contrast of 2.69 (foreground color: #96a09a, background color: #ffffff, font size: 8.6pt (11.52px), fon",
      "<span> :: Fix any of the following: Element has insufficient color contrast of 2.69 (foreground color: #96a09a, background color: #ffffff, font size: 8.6pt (11.52px), fon",
      "<span> :: Fix any of the following: Element has insufficient color contrast of 2.69 (foreground color: #96a09a, background color: #ffffff, font size: 8.6pt (11.52px), fon",
      "<span> :: Fix any of the following: Element has insufficient color contrast of 2.69 (foreground color: #96a09a, background color: #ffffff, font size: 8.6pt (11.52px), fon"
@@ -15,23 +15,23 @@
     "shifts": [
      "<div id=\"lwrap\">",
      "<div id=\"list\" class=\"list\" aria-label=\"Coins\">",
-     "<div id=\"lwrap\">",
      "<div class=\"topr\">",
      "<div id=\"lwrap\">",
-     "<b>"
+     "<b>",
+     "<span>"
     ],
     "label": [
-     "<a class=\"mkt-c\" href=\"fear-greed\" aria-label=\"Fear and Greed index 13\"> :: Fix any of the following: Text inside the element is not included in the accessible name"
+     "<a class=\"mkt-c\" href=\"fear-greed\" aria-label=\"Fear and Greed index 15\"> :: Fix any of the following: Text inside the element is not included in the accessible name"
     ]
    },
    "page": "/",
-   "perf": 75,
+   "perf": 79,
    "seo": 100,
    "a11y": 96,
    "bp": 93,
-   "lcp": "5.3 s",
-   "cls": "0.034",
-   "tbt": "0 ms",
+   "lcp": "4.5 s",
+   "cls": "0.029",
+   "tbt": "20 ms",
    "issues": [
     "Browser errors were logged to the console",
     "Displays images with incorrect aspect ratio",
@@ -109,7 +109,7 @@
    "seo": 100,
    "a11y": 95,
    "bp": 100,
-   "lcp": "2.8 s",
+   "lcp": "2.7 s",
    "cls": "0.051",
    "tbt": "0 ms",
    "issues": [
@@ -158,7 +158,7 @@
    "seo": 100,
    "a11y": 100,
    "bp": 100,
-   "lcp": "2.5 s",
+   "lcp": "2.4 s",
    "cls": "0.096",
    "tbt": "0 ms",
    "issues": [
