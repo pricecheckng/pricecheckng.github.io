@@ -1,22 +1,22 @@
 {
- "when": "2026-12-25 11:59 UTC",
+ "when": "2026-12-26 11:29 UTC",
  "base": "https://pricecheckng.com.ng",
  "rows": [
   {
    "dbg": {
     "contrast": [
      "<b> :: Fix any of the following: Element has insufficient color contrast of 4.04 (foreground color: #308e66, background color: #ffffff, font size: 9.4pt (12.5px), font",
+     "<span class=\"ch mkt-dn\"> :: Fix any of the following: Element has insufficient color contrast of 4.35 (foreground color: #dc2626, background color: #f3f3f3, font size: 8.6pt (11.5px), font",
+     "<span class=\"ch mkt-dn\"> :: Fix any of the following: Element has insufficient color contrast of 4.35 (foreground color: #dc2626, background color: #f3f3f3, font size: 8.6pt (11.5px), font",
+     "<span class=\"ch mkt-dn\"> :: Fix any of the following: Element has insufficient color contrast of 4.35 (foreground color: #dc2626, background color: #f3f3f3, font size: 8.6pt (11.5px), font",
      "<button type=\"button\" class=\"mk-nc on\" role=\"radio\" aria-checked=\"true\" data-n=\"\"> :: Fix any of the following: Element has insufficient color contrast of 2.16 (foreground color: #14b866, background color: #d9f0e3, font size: 11.4pt (15.2px), fon",
-     "<span> :: Fix any of the following: Element has insufficient color contrast of 2.69 (foreground color: #96a09a, background color: #ffffff, font size: 8.6pt (11.52px), fon",
-     "<span> :: Fix any of the following: Element has insufficient color contrast of 2.69 (foreground color: #96a09a, background color: #ffffff, font size: 8.6pt (11.52px), fon",
-     "<span> :: Fix any of the following: Element has insufficient color contrast of 2.69 (foreground color: #96a09a, background color: #ffffff, font size: 8.6pt (11.52px), fon",
      "<span> :: Fix any of the following: Element has insufficient color contrast of 2.69 (foreground color: #96a09a, background color: #ffffff, font size: 8.6pt (11.52px), fon"
     ],
     "shifts": [
      "<div id=\"lwrap\">",
-     "<div id=\"list\" class=\"list\" aria-label=\"Coins\">",
-     "<div class=\"topr\">",
      "<div id=\"lwrap\">",
+     "<div id=\"lwrap\">",
+     "<div class=\"topr\">",
      "<b>",
      "<span>"
     ],
@@ -25,12 +25,12 @@
     ]
    },
    "page": "/",
-   "perf": 79,
+   "perf": 76,
    "seo": 100,
    "a11y": 96,
    "bp": 93,
-   "lcp": "4.5 s",
-   "cls": "0.029",
+   "lcp": "4.6 s",
+   "cls": "0.033",
    "tbt": "20 ms",
    "issues": [
     "Browser errors were logged to the console",
@@ -74,7 +74,7 @@
     "label": []
    },
    "page": "/bitcoin-ai-chart",
-   "perf": 94,
+   "perf": 95,
    "seo": 100,
    "a11y": 100,
    "bp": 100,
@@ -117,7 +117,7 @@
     "Background and foreground colors do not have a sufficient contrast ratio.",
     "Elements with visible text labels do not have matching accessible names.",
     "Eliminate render-blocking resources",
-    "Network dependency tree"
+    "Use efficient cache lifetimes"
    ]
   },
   {
