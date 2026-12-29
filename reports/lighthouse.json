@@ -1,5 +1,5 @@
 {
- "when": "2026-12-28 13:55 UTC",
+ "when": "2026-12-29 13:19 UTC",
  "base": "https://pricecheckng.com.ng",
  "rows": [
   {
@@ -7,8 +7,8 @@
     "contrast": [
      "<b> :: Fix any of the following: Element has insufficient color contrast of 4.04 (foreground color: #308e66, background color: #ffffff, font size: 9.4pt (12.5px), font",
      "<span class=\"ch mkt-dn\"> :: Fix any of the following: Element has insufficient color contrast of 4.35 (foreground color: #dc2626, background color: #f3f3f3, font size: 8.6pt (11.5px), font",
-     "<span class=\"ch mkt-dn\"> :: Fix any of the following: Element has insufficient color contrast of 4.35 (foreground color: #dc2626, background color: #f3f3f3, font size: 8.6pt (11.5px), font",
      "<button type=\"button\" class=\"mk-nc on\" role=\"radio\" aria-checked=\"true\" data-n=\"\"> :: Fix any of the following: Element has insufficient color contrast of 2.16 (foreground color: #14b866, background color: #d9f0e3, font size: 11.4pt (15.2px), fon",
+     "<span> :: Fix any of the following: Element has insufficient color contrast of 2.69 (foreground color: #96a09a, background color: #ffffff, font size: 8.6pt (11.52px), fon",
      "<span> :: Fix any of the following: Element has insufficient color contrast of 2.69 (foreground color: #96a09a, background color: #ffffff, font size: 8.6pt (11.52px), fon",
      "<span> :: Fix any of the following: Element has insufficient color contrast of 2.69 (foreground color: #96a09a, background color: #ffffff, font size: 8.6pt (11.52px), fon"
     ],
@@ -21,15 +21,15 @@
      "<span>"
     ],
     "label": [
-     "<a class=\"mkt-c\" href=\"fear-greed\" aria-label=\"Fear and Greed index 13\"> :: Fix any of the following: Text inside the element is not included in the accessible name"
+     "<a class=\"mkt-c\" href=\"fear-greed\" aria-label=\"Fear and Greed index 12\"> :: Fix any of the following: Text inside the element is not included in the accessible name"
     ]
    },
    "page": "/",
-   "perf": 81,
+   "perf": 77,
    "seo": 100,
    "a11y": 96,
    "bp": 93,
-   "lcp": "4.4 s",
+   "lcp": "4.7 s",
    "cls": "0.033",
    "tbt": "0 ms",
    "issues": [
@@ -105,7 +105,7 @@
     ]
    },
    "page": "/p2p",
-   "perf": 94,
+   "perf": 93,
    "seo": 100,
    "a11y": 96,
    "bp": 100,
@@ -130,19 +130,19 @@
     "label": []
    },
    "page": "/converter",
-   "perf": 99,
+   "perf": 94,
    "seo": 100,
    "a11y": 100,
    "bp": 100,
-   "lcp": "1.7 s",
-   "cls": "0.015",
+   "lcp": "2.4 s",
+   "cls": "0.018",
    "tbt": "0 ms",
    "issues": [
     "Eliminate render-blocking resources",
-    "Use efficient cache lifetimes",
     "Network dependency tree",
     "Render blocking requests",
-    "Serve static assets with an efficient cache policy"
+    "Serve static assets with an efficient cache policy",
+    "Serve images in next-gen formats"
    ]
   },
   {
@@ -178,19 +178,19 @@
     "label": []
    },
    "page": "/ethereum-price",
-   "perf": 99,
+   "perf": 94,
    "seo": 100,
    "a11y": 100,
    "bp": 100,
-   "lcp": "1.7 s",
+   "lcp": "2.5 s",
    "cls": "0.01",
    "tbt": "0 ms",
    "issues": [
     "Eliminate render-blocking resources",
-    "Use efficient cache lifetimes",
     "Network dependency tree",
     "Render blocking requests",
-    "Serve static assets with an efficient cache policy"
+    "Serve static assets with an efficient cache policy",
+    "Serve images in next-gen formats"
    ]
   }
  ]
