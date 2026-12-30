@@ -1,5 +1,5 @@
 {
- "when": "2026-12-29 13:19 UTC",
+ "when": "2026-12-30 12:33 UTC",
  "base": "https://pricecheckng.com.ng",
  "rows": [
   {
@@ -15,22 +15,21 @@
     "shifts": [
      "<div id=\"lwrap\">",
      "<div id=\"lwrap\">",
-     "<div id=\"lwrap\">",
      "<div class=\"topr\">",
      "<b>",
      "<span>"
     ],
     "label": [
-     "<a class=\"mkt-c\" href=\"fear-greed\" aria-label=\"Fear and Greed index 12\"> :: Fix any of the following: Text inside the element is not included in the accessible name"
+     "<a class=\"mkt-c\" href=\"fear-greed\" aria-label=\"Fear and Greed index 10\"> :: Fix any of the following: Text inside the element is not included in the accessible name"
     ]
    },
    "page": "/",
-   "perf": 77,
+   "perf": 79,
    "seo": 100,
    "a11y": 96,
    "bp": 93,
    "lcp": "4.7 s",
-   "cls": "0.033",
+   "cls": "0.029",
    "tbt": "0 ms",
    "issues": [
     "Browser errors were logged to the console",
@@ -49,19 +48,19 @@
     "label": []
    },
    "page": "/bitcoin-price",
-   "perf": 99,
+   "perf": 93,
    "seo": 100,
    "a11y": 100,
    "bp": 100,
-   "lcp": "1.7 s",
+   "lcp": "2.6 s",
    "cls": "0.01",
    "tbt": "0 ms",
    "issues": [
+    "Largest Contentful Paint element",
     "Eliminate render-blocking resources",
     "Use efficient cache lifetimes",
     "Network dependency tree",
-    "Render blocking requests",
-    "Serve static assets with an efficient cache policy"
+    "Render blocking requests"
    ]
   },
   {
@@ -74,19 +73,19 @@
     "label": []
    },
    "page": "/bitcoin-ai-chart",
-   "perf": 99,
+   "perf": 94,
    "seo": 100,
    "a11y": 100,
    "bp": 100,
-   "lcp": "1.7 s",
+   "lcp": "2.4 s",
    "cls": "0.015",
    "tbt": "0 ms",
    "issues": [
     "Eliminate render-blocking resources",
-    "Use efficient cache lifetimes",
     "Network dependency tree",
     "Render blocking requests",
-    "Serve static assets with an efficient cache policy"
+    "Serve static assets with an efficient cache policy",
+    "Serve images in next-gen formats"
    ]
   },
   {
@@ -105,7 +104,7 @@
     ]
    },
    "page": "/p2p",
-   "perf": 93,
+   "perf": 91,
    "seo": 100,
    "a11y": 96,
    "bp": 100,
@@ -117,7 +116,7 @@
     "Background and foreground colors do not have a sufficient contrast ratio.",
     "Elements with visible text labels do not have matching accessible names.",
     "Eliminate render-blocking resources",
-    "Use efficient cache lifetimes"
+    "Network dependency tree"
    ]
   },
   {
@@ -154,19 +153,19 @@
     "label": []
    },
    "page": "/coins",
-   "perf": 96,
+   "perf": 92,
    "seo": 100,
    "a11y": 100,
    "bp": 100,
-   "lcp": "1.7 s",
+   "lcp": "2.4 s",
    "cls": "0.097",
    "tbt": "0 ms",
    "issues": [
     "Eliminate render-blocking resources",
-    "Use efficient cache lifetimes",
     "Network dependency tree",
     "Render blocking requests",
-    "Serve static assets with an efficient cache policy"
+    "Serve static assets with an efficient cache policy",
+    "Serve images in next-gen formats"
    ]
   },
   {
@@ -178,19 +177,19 @@
     "label": []
    },
    "page": "/ethereum-price",
-   "perf": 94,
+   "perf": 93,
    "seo": 100,
    "a11y": 100,
    "bp": 100,
-   "lcp": "2.5 s",
+   "lcp": "2.6 s",
    "cls": "0.01",
    "tbt": "0 ms",
    "issues": [
+    "Largest Contentful Paint element",
     "Eliminate render-blocking resources",
+    "Use efficient cache lifetimes",
     "Network dependency tree",
-    "Render blocking requests",
-    "Serve static assets with an efficient cache policy",
-    "Serve images in next-gen formats"
+    "Render blocking requests"
    ]
   }
  ]
