@@ -1,5 +1,5 @@
 {
- "when": "2027-01-01 13:25 UTC",
+ "when": "2027-01-02 11:57 UTC",
  "base": "https://pricecheckng.com.ng",
  "rows": [
   {
@@ -15,23 +15,22 @@
     "shifts": [
      "<div id=\"lwrap\">",
      "<div id=\"lwrap\">",
-     "<div id=\"lwrap\">",
      "<div class=\"topr\">",
      "<b>",
      "<span>"
     ],
     "label": [
-     "<a class=\"mkt-c\" href=\"fear-greed\" aria-label=\"Fear and Greed index 19\"> :: Fix any of the following: Text inside the element is not included in the accessible name"
+     "<a class=\"mkt-c\" href=\"fear-greed\" aria-label=\"Fear and Greed index 12\"> :: Fix any of the following: Text inside the element is not included in the accessible name"
     ]
    },
    "page": "/",
-   "perf": 79,
+   "perf": 78,
    "seo": 100,
    "a11y": 96,
    "bp": 93,
-   "lcp": "4.7 s",
-   "cls": "0.033",
-   "tbt": "0 ms",
+   "lcp": "5.4 s",
+   "cls": "0.028",
+   "tbt": "10 ms",
    "issues": [
     "Browser errors were logged to the console",
     "Displays images with incorrect aspect ratio",
@@ -44,6 +43,7 @@
    "dbg": {
     "contrast": [],
     "shifts": [
+     "<table id=\"tbl\">",
      "<table id=\"tbl\">"
     ],
     "label": []
@@ -54,7 +54,7 @@
    "a11y": 100,
    "bp": 100,
    "lcp": "1.7 s",
-   "cls": "0.01",
+   "cls": "0.037",
    "tbt": "0 ms",
    "issues": [
     "Eliminate render-blocking resources",
@@ -124,8 +124,8 @@
    "dbg": {
     "contrast": [],
     "shifts": [
-     "<a class=\"btn\" id=\"alertbtn\" href=\"./#coin/bitcoin?alert=1\">",
-     "<a class=\"btn\" id=\"alertbtn\" href=\"./#coin/bitcoin?alert=1\">"
+     "<h2>",
+     "<a class=\"wa\" id=\"wa\" href=\"https://wa.me/?text=50%2C000%20NGN%20%3D%200.00076355%20BTC.%20Live%20cryp…\" target=\"_blank\" rel=\"noopener\">"
     ],
     "label": []
    },
@@ -135,7 +135,7 @@
    "a11y": 100,
    "bp": 100,
    "lcp": "1.7 s",
-   "cls": "0.015",
+   "cls": "0.014",
    "tbt": "0 ms",
    "issues": [
     "Eliminate render-blocking resources",
@@ -173,6 +173,7 @@
    "dbg": {
     "contrast": [],
     "shifts": [
+     "<table id=\"tbl\">",
      "<table id=\"tbl\">"
     ],
     "label": []
@@ -183,7 +184,7 @@
    "a11y": 100,
    "bp": 100,
    "lcp": "1.7 s",
-   "cls": "0.01",
+   "cls": "0.037",
    "tbt": "0 ms",
    "issues": [
     "Eliminate render-blocking resources",
